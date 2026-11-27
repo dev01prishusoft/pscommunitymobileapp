@@ -114,11 +114,7 @@ class EventsPage extends GetView<EventsController> {
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOutCubic,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.secondary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(isFabVisible ? 16 : 28),
                   boxShadow: [
                     BoxShadow(
@@ -202,11 +198,7 @@ class EventsPage extends GetView<EventsController> {
                     width: tabWidth - 6.w,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [AppColors.primary, AppColors.secondary],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(26.r),
                         boxShadow: [
                           BoxShadow(
