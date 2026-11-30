@@ -18,6 +18,7 @@ class AppEnvironment {
     this.connectTimeout = const Duration(seconds: 10),
     this.receiveTimeout = const Duration(seconds: 10),
     this.enableLogging = true,
+    this.imageQuality = 50,
   });
 
   static AppEnvironment? _instance;
@@ -57,6 +58,7 @@ class AppEnvironment {
       connectTimeout: current.connectTimeout,
       receiveTimeout: current.receiveTimeout,
       enableLogging: current.enableLogging,
+      imageQuality: current.imageQuality,
     );
 
     if (Get.isRegistered<ApiClient>()) {
@@ -88,6 +90,7 @@ class AppEnvironment {
   final Duration connectTimeout;
   final Duration receiveTimeout;
   final bool enableLogging;
+  final int imageQuality;
 
   bool get isProd => flavor == Flavor.prod;
   bool get isDev => flavor == Flavor.dev;
@@ -142,6 +145,7 @@ class AppEnvironment {
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
       enableLogging: flavor == Flavor.dev,
+      imageQuality: config.imageQuality,
     );
     _defaultInstance = _instance;
 

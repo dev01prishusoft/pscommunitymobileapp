@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
 import 'package:pscommunitymobileapp/core/models/native_place_model.dart'
     hide Data;
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
@@ -87,7 +88,6 @@ class PersonalInfoController extends GetxController {
   };
 
   bool _isInitialLoading = false;
-  
 
   final genderList = <String>[].obs;
   final maritalStatusList = <String>[].obs;
@@ -247,73 +247,73 @@ class PersonalInfoController extends GetxController {
   void loadFromMember(Member m) {
     _isInitialLoading = true;
     try {
-    String formatDob(String? dobRaw) {
-      if (dobRaw == null || dobRaw.isEmpty) return '';
-      try {
-        final dt = DateTime.parse(dobRaw);
-        return DateFormat('dd-MM-yyyy').format(dt);
-      } catch (_) {
-        return dobRaw;
+      String formatDob(String? dobRaw) {
+        if (dobRaw == null || dobRaw.isEmpty) return '';
+        try {
+          final dt = DateTime.parse(dobRaw);
+          return DateFormat('dd-MM-yyyy').format(dt);
+        } catch (_) {
+          return dobRaw;
+        }
       }
-    }
 
-    isPhotoRemoved.value = false;
-    memberNo.value = m.memberNo ?? '';
-    firstName.value = m.firstName;
-    firstNameEn.value = m.firstNameEnglish ?? '';
+      isPhotoRemoved.value = false;
+      memberNo.value = m.memberNo ?? '';
+      firstName.value = m.firstName;
+      firstNameEn.value = m.firstNameEnglish ?? '';
       middleNameEn.value = m.middleNameEnglish ?? '';
       nativePlace.value = m.nativePlaceName ?? '';
-    middleName.value = m.middleName ?? '';
-    lastName.value = m.lastName;
-    lastNameEn.value = m.lastNameEnglish ?? '';
-    dob.value = formatDob(m.dateOfBirth);
-    bornPlace.value = m.bornPlaceName ?? '';
-    tob.value = m.dateOfBirthTime ?? '';
-    weight.value = m.weight?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
-    height.value = m.height?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
-    gender.value = m.genderName ?? '';
-    maritalStatus.value = m.maritalStatusName ?? '';
-    bloodGroup.value = m.bloodGroupName ?? '';
-    sign.value = m.signName ?? '';
-    motherFatherName.value = m.motherFatherName ?? '';
-    gotra.value = m.gotraName ?? '';
-    motherState.value = m.motherStateName ?? '';
-    motherDistrict.value = m.motherDistrictName ?? '';
-    motherTaluka.value = m.motherTalukaName ?? '';
-    motherArea.value = m.motherAreaName ?? '';
-    openToMarriage.value = m.isLookingforMarriage ?? false;
-    ownLand.value = m.isOwnLand ?? false;
-    ownHouse.value = m.isOwnHouse ?? false;
-    twoWheeler.value = m.hasTwoWheeler ?? false;
-    fourWheeler.value = m.hasFourWheeler ?? false;
-    monthlyIncome.value =
-        m.monthlyIncome?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
-    isFamilyHead.value = m.isHead ?? false;
-    relatedToMemberName.value = m.relatedToMemberName ?? '';
-    if (m.relatedToMemberId != null && m.relatedToMemberId! > 0) {
-      selectedFamilyMemberId.value = m.relatedToMemberId;
-    } else if (m.isHead == true) {
-      selectedFamilyMemberId.value = m.memberId;
-    }
+      middleName.value = m.middleName ?? '';
+      lastName.value = m.lastName;
+      lastNameEn.value = m.lastNameEnglish ?? '';
+      dob.value = formatDob(m.dateOfBirth);
+      bornPlace.value = m.bornPlaceName ?? '';
+      tob.value = m.dateOfBirthTime ?? '';
+      weight.value = m.weight?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
+      height.value = m.height?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
+      gender.value = m.genderName ?? '';
+      maritalStatus.value = m.maritalStatusName ?? '';
+      bloodGroup.value = m.bloodGroupName ?? '';
+      sign.value = m.signName ?? '';
+      motherFatherName.value = m.motherFatherName ?? '';
+      gotra.value = m.gotraName ?? '';
+      motherState.value = m.motherStateName ?? '';
+      motherDistrict.value = m.motherDistrictName ?? '';
+      motherTaluka.value = m.motherTalukaName ?? '';
+      motherArea.value = m.motherAreaName ?? '';
+      openToMarriage.value = m.isLookingforMarriage ?? false;
+      ownLand.value = m.isOwnLand ?? false;
+      ownHouse.value = m.isOwnHouse ?? false;
+      twoWheeler.value = m.hasTwoWheeler ?? false;
+      fourWheeler.value = m.hasFourWheeler ?? false;
+      monthlyIncome.value =
+          m.monthlyIncome?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
+      isFamilyHead.value = m.isHead ?? false;
+      relatedToMemberName.value = m.relatedToMemberName ?? '';
+      if (m.relatedToMemberId != null && m.relatedToMemberId! > 0) {
+        selectedFamilyMemberId.value = m.relatedToMemberId;
+      } else if (m.isHead == true) {
+        selectedFamilyMemberId.value = m.memberId;
+      }
 
-    memberNoCtrl.text = memberNo.value;
-    tobCtrl.text = tob.value;
-    motherFatherNameCtrl.text = motherFatherName.value;
-    firstNameCtrl.text = firstName.value;
-    middleNameCtrl.text = middleName.value;
-    lastNameCtrl.text = lastName.value;
-    firstNameEnCtrl.text = firstNameEn.value;
+      memberNoCtrl.text = memberNo.value;
+      tobCtrl.text = tob.value;
+      motherFatherNameCtrl.text = motherFatherName.value;
+      firstNameCtrl.text = firstName.value;
+      middleNameCtrl.text = middleName.value;
+      lastNameCtrl.text = lastName.value;
+      firstNameEnCtrl.text = firstNameEn.value;
       middleNameEnCtrl.text = middleNameEn.value;
-    lastNameEnCtrl.text = lastNameEn.value;
-    dobCtrl.text = dob.value;
-    bornPlaceCtrl.text = bornPlace.value;
-    bornPlaceLat.value = m.bornPlaceLatitude ?? 0.0;
-    bornPlaceLng.value = m.bornPlaceLongitude ?? 0.0;
-    bornPlaceLatCtrl.text = bornPlaceLat.value.toString();
-    bornPlaceLngCtrl.text = bornPlaceLng.value.toString();
-    heightCtrl.text = height.value;
-    weightCtrl.text = weight.value;
-    monthlyIncomeCtrl.text = monthlyIncome.value;
+      lastNameEnCtrl.text = lastNameEn.value;
+      dobCtrl.text = dob.value;
+      bornPlaceCtrl.text = bornPlace.value;
+      bornPlaceLat.value = m.bornPlaceLatitude ?? 0.0;
+      bornPlaceLng.value = m.bornPlaceLongitude ?? 0.0;
+      bornPlaceLatCtrl.text = bornPlaceLat.value.toString();
+      bornPlaceLngCtrl.text = bornPlaceLng.value.toString();
+      heightCtrl.text = height.value;
+      weightCtrl.text = weight.value;
+      monthlyIncomeCtrl.text = monthlyIncome.value;
       if (sign.value.isEmpty && dob.value.isNotEmpty) {
         autoSelectSign();
       }
@@ -459,30 +459,12 @@ class PersonalInfoController extends GetxController {
               ListTile(
                 leading: const Icon(Icons.camera_alt_outlined),
                 title: Text(LK.camera.tr),
-                onTap: () async {
-                  Get.back<void>();
-                  final picker = ImagePicker();
-                  final pickedFile = await picker.pickImage(
-                    source: ImageSource.camera,
-                  );
-                  if (pickedFile != null) {
-                    await _cropImage(pickedFile.path);
-                  }
-                },
+                onTap: () => _pickAndCropImage(ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
                 title: Text(LK.gallery.tr),
-                onTap: () async {
-                  Get.back<void>();
-                  final picker = ImagePicker();
-                  final pickedFile = await picker.pickImage(
-                    source: ImageSource.gallery,
-                  );
-                  if (pickedFile != null) {
-                    await _cropImage(pickedFile.path);
-                  }
-                },
+                onTap: () => _pickAndCropImage(ImageSource.gallery),
               ),
               const SizedBox(height: 8),
             ],
@@ -493,10 +475,19 @@ class PersonalInfoController extends GetxController {
     );
   }
 
+  Future<void> _pickAndCropImage(ImageSource source) async {
+    Get.back<void>();
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: source);
+    if (pickedFile != null) {
+      await _cropImage(pickedFile.path);
+    }
+  }
+
   Future<void> _cropImage(String path) async {
     final croppedFile = await ImageCropper().cropImage(
       sourcePath: path,
-      compressQuality: 70,
+      compressQuality: AppEnvironment.I.imageQuality,
       maxHeight: 800,
       maxWidth: 800,
       uiSettings: [
@@ -504,7 +495,7 @@ class PersonalInfoController extends GetxController {
           toolbarTitle: 'Crop Profile Photo',
           toolbarColor: AppColors.primary,
           toolbarWidgetColor: AppColors.white,
-          initAspectRatio: CropAspectRatioPreset.square,
+          initAspectRatio: CropAspectRatioPreset.original,
           lockAspectRatio: true,
         ),
         IOSUiSettings(title: 'Crop Profile Photo'),

@@ -1401,9 +1401,6 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
             }),
             AppSpacing.vM,
             Obx(() {
-              if (controller.shouldHideLookingForMarriage) {
-                return const SizedBox.shrink();
-              }
               return _buildCheckbox(
                 LK.lookingForMarriage.tr,
                 controller.openToMarriage,

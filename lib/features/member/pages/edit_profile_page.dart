@@ -1344,9 +1344,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
             }),
             AppSpacing.vM,
             Obx(() {
-              if (controller.shouldHideLookingForMarriage) {
-                return const SizedBox.shrink();
-              }
               return _buildCheckbox(
                 LK.lookingForMarriage.tr,
                 controller.openToMarriage,

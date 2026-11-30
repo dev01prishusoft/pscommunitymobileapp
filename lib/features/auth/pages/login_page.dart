@@ -55,7 +55,7 @@ class _LoginPageState extends State<LoginPage> {
 
   void _applyCustomBaseUrl() {
     _cancelLongPressTimer();
-    final customUrl = "http://122.170.12.63:5001";
+    final customUrl = "https://communityapi.prishusoft.com:5055";
     AppEnvironment.updateCustomUrls(customUrl: customUrl);
     HapticFeedback.vibrate();
   }

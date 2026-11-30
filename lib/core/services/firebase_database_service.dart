@@ -8,6 +8,7 @@ class AppConfigModel {
   final String uiBaseUrl;
   final String devUiBaseUrl;
   final String flavor;
+  final int imageQuality;
 
   const AppConfigModel({
     required this.baseUrl,
@@ -16,6 +17,7 @@ class AppConfigModel {
     required this.uiBaseUrl,
     required this.devUiBaseUrl,
     required this.flavor,
+    this.imageQuality = 50,
   });
 
   /// Reads fallback configuration directly from .env file
@@ -27,6 +29,7 @@ class AppConfigModel {
       uiBaseUrl: dotenv.maybeGet('UI_BASE_URL') ?? '',
       devUiBaseUrl: dotenv.maybeGet('DEV_UI_BASE_URL') ?? '',
       flavor: dotenv.maybeGet('FLAVOR') ?? 'prod',
+      imageQuality: int.tryParse(dotenv.maybeGet('IMAGE_QUALITY') ?? '') ?? 50,
     );
   }
 
@@ -39,6 +42,7 @@ class AppConfigModel {
       uiBaseUrl: _getValue(map, ['UI_BASE_URL', 'uiBaseUrl', 'ui_base_url']) ?? fallback.uiBaseUrl,
       devUiBaseUrl: _getValue(map, ['DEV_UI_BASE_URL', 'devUiBaseUrl', 'dev_ui_base_url']) ?? fallback.devUiBaseUrl,
       flavor: _getValue(map, ['FLAVOR', 'flavor']) ?? fallback.flavor,
+      imageQuality: _getIntValue(map, ['imageQuality', 'IMAGE_QUALITY', 'image_quality']) ?? fallback.imageQuality,
     );
   }
 
@@ -46,6 +50,19 @@ class AppConfigModel {
     for (final key in keys) {
       if (map.containsKey(key) && map[key] != null && map[key].toString().trim().isNotEmpty) {
         return map[key].toString().trim();
+      }
+    }
+    return null;
+  }
+
+  static int? _getIntValue(Map<String, dynamic> map, List<String> keys) {
+    for (final key in keys) {
+      final value = map[key];
+      if (value is int) return value;
+      if (value is num) return value.toInt();
+      if (value != null) {
+        final parsed = int.tryParse(value.toString().trim());
+        if (parsed != null) return parsed;
       }
     }
     return null;
@@ -59,6 +76,7 @@ class AppConfigModel {
       'UI_BASE_URL': uiBaseUrl,
       'DEV_UI_BASE_URL': devUiBaseUrl,
       'FLAVOR': flavor,
+      'imageQuality': imageQuality,
     };
   }
 }
