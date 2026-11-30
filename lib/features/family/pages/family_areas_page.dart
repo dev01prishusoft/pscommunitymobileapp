@@ -15,6 +15,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/cupertino_searchbar.dart';
 import 'package:pscommunitymobileapp/core/widgets/custom_dropdown.dart';
 import 'package:pscommunitymobileapp/core/models/family_area.dart';
+import 'package:pscommunitymobileapp/core/models/family_area_tab_config.dart';
 import 'package:pscommunitymobileapp/features/family/controllers/family_controller.dart';
 
 class FamilyAreasPage extends StatefulWidget {
@@ -33,9 +34,7 @@ class _FamilyAreasPageState extends State<FamilyAreasPage> {
   @override
   void initState() {
     super.initState();
-    controller.filterBy.value = 1;
-    controller.resetFilters();
-    controller.loadStates();
+    controller.initFamilyAreasScreen();
     _scrollController.addListener(_onScroll);
   }
 
@@ -81,35 +80,46 @@ class _FamilyAreasPageState extends State<FamilyAreasPage> {
     return DynamicAdScaffold(
       route: AppRouter.familyAreas,
       appBar: AppBar(
-        title: _isSearchVisible && controller.filterBy.value == 2
-            ? CupertinoSearchbar(
-                hintText: LK.searchHint.tr,
-                controller: _searchController,
-                onTapSuffix: () {
+        title: Obx(() {
+          final isNativeVisible = controller.isNativePlaceTabVisible;
+          final filterBy = controller.filterBy.value;
+          final showSearch =
+              _isSearchVisible && isNativeVisible && filterBy == 2;
+          if (showSearch) {
+            return CupertinoSearchbar(
+              hintText: LK.searchHint.tr,
+              controller: _searchController,
+              onTapSuffix: () {
+                _searchController.clear();
+                controller.clearNativePlaceSearch();
+                FocusManager.instance.primaryFocus?.unfocus();
+                setState(() {
+                  _isSearchVisible = false;
+                });
+              },
+              onChanged: (value) {
+                controller.updateNativePlaceSearch(value.trim());
+                if (value.isEmpty) {
                   _searchController.clear();
-                  controller.clearNativePlaceSearch();
                   FocusManager.instance.primaryFocus?.unfocus();
                   setState(() {
                     _isSearchVisible = false;
                   });
-                },
-                onChanged: (value) {
-                  controller.updateNativePlaceSearch(value.trim());
-                  if (value.isEmpty) {
-                    _searchController.clear();
-                    FocusManager.instance.primaryFocus?.unfocus();
-                    setState(() {
-                      _isSearchVisible = false;
-                    });
-                  }
-                },
-              )
-            : Text(LK.familyByArea.tr),
+                }
+              },
+            );
+          }
+          return Text(LK.familyByArea.tr);
+        }),
         actions: [
           if (!_isSearchVisible)
             Obx(() {
+              if (controller.isTabsConfigLoading.value ||
+                  !controller.hasAnyVisibleTab) {
+                return const SizedBox.shrink();
+              }
               final filterBy = controller.filterBy.value;
-              if (filterBy == 2) {
+              if (filterBy == 2 && controller.isNativePlaceTabVisible) {
                 return IconButton(
                   icon: const Icon(Iconsax.search_normal_copy),
                   onPressed: () {
@@ -119,26 +129,29 @@ class _FamilyAreasPageState extends State<FamilyAreasPage> {
                   },
                 );
               }
-              final count = controller.activeFilterCount;
-              if (count > 0) {
+              if (filterBy == 1 && controller.isAreaTabVisible) {
+                final count = controller.activeFilterCount;
+                if (count > 0) {
+                  return IconButton(
+                    icon: Badge(
+                      label: Text('$count'),
+                      backgroundColor: AppColors.primary,
+                      textColor: AppColors.white,
+                      child: const Icon(Iconsax.filter_search_copy),
+                    ),
+                    onPressed: () {
+                      Get.dialog<void>(const _FilterDialog());
+                    },
+                  );
+                }
                 return IconButton(
-                  icon: Badge(
-                    label: Text('$count'),
-                    backgroundColor: AppColors.primary,
-                    textColor: AppColors.white,
-                    child: const Icon(Iconsax.filter_search_copy),
-                  ),
+                  icon: const Icon(Iconsax.filter_search_copy),
                   onPressed: () {
                     Get.dialog<void>(const _FilterDialog());
                   },
                 );
               }
-              return IconButton(
-                icon: const Icon(Iconsax.filter_search_copy),
-                onPressed: () {
-                  Get.dialog<void>(const _FilterDialog());
-                },
-              );
+              return const SizedBox.shrink();
             }),
         ],
       ),
@@ -191,7 +204,13 @@ class _FamilyAreasPageState extends State<FamilyAreasPage> {
 
   Widget _buildFilterRadioButtons() {
     return Obx(() {
+      if (controller.isTabsConfigLoading.value ||
+          controller.visibleTabs.length <= 1) {
+        return const SizedBox.shrink();
+      }
       final filterBy = controller.filterBy.value;
+      final tabs = controller.visibleTabs;
+
       return Container(
         margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
         padding: EdgeInsets.all(4.w),
@@ -212,42 +231,44 @@ class _FamilyAreasPageState extends State<FamilyAreasPage> {
         ),
         child: Row(
           children: [
-            Expanded(
-              child: _buildRadioOption(
-                title: LK.area.tr.replaceFirst(RegExp(r':$'), ''),
-                value: 1,
-                isSelected: filterBy == 1,
-                icon: Icons.location_on_rounded,
-                onTap: () {
-                  setState(() {
-                    if (_isSearchVisible) {
-                      _isSearchVisible = false;
-                      _searchController.clear();
-                    }
-                  });
-                  _scrollToTop();
-                  controller.setFilterBy(1);
-                },
+            for (int i = 0; i < tabs.length; i++) ...[
+              if (i > 0) SizedBox(width: 8.w),
+              Expanded(
+                child: _buildTabOption(
+                  tab: tabs[i],
+                  isSelected: filterBy == tabs[i].type.filterByValue,
+                ),
               ),
-            ),
-            SizedBox(width: 8.w),
-            Expanded(
-              child: _buildRadioOption(
-                title: LK.Native_Place.tr,
-                value: 2,
-                isSelected: filterBy == 2,
-                icon: Icons.home_work_rounded,
-                onTap: () {
-                  setState(() {});
-                  _scrollToTop();
-                  controller.setFilterBy(2);
-                },
-              ),
-            ),
+            ],
           ],
         ),
       );
     });
+  }
+
+  Widget _buildTabOption({
+    required FamilyAreaTabItem tab,
+    required bool isSelected,
+  }) {
+    final isArea = tab.type == FamilyAreaTabType.area;
+    return _buildRadioOption(
+      title: isArea
+          ? LK.area.tr.replaceFirst(RegExp(r':$'), '')
+          : LK.Native_Place.tr,
+      value: tab.type.filterByValue,
+      isSelected: isSelected,
+      icon: isArea ? Icons.location_on_rounded : Icons.home_work_rounded,
+      onTap: () {
+        if (isArea && _isSearchVisible) {
+          setState(() {
+            _isSearchVisible = false;
+            _searchController.clear();
+          });
+        }
+        _scrollToTop();
+        controller.setFilterBy(tab.type.filterByValue);
+      },
+    );
   }
 
   Widget _buildRadioOption({

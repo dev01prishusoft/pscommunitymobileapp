@@ -1,7 +1,11 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
+import 'package:pscommunitymobileapp/core/models/family_area_tab_config.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/utils/safe_launcher.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
@@ -39,14 +43,77 @@ class FamilyController extends GetxController {
 
   /// Filter by type for Family Areas (1: by Area, 2: by Native Place)
   final RxInt filterBy = 1.obs;
+  final RxList<FamilyAreaTabItem> visibleTabs = <FamilyAreaTabItem>[].obs;
+  final RxBool isTabsConfigLoading = true.obs;
   final RxString nativePlaceSearchQuery = ''.obs;
   String _lastNativePlaceSearchQuery = '';
 
+  bool get isAreaTabVisible =>
+      visibleTabs.any((t) => t.type == FamilyAreaTabType.area);
+
+  bool get isNativePlaceTabVisible =>
+      visibleTabs.any((t) => t.type == FamilyAreaTabType.nativePlace);
+
+  bool get hasAnyVisibleTab => visibleTabs.isNotEmpty;
+
+  bool _isTabVisibleForFilterBy(int value) =>
+      visibleTabs.any((t) => t.type.filterByValue == value);
+
+  Future<void> initFamilyAreasScreen() async {
+    isTabsConfigLoading.value = true;
+    state.value = AppState.loading;
+    areas.clear();
+
+    List<FamilyAreaTabItem> tabs;
+    try {
+      final rawJson = await rootBundle.loadString(
+        'assets/config/family_area_tabs.json',
+      );
+      final decoded = jsonDecode(rawJson);
+      if (decoded is Map<String, dynamic>) {
+        tabs = FamilyAreaTabsConfig.parseVisibleSortedTabs(decoded);
+      } else {
+        tabs = FamilyAreaTabsConfig.defaultTabs();
+      }
+    } catch (e, stack) {
+      CrashReporter.recordError(
+        e,
+        stack,
+        reason:
+            'FamilyController.initFamilyAreasScreen failed to load tab config',
+      );
+      tabs = FamilyAreaTabsConfig.defaultTabs();
+    }
+
+    visibleTabs.assignAll(tabs);
+    isTabsConfigLoading.value = false;
+
+    if (visibleTabs.isEmpty) {
+      hasMore.value = false;
+      state.value = AppState.empty;
+      return;
+    }
+
+    filterBy.value = visibleTabs.first.type.filterByValue;
+
+    if (isAreaTabVisible) {
+      loadStates();
+    } else {
+      states.clear();
+      districts.clear();
+      talukas.clear();
+    }
+
+    await resetFilters();
+  }
+
   void updateNativePlaceSearch(String query) {
+    if (!isNativePlaceTabVisible) return;
     nativePlaceSearchQuery.value = query;
   }
 
   void clearNativePlaceSearch() {
+    if (!isNativePlaceTabVisible) return;
     if (nativePlaceSearchQuery.value.isEmpty) return;
     _lastNativePlaceSearchQuery = '';
     nativePlaceSearchQuery.value = '';
@@ -54,6 +121,7 @@ class FamilyController extends GetxController {
   }
 
   void setFilterBy(int value) {
+    if (!_isTabVisibleForFilterBy(value)) return;
     if (filterBy.value == value) return;
     filterBy.value = value;
     _lastNativePlaceSearchQuery = '';
@@ -104,6 +172,7 @@ class FamilyController extends GetxController {
   }
 
   Future<void> loadStates() async {
+    if (!isTabsConfigLoading.value && !isAreaTabVisible) return;
     isStatesLoading.value = true;
     try {
       final results = await _repository.getStates();
@@ -216,7 +285,9 @@ class FamilyController extends GetxController {
     debounce(
       nativePlaceSearchQuery,
       (query) {
-        if (query != _lastNativePlaceSearchQuery) {
+      if (isNativePlaceTabVisible &&
+          filterBy.value == 2 &&
+          query != _lastNativePlaceSearchQuery) {
           _lastNativePlaceSearchQuery = query;
           loadAreas();
         }
@@ -256,6 +327,12 @@ class FamilyController extends GetxController {
   }
 
   Future<void> loadAreas() async {
+    if (!isTabsConfigLoading.value && !hasAnyVisibleTab) {
+      areas.clear();
+      hasMore.value = false;
+      state.value = AppState.empty;
+      return;
+    }
     _currentPage = 1;
     hasMore.value = true;
     state.value = AppState.loading;
@@ -270,6 +347,11 @@ class FamilyController extends GetxController {
   }
 
   Future<void> _fetchAreas({required bool isRefresh}) async {
+    if (!isTabsConfigLoading.value &&
+        !_isTabVisibleForFilterBy(filterBy.value)) {
+      isNextPageLoading.value = false;
+      return;
+    }
     final requestId = ++_currentLoadRequestId;
 
     try {

@@ -1,0 +1,19 @@
+{
+  "statusCode": 200,
+  "succeeded": true,
+  "message": "Success",
+  "data": {
+    "tabs": [
+      {
+        "key": "area",
+        "isVisible": true,
+        "sortOrder": 1
+      },
+      {
+        "key": "native_place",
+        "isVisible": true,
+        "sortOrder": 2
+      }
+    ]
+  }
+}
