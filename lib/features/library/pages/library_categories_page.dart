@@ -7,8 +7,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_category_card.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_search_bar.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/library/controllers/library_controller.dart';
 
 class LibraryCategoriesPage extends StatelessWidget {
@@ -20,7 +19,7 @@ class LibraryCategoriesPage extends StatelessWidget {
         ? Get.find<LibraryController>()
         : Get.put(LibraryController());
 
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.libraryCategories,
       backgroundColor: AppColors.sfBackground,
       appBar: AppBar(title: Text(LK.library_categories_title.tr)),
@@ -59,7 +58,7 @@ class LibraryCategoriesPage extends StatelessWidget {
                       vertical: 6.h,
                     ),
                     itemCount: controller.categories.length,
-                    separatorBuilder: (context, index) => DynamicAdSeparator(
+                    separatorBuilder: (context, index) => SduiAdSeparator(
                       route: AppRouter.libraryCategories,
                       index: index,
                       regularSeparator: SizedBox(height: 6.h),

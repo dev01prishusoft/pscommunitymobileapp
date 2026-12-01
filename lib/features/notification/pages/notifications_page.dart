@@ -14,8 +14,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_error_state.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_loading_indicator.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_primary_button.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/notification/controllers/notification_controller.dart';
 import 'package:pscommunitymobileapp/core/widgets/notification_card.dart';
 
@@ -27,7 +26,7 @@ class NotificationsPage extends GetView<NotificationController> {
     return SafeArea(
       top: false,
       bottom: Platform.isAndroid,
-      child: DynamicAdScaffold(
+      child: SduiAdScaffold(
         route: AppRouter.notifications,
         appBar: AppBar(
           title: Text(LK.notifications.tr),
@@ -192,7 +191,7 @@ class NotificationsPage extends GetView<NotificationController> {
                     controller.notifications.length +
                     (controller.isLoadingMore.value ? 1 : 0),
                 separatorBuilder: (context, index) {
-                  return DynamicAdSeparator(
+                  return SduiAdSeparator(
                     route: AppRouter.notifications,
                     index: index,
                     padding: EdgeInsets.symmetric(horizontal: 15.w),

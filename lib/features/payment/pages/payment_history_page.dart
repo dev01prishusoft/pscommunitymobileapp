@@ -4,8 +4,7 @@ import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
@@ -58,7 +57,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.paymentHistory,
       appBar: AppBar(
         title: Obx(() {
@@ -130,7 +129,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                 itemCount:
                     controller.payments.length +
                     (controller.isLoadingMore.value ? 1 : 0),
-                separatorBuilder: (context, index) => DynamicAdSeparator(
+                separatorBuilder: (context, index) => SduiAdSeparator(
                   index: index,
                   route: AppRouter.paymentHistory,
                   regularSeparator: SizedBox(height: 12.h),

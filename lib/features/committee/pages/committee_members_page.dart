@@ -18,8 +18,7 @@ import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/widgets/responsive_containers.dart';
 import 'package:pscommunitymobileapp/core/models/committee_detail.dart';
 import 'package:pscommunitymobileapp/core/models/committee_node.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/committee/controllers/committee_members_controller.dart';
 
 class CommitteeMembersPage extends StatefulWidget {
@@ -60,7 +59,7 @@ class _CommitteeMembersPageState extends State<CommitteeMembersPage> {
 
   @override
   Widget build(BuildContext context) {
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.committeeMembers,
       appBar: AppBar(
         title: _isSearchVisible
@@ -177,7 +176,7 @@ class _CommitteeMembersPageState extends State<CommitteeMembersPage> {
               : ListView.separated(
                   itemCount: groups.length,
                   padding: AppSpacing.pagePadding,
-                  separatorBuilder: (context, index) => DynamicAdSeparator(
+                  separatorBuilder: (context, index) => SduiAdSeparator(
                     index: index,
                     route: AppRouter.committeeMembers,
                     regularSeparator: SizedBox(height: 10.h),

@@ -7,8 +7,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_item_card.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_search_bar.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/library/controllers/library_controller.dart';
 
 class LibraryItemsPage extends StatelessWidget {
@@ -24,7 +23,7 @@ class LibraryItemsPage extends StatelessWidget {
           category?.name ?? LK.library_items_fallback_title.tr;
       final items = controller.sortedItems;
 
-      return DynamicAdScaffold(
+      return SduiAdScaffold(
         route: AppRouter.libraryItems,
         backgroundColor: AppColors.sfBackground,
         appBar: AppBar(title: Text(categoryTitle)),
@@ -69,7 +68,7 @@ class LibraryItemsPage extends StatelessWidget {
                             ? 1
                             : 0),
                     separatorBuilder: (context, index) {
-                      return DynamicAdSeparator(
+                      return SduiAdSeparator(
                         route: AppRouter.libraryItems,
                         index: index,
                         regularSeparator: SizedBox(height: 6.h),

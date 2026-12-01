@@ -46,12 +46,8 @@ import 'package:pscommunitymobileapp/features/samaj/controllers/bank_account_con
 import 'package:pscommunitymobileapp/features/samaj/controllers/samaj_controller.dart';
 import 'package:pscommunitymobileapp/features/splash/controllers/splash_controller.dart';
 import 'package:pscommunitymobileapp/features/support/controller/support_controller.dart';
-import 'package:pscommunitymobileapp/features/advertisement/controllers/advertisement_controller.dart';
-import 'package:pscommunitymobileapp/features/advertisement/controllers/advertisement_list_controller.dart';
-import 'package:pscommunitymobileapp/features/advertisement/repositories/advertisement_repository.dart';
-import 'package:pscommunitymobileapp/features/advertisement/repositories/advertisement_repository_impl.dart';
-import 'package:pscommunitymobileapp/features/advertisement/services/advertisement_tracking_service.dart';
-import 'package:pscommunitymobileapp/features/advertisement/services/ad_screen_config_service.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_repository.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 
 import 'package:pscommunitymobileapp/features/library/controllers/library_controller.dart';
 import 'package:pscommunitymobileapp/features/library/repositories/library_repository.dart';
@@ -179,34 +175,12 @@ class DI {
         await pushNotificationService.init();
         Get.put(pushNotificationService, permanent: true);
 
-        final advertisementRepository = AdvertisementRepositoryImpl(apiClient);
-        Get.put<AdvertisementRepository>(advertisementRepository, permanent: true);
+        final sduiAdRepository = SduiAdRepository(apiClient);
+        Get.put<SduiAdRepository>(sduiAdRepository, permanent: true);
 
-        final advertisementTrackingService = AdvertisementTrackingService(
-          advertisementRepository,
-        );
-        Get.put(advertisementTrackingService, permanent: true);
-
-        final adScreenConfigService = AdScreenConfigService(
-          apiClient,
-          secureStorage,
-          tokenManager,
-          authState,
-        );
-        await adScreenConfigService.init();
-        Get.put(adScreenConfigService, permanent: true);
-
-        final advertisementController = AdvertisementController(
-          repository: advertisementRepository,
-          trackingService: advertisementTrackingService,
-          connectivity: connectivity,
-        );
-        Get.put(advertisementController, permanent: true);
-
-        Get.lazyPut(
-          () => AdvertisementListController(advertisementRepository),
-          fenix: true,
-        );
+        final sduiAdService = SduiAdService(sduiAdRepository);
+        await sduiAdService.init();
+        Get.put<SduiAdService>(sduiAdService, permanent: true);
 
         final libraryRepository = LibraryRepositoryImpl(apiClient);
         Get.lazyPut<LibraryRepository>(() => libraryRepository, fenix: true);
@@ -215,7 +189,7 @@ class DI {
         if (authState.isAuthenticated.value) {
           unawaited(samajController.fetchAll());
           unawaited(appSettingService.getGoogleApiKey());
-          unawaited(adScreenConfigService.fetchScreenConfig());
+          unawaited(sduiAdService.refreshScreenConfigs());
         }
       });
     } catch (e) {

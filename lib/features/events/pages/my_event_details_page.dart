@@ -13,7 +13,7 @@ import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/events/controllers/my_event_details_controller.dart';
 import 'package:pscommunitymobileapp/features/events/repositories/events_repositories.dart';
 
@@ -38,7 +38,7 @@ class MyEventDetailsPage extends StatelessWidget {
       tag: eventRegistrationId.toString(),
     );
 
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.myEvents,
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(

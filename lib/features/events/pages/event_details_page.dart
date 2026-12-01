@@ -20,7 +20,7 @@ import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_pdf_viewer_page.dart';
 import 'package:pscommunitymobileapp/features/events/controllers/events_controller.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 
 class EventDetailsPage extends StatelessWidget {
   final int eventId;
@@ -31,7 +31,7 @@ class EventDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(EventDetailsController(eventId, Get.find()));
 
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.eventDetails,
       appBar: AppBar(title: Text(LK.event_details_title.tr)),
       bottomNavigationBar: Obx(() {

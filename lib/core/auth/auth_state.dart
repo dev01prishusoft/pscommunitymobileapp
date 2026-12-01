@@ -11,7 +11,7 @@ import 'package:pscommunitymobileapp/core/utils/token_manager.dart';
 import 'package:pscommunitymobileapp/core/module_permission/module_permission.dart';
 import 'package:pscommunitymobileapp/features/samaj/controllers/samaj_controller.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_drawer.dart';
-import 'package:pscommunitymobileapp/features/advertisement/services/advertisement_tracking_service.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 
 class AuthState {
   AuthState(this._tokenManager) {
@@ -39,8 +39,8 @@ class AuthState {
     if (Get.isRegistered<DrawerUserController>()) {
       Get.delete<DrawerUserController>(force: true);
     }
-    if (Get.isRegistered<AdvertisementTrackingService>()) {
-      Get.find<AdvertisementTrackingService>().clear();
+    if (Get.isRegistered<SduiAdService>()) {
+      Get.find<SduiAdService>().clearSession();
     }
     final locService = Get.find<LocalizationService>();
     locService.clearLanguages();

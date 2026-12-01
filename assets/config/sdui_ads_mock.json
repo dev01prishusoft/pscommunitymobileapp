@@ -1,0 +1,691 @@
+{
+  "screenConfigs": [
+    {
+      "route": "/home",
+      "topBanner": {
+        "enabled": true,
+        "placementCode": "home-top"
+      },
+      "bottomBanner": {
+        "enabled": true,
+        "placementCode": "home-bottom"
+      },
+      "inList": {
+        "enabled": true,
+        "interval": 3,
+        "placementCode": "home-feed"
+      }
+    },
+    {
+      "route": "/events",
+      "topBanner": {
+        "enabled": true,
+        "placementCode": "events-top"
+      },
+      "bottomBanner": {
+        "enabled": false
+      },
+      "inList": {
+        "enabled": true,
+        "interval": 3,
+        "placementCode": "home-feed"
+      }
+    },
+    {
+      "route": "/marriage",
+      "topBanner": {
+        "enabled": true,
+        "placementCode": "marriage-top"
+      },
+      "bottomBanner": {
+        "enabled": false
+      },
+      "inList": {
+        "enabled": true,
+        "interval": 4,
+        "placementCode": "home-feed"
+      }
+    },
+    {
+      "route": "/notifications",
+      "topBanner": {
+        "enabled": false
+      },
+      "bottomBanner": {
+        "enabled": false
+      },
+      "inList": {
+        "enabled": true,
+        "interval": 4,
+        "placementCode": "home-feed"
+      }
+    }
+  ],
+  "placements": {
+    "home-top": [
+      {
+        "id": "ad_hero_lakhtarwala",
+        "placementCode": "home-top",
+        "sdui": {
+          "schemaVersion": 1,
+          "root": {
+            "type": "container",
+            "margin": {
+              "horizontal": 12,
+              "vertical": 4
+            },
+            "borderRadius": 16,
+            "elevation": 2,
+            "onTap": {
+              "type": "in_app_webview",
+              "title": "Solitaire Diamond Rings",
+              "url": "https://www.google.com"
+            },
+            "child": {
+              "type": "clip_rrect",
+              "borderRadius": 16,
+              "child": {
+                "type": "aspect_ratio",
+                "aspectRatio": 2.0,
+                "child": {
+                  "type": "stack",
+                  "children": [
+                    {
+                      "type": "image",
+                      "url": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900",
+                      "width": "infinity",
+                      "fit": "cover"
+                    },
+                    {
+                      "type": "positioned",
+                      "left": 10,
+                      "bottom": 10,
+                      "child": {
+                        "type": "badge",
+                        "text": "AD",
+                        "backgroundColor": "#88000000",
+                        "textColor": "#FFFFFF"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "home-bottom": [
+      {
+        "id": "ad_slim_uc_bathroom",
+        "placementCode": "home-bottom",
+        "sdui": {
+          "schemaVersion": 1,
+          "root": {
+            "type": "container",
+            "height": 84,
+            "margin": {
+              "horizontal": 10,
+              "vertical": 4
+            },
+            "padding": {
+              "horizontal": 10,
+              "vertical": 4
+            },
+            "borderRadius": 20,
+            "gradientColors": [
+              "#9E8363",
+              "#5C4735"
+            ],
+            "elevation": 2,
+            "onTap": {
+              "type": "in_app_webview",
+              "title": "Urban Company",
+              "url": "https://www.urbancompany.com"
+            },
+            "child": {
+              "type": "clip_rrect",
+              "borderRadius": 12,
+              "child": {
+                "type": "stack",
+                "children": [
+                  {
+                    "type": "row",
+                    "children": [
+                      {
+                        "type": "padding",
+                        "padding": {
+                          "horizontal": 6
+                        },
+                        "child": {
+                          "type": "column",
+                          "mainAxisAlignment": "center",
+                          "children": [
+                            {
+                              "type": "badge",
+                              "text": "Starts at ₹399",
+                              "backgroundColor": "#DD000000",
+                              "textColor": "#FFFFFF",
+                              "borderRadius": 10,
+                              "fontSize": 10
+                            },
+                            {
+                              "type": "sized_box",
+                              "height": 5
+                            },
+                            {
+                              "type": "button",
+                              "text": "Book Now",
+                              "style": "compact_pill",
+                              "fullWidth": false,
+                              "backgroundColor": "#FFFFFF",
+                              "textColor": "#111111",
+                              "borderRadius": 8,
+                              "onTap": {
+                                "type": "in_app_webview",
+                                "title": "Urban Company",
+                                "url": "https://www.urbancompany.com"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "expanded",
+                        "flex": 2,
+                        "child": {"type": "clip_rrect",
+                        "borderRadius": 12,
+                        "child": {
+                          "type": "image",
+                          "url": "https://imgs.search.brave.com/KLmwURsaJVoFgDzivEVtPxSVW6HeQrOTPSLqY1F-ZG8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMjI0/NjE4MzM1OC9waG90/by93b21hbi1jbGVh/bmluZy1zb2ZhLXdp/dGgtZGVlcC1jbGVh/bmluZy12YWN1dW0t/Y2xlYW5lci1hdC1o/b21lLmpwZz9zPTYx/Mng2MTImdz0wJms9/MjAmYz1IZHFmVlRG/MjVYdzROMWhKZDgx/Y3Z4QW5IUTVWMmRh/MUo1OC1iaHVLTUtN/PQ",
+                          "width": 88,
+                          "height": 84,
+                          "fit": "cover"
+                        }}
+                      },
+                      {
+                        "type": "expanded",
+                        "flex": 6,
+                        "child": {
+                          "type": "padding",
+                          "padding": {
+                            "left": 12,
+                            "right": 6,
+                            "vertical": 8
+                          },
+                          "child": {
+                            "type": "column",
+                            "mainAxisAlignment": "center",
+                            "crossAxisAlignment": "start",
+                            "children": [
+                              {
+                                "type": "text",
+                                "value": "BATHROOM Deep Cleaning",
+                                "fontSize": 13,
+                                "fontWeight": "bold",
+                                "color": "#FFFFFF",
+                                "maxLines": 2
+                              },
+                              {
+                                "type": "sized_box",
+                                "height": 2
+                              },
+                              {
+                                "type": "text",
+                                "value": "using professional tools & chemicals.",
+                                "fontSize": 10,
+                                "color": "#E6FFFFFF",
+                                "maxLines": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "positioned",
+                    "left": 8,
+                    "bottom": 4,
+                    "child": {
+                      "type": "badge",
+                      "text": "AD",
+                      "fontSize": 8.5,
+                      "backgroundColor": "#77000000",
+                      "textColor": "#FFFFFF"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "home-feed": [
+      {
+        "id": "ad_native_video_sbi",
+        "placementCode": "home-feed",
+        "sdui": {
+          "schemaVersion": 1,
+          "root": {
+            "type": "container",
+            "margin": {
+              "horizontal": 12,
+              "vertical": 6
+            },
+            "padding": 14,
+            "color": "#FFFFFF",
+            "borderRadius": 16,
+            "borderColor": "#ECECEC",
+            "borderWidth": 1,
+            "elevation": 1,
+            "child": {
+              "type": "column",
+              "crossAxisAlignment": "start",
+              "children": [
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "avatar",
+                      "url": "https://ui-avatars.com/api/?name=SBI&background=004B8D&color=fff",
+                      "radius": 18
+                    },
+                    {
+                      "type": "sized_box",
+                      "width": 10
+                    },
+                    {
+                      "type": "expanded",
+                      "child": {
+                        "type": "column",
+                        "crossAxisAlignment": "start",
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "SBI Cards",
+                            "fontSize": 15,
+                            "fontWeight": "bold"
+                          },
+                          {
+                            "type": "text",
+                            "value": "Ad",
+                            "fontSize": 12,
+                            "color": "#757575"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "icon",
+                      "name": "help_outline",
+                      "size": 22,
+                      "color": "#616161",
+                      "onTap": {
+                        "type": "bottom_sheet",
+                        "title": "About this Ad",
+                        "message": "Sponsored financial partner offer for society residents."
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "sized_box",
+                  "height": 12
+                },
+                {
+                  "type": "video",
+                  "url": "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+                  "thumbnailUrl": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800",
+                  "aspectRatio": 1.0,
+                  "borderRadius": 12,
+                  "autoPlay": true,
+                  "loop": true,
+                  "mutedByDefault": true,
+                  "showMuteToggle": true,
+                  "showTimer": true,
+                  "durationSeconds": 10
+                },
+                {
+                  "type": "sized_box",
+                  "height": 12
+                },
+                {
+                  "type": "button",
+                  "text": "Apply now",
+                  "style": "filled_pill",
+                  "showArrow": true,
+                  "backgroundColor": "#EAE7DF",
+                  "textColor": "#111111",
+                  "borderRadius": 12,
+                  "onTap": {
+                    "type": "in_app_webview",
+                    "title": "SBI Cards",
+                    "url": "https://www.sbicard.com"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ad_service_porter",
+        "placementCode": "home-feed",
+        "sdui": {
+          "schemaVersion": 1,
+          "root": {
+            "type": "container",
+            "margin": {
+              "horizontal": 12,
+              "vertical": 6
+            },
+            "color": "#FFFFFF",
+            "borderRadius": 16,
+            "borderColor": "#ECECEC",
+            "borderWidth": 1,
+            "elevation": 1,
+            "onTap": {
+              "type": "in_app_webview",
+              "title": "Porter Packers & Movers",
+              "url": "https://porter.in"
+            },
+            "child": {
+              "type": "column",
+              "crossAxisAlignment": "start",
+              "children": [
+                {
+                  "type": "padding",
+                  "padding": {
+                    "left": 14,
+                    "right": 14,
+                    "top": 14,
+                    "bottom": 12
+                  },
+                  "child": {
+                    "type": "column",
+                    "crossAxisAlignment": "start",
+                    "children": [
+                      {
+                        "type": "aspect_ratio",
+                        "aspectRatio": 1.85,
+                        "child": {
+                          "type": "image",
+                          "url": "https://images.unsplash.com/photo-1600518464441-9154a4dea21b?w=900",
+                          "borderRadius": 12,
+                          "fit": "cover"
+                        }
+                      },
+                      {
+                        "type": "sized_box",
+                        "height": 12
+                      },
+                      {
+                        "type": "text",
+                        "value": "Porter Packers and Movers",
+                        "fontSize": 15,
+                        "fontWeight": "bold"
+                      },
+                      {
+                        "type": "sized_box",
+                        "height": 4
+                      },
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "Starts at ",
+                            "fontSize": 13.5,
+                            "color": "#757575",
+                            "fontWeight": "medium"
+                          },
+                          {
+                            "type": "text",
+                            "value": "₹ 1200",
+                            "fontSize": 13.5,
+                            "fontWeight": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "sized_box",
+                        "height": 4
+                      },
+                      {
+                        "type": "text",
+                        "value": "Reliable Packers and Movers at Economical Prices.",
+                        "fontSize": 12.5,
+                        "color": "#616161",
+                        "maxLines": 2
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "divider"
+                },
+                {
+                  "type": "button",
+                  "text": "View Details",
+                  "style": "text",
+                  "textColor": "#1A1A1A",
+                  "onTap": {
+                    "type": "in_app_webview",
+                    "title": "Porter Packers & Movers",
+                    "url": "https://porter.in"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ad_native_image_walnuts",
+        "placementCode": "home-feed",
+        "sdui": {
+          "schemaVersion": 1,
+          "root": {
+            "type": "container",
+            "margin": {
+              "horizontal": 12,
+              "vertical": 6
+            },
+            "padding": 14,
+            "color": "#FFFFFF",
+            "borderRadius": 16,
+            "borderColor": "#ECECEC",
+            "borderWidth": 1,
+            "elevation": 1,
+            "onTap": {
+              "type": "in_app_webview",
+              "title": "California Walnuts",
+              "url": "https://californiawalnuts.in"
+            },
+            "child": {
+              "type": "column",
+              "crossAxisAlignment": "start",
+              "children": [
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "avatar",
+                      "url": "https://ui-avatars.com/api/?name=CW&background=6B3E26&color=fff",
+                      "radius": 18
+                    },
+                    {
+                      "type": "sized_box",
+                      "width": 10
+                    },
+                    {
+                      "type": "expanded",
+                      "child": {
+                        "type": "column",
+                        "crossAxisAlignment": "start",
+                        "children": [
+                          {
+                            "type": "text",
+                            "value": "California Walnuts",
+                            "fontSize": 15,
+                            "fontWeight": "bold"
+                          },
+                          {
+                            "type": "text",
+                            "value": "Ad",
+                            "fontSize": 12,
+                            "color": "#757575"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "icon",
+                      "name": "help_outline",
+                      "size": 22,
+                      "color": "#616161",
+                      "onTap": {
+                        "type": "bottom_sheet",
+                        "title": "Why am I seeing this ad?",
+                        "message": "Sponsored brand placement for community members."
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "sized_box",
+                  "height": 12
+                },
+                {
+                  "type": "aspect_ratio",
+                  "aspectRatio": 1.0,
+                  "child": {
+                    "type": "image",
+                    "url": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800",
+                    "borderRadius": 12,
+                    "fit": "cover"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "events-top": [
+      {
+        "id": "ad_events_hero",
+        "placementCode": "events-top",
+        "sdui": {
+          "schemaVersion": 1,
+          "root": {
+            "type": "container",
+            "margin": {
+              "horizontal": 12,
+              "vertical": 6
+            },
+            "borderRadius": 16,
+            "elevation": 2,
+            "onTap": {
+              "type": "in_app_webview",
+              "title": "Solitaire Diamond Rings",
+              "url": "https://www.google.com"
+            },
+            "child": {
+              "type": "clip_rrect",
+              "borderRadius": 16,
+              "child": {
+                "type": "aspect_ratio",
+                "aspectRatio": 2.1,
+                "child": {
+                  "type": "stack",
+                  "children": [
+                    {
+                      "type": "image",
+                      "url": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900",
+                      "width": "infinity",
+                      "fit": "cover"
+                    },
+                    {
+                      "type": "positioned",
+                      "left": 10,
+                      "bottom": 10,
+                      "child": {
+                        "type": "badge",
+                        "text": "AD"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "marriage-top": [
+      {
+        "id": "ad_marriage_service",
+        "placementCode": "marriage-top",
+        "sdui": {
+          "schemaVersion": 1,
+          "root": {
+            "type": "container",
+            "margin": {
+              "horizontal": 4,
+              "vertical": 4
+            },
+            "padding": 14,
+            "color": "#FFFFFF",
+            "borderRadius": 16,
+            "borderColor": "#ECECEC",
+            "borderWidth": 1,
+            "child": {
+              "type": "column",
+              "crossAxisAlignment": "start",
+              "children": [
+                {
+                  "type": "aspect_ratio",
+                  "aspectRatio": 1.85,
+                  "child": {
+                    "type": "image",
+                    "url": "https://images.unsplash.com/photo-1600518464441-9154a4dea21b?w=900",
+                    "borderRadius": 12,
+                    "fit": "cover"
+                  }
+                },
+                {
+                  "type": "sized_box",
+                  "height": 10
+                },
+                {
+                  "type": "text",
+                  "value": "Porter Packers and Movers",
+                  "fontSize": 15,
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "sized_box",
+                  "height": 8
+                },
+                {
+                  "type": "button",
+                  "text": "View Details",
+                  "style": "filled_pill",
+                  "showArrow": true,
+                  "onTap": {
+                    "type": "in_app_webview",
+                    "title": "Porter",
+                    "url": "https://porter.in"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

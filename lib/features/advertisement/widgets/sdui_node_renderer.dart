@@ -1,0 +1,518 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
+import '../models/sdui_ad_model.dart';
+import '../models/sdui_node.dart';
+import '../services/sdui_ad_action_handler.dart';
+import 'shared/sdui_media_view.dart';
+
+/// Recursive Atomic SDUI Engine.
+/// Renders ANY widget tree sent by backend JSON without hardcoded templates.
+class SduiNodeRenderer extends StatelessWidget {
+  static const int maxTreeDepth = 25;
+
+  final SduiAdModel ad;
+  final SduiNode node;
+  final int depth;
+
+  const SduiNodeRenderer({
+    super.key,
+    required this.ad,
+    required this.node,
+    this.depth = 0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (depth > maxTreeDepth) {
+      return const SizedBox.shrink();
+    }
+
+    final Widget built = _buildNode(context);
+
+    if (node.onTap.isExecutable && node.type != 'button') {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => SduiAdActionHandler.execute(
+          ad: ad,
+          action: node.onTap,
+          source: node.type,
+        ),
+        child: built,
+      );
+    }
+
+    return built;
+  }
+
+  Widget _buildChild(SduiNode? childNode) {
+    if (childNode == null) return const SizedBox.shrink();
+    return SduiNodeRenderer(ad: ad, node: childNode, depth: depth + 1);
+  }
+
+  List<Widget> _buildChildren(List<SduiNode> list) {
+    return list
+        .map((c) => SduiNodeRenderer(ad: ad, node: c, depth: depth + 1))
+        .toList();
+  }
+
+  Widget _buildNode(BuildContext context) {
+    final p = node.props;
+    switch (node.type) {
+      case 'container':
+        return _buildContainer(p);
+      case 'column':
+        return Column(
+          mainAxisAlignment: _parseMainAxis(p['mainAxisAlignment']),
+          crossAxisAlignment: _parseCrossAxis(p['crossAxisAlignment']),
+          mainAxisSize: p['mainAxisSize']?.toString() == 'max'
+              ? MainAxisSize.max
+              : MainAxisSize.min,
+          children: _buildChildren(node.children),
+        );
+      case 'row':
+        return Row(
+          mainAxisAlignment: _parseMainAxis(p['mainAxisAlignment']),
+          crossAxisAlignment: _parseCrossAxis(p['crossAxisAlignment']),
+          mainAxisSize: p['mainAxisSize']?.toString() == 'min'
+              ? MainAxisSize.min
+              : MainAxisSize.max,
+          children: _buildChildren(node.children),
+        );
+      case 'stack':
+        return Stack(
+          alignment: _parseAlignment(p['alignment']) ?? Alignment.topLeft,
+          children: _buildChildren(node.children),
+        );
+      case 'padding':
+        return Padding(
+          padding: _parseEdgeInsets(p['padding']) ?? EdgeInsets.zero,
+          child: _buildChild(node.child),
+        );
+      case 'sized_box':
+        return SizedBox(
+          width: _toDouble(p['width'])?.w,
+          height: _toDouble(p['height'])?.h,
+          child: node.child != null ? _buildChild(node.child) : null,
+        );
+      case 'expanded':
+        return Expanded(
+          flex: _toInt(p['flex']) ?? 1,
+          child: _buildChild(node.child),
+        );
+      case 'flexible':
+        return Flexible(
+          flex: _toInt(p['flex']) ?? 1,
+          fit: p['fit']?.toString() == 'tight'
+              ? FlexFit.tight
+              : FlexFit.loose,
+          child: _buildChild(node.child),
+        );
+      case 'spacer':
+        return Spacer(flex: _toInt(p['flex']) ?? 1);
+      case 'align':
+        return Align(
+          alignment: _parseAlignment(p['alignment']) ?? Alignment.center,
+          child: _buildChild(node.child),
+        );
+      case 'positioned':
+        return Positioned(
+          top: _toDouble(p['top'])?.h,
+          bottom: _toDouble(p['bottom'])?.h,
+          left: _toDouble(p['left'])?.w,
+          right: _toDouble(p['right'])?.w,
+          width: _toDouble(p['width'])?.w,
+          height: _toDouble(p['height'])?.h,
+          child: _buildChild(node.child),
+        );
+      case 'aspect_ratio':
+        final ratio = _toDouble(p['aspectRatio']) ?? (16 / 9);
+        return AspectRatio(
+          aspectRatio: ratio > 0 ? ratio : (16 / 9),
+          child: _buildChild(node.child),
+        );
+      case 'clip_rrect':
+        return ClipRRect(
+          borderRadius:
+              BorderRadius.circular((_toDouble(p['borderRadius']) ?? 12).r),
+          child: _buildChild(node.child),
+        );
+      case 'divider':
+        return Divider(
+          height: (_toDouble(p['height']) ?? 1).h,
+          thickness: _toDouble(p['thickness']) ?? 1,
+          color: parseSduiColor(p['color']?.toString()) ?? Colors.grey.shade200,
+        );
+      case 'text':
+        return _buildText(p);
+      case 'image':
+        return _buildImage(p);
+      case 'video':
+        return SduiVideoView(
+          url: p['url']?.toString() ?? '',
+          thumbnailUrl: p['thumbnailUrl']?.toString(),
+          aspectRatio: _toDouble(p['aspectRatio']) ?? 1.0,
+          borderRadius: _toDouble(p['borderRadius']) ?? 12,
+          autoPlay: _toBool(p['autoPlay'], fallback: true),
+          loop: _toBool(p['loop'], fallback: true),
+          mutedByDefault: _toBool(p['mutedByDefault'], fallback: true),
+          showMuteToggle: _toBool(p['showMuteToggle'], fallback: true),
+          showTimer: _toBool(p['showTimer'], fallback: true),
+          durationSeconds: _toInt(p['durationSeconds']) ?? 0,
+        );
+      case 'avatar':
+        final radius = (_toDouble(p['radius']) ?? 18).r;
+        return ClipOval(
+          child: SizedBox(
+            width: radius * 2,
+            height: radius * 2,
+            child: CachedImg(
+              url: p['url']?.toString() ?? '',
+              fit: BoxFit.cover,
+            ),
+          ),
+        );
+      case 'button':
+        return _buildButton(p);
+      case 'badge':
+        return _buildBadge(p);
+      case 'icon':
+        return Icon(
+          _parseIcon(p['name']?.toString()),
+          size: (_toDouble(p['size']) ?? 20).sp,
+          color: parseSduiColor(p['color']?.toString()) ?? Colors.grey.shade700,
+        );
+      default:
+        // Unknown future node type -> gracefully hide instead of crashing
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _buildContainer(Map<String, dynamic> p) {
+    final radius = _toDouble(p['borderRadius']) ?? 0;
+    final elevation = _toDouble(p['elevation']) ?? 0;
+    final borderColor = parseSduiColor(p['borderColor']?.toString());
+    final borderWidth = _toDouble(p['borderWidth']) ?? 0;
+    final bgColor = parseSduiColor(p['color']?.toString() ??
+        p['backgroundColor']?.toString());
+    final rawGrad = p['gradientColors'];
+    Gradient? gradient;
+    if (rawGrad is List && rawGrad.length >= 2) {
+      final colors = rawGrad
+          .map((e) => parseSduiColor(e?.toString()))
+          .whereType<Color>()
+          .toList();
+      if (colors.length >= 2) {
+        gradient = LinearGradient(colors: colors);
+      }
+    }
+
+    return Container(
+      width: p['width']?.toString() == 'infinity'
+          ? double.infinity
+          : _toDouble(p['width'])?.w,
+      height: _toDouble(p['height'])?.h,
+      margin: _parseEdgeInsets(p['margin']),
+      padding: _parseEdgeInsets(p['padding']),
+      alignment: _parseAlignment(p['alignment']),
+      decoration: BoxDecoration(
+        color: gradient == null ? bgColor : null,
+        gradient: gradient,
+        borderRadius: radius > 0 ? BorderRadius.circular(radius.r) : null,
+        border: borderColor != null && borderWidth > 0
+            ? Border.all(color: borderColor, width: borderWidth)
+            : null,
+        boxShadow: elevation > 0
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: elevation * 4,
+                  offset: Offset(0, elevation),
+                ),
+              ]
+            : null,
+      ),
+      child: node.child != null ? _buildChild(node.child) : null,
+    );
+  }
+
+  Widget _buildText(Map<String, dynamic> p) {
+    return Text(
+      p['value']?.toString() ?? p['text']?.toString() ?? '',
+      maxLines: _toInt(p['maxLines']),
+      overflow:
+          _toInt(p['maxLines']) != null ? TextOverflow.ellipsis : null,
+      textAlign: _parseTextAlign(p['textAlign']),
+      style: TextStyle(
+        fontSize: (_toDouble(p['fontSize']) ?? 14).sp,
+        fontWeight: _parseFontWeight(p['fontWeight']),
+        color: parseSduiColor(p['color']?.toString()) ?? const Color(0xFF1A1A1A),
+        height: _toDouble(p['height']),
+        letterSpacing: _toDouble(p['letterSpacing']),
+      ),
+    );
+  }
+
+  Widget _buildImage(Map<String, dynamic> p) {
+    final radius = _toDouble(p['borderRadius']) ?? 0;
+    final img = CachedImg(
+      url: p['url']?.toString() ?? '',
+      fit: _parseBoxFit(p['fit']),
+      width: p['width']?.toString() == 'infinity'
+          ? double.infinity
+          : _toDouble(p['width'])?.w,
+      height: _toDouble(p['height'])?.h,
+    );
+    if (radius > 0) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(radius.r),
+        child: img,
+      );
+    }
+    return img;
+  }
+
+  Widget _buildBadge(Map<String, dynamic> p) {
+    final bg = parseSduiColor(p['backgroundColor']?.toString()) ??
+        const Color(0x88000000);
+    final fg = parseSduiColor(p['textColor']?.toString()) ?? Colors.white;
+    final radius = _toDouble(p['borderRadius']) ?? 4;
+    return Container(
+      padding: _parseEdgeInsets(p['padding']) ??
+          EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(radius.r),
+      ),
+      child: Text(
+        p['text']?.toString() ?? 'AD',
+        style: TextStyle(
+          color: fg,
+          fontSize: (_toDouble(p['fontSize']) ?? 10).sp,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildButton(Map<String, dynamic> p) {
+    final style = p['style']?.toString().toLowerCase() ?? 'filled_pill';
+    final text = p['text']?.toString() ?? 'Learn More';
+    final bg = parseSduiColor(p['backgroundColor']?.toString()) ??
+        const Color(0xFFEAE7DF);
+    final fg = parseSduiColor(p['textColor']?.toString()) ??
+        const Color(0xFF111111);
+    final radius = _toDouble(p['borderRadius']) ?? 12;
+    final showArrow = _toBool(p['showArrow'], fallback: false);
+    final fullWidth = _toBool(p['fullWidth'], fallback: true);
+    final fontSize = _toDouble(p['fontSize']) ?? (style == 'compact_pill' ? 11.5 : 14);
+
+    void handleTap() {
+      if (node.onTap.isExecutable) {
+        SduiAdActionHandler.execute(
+          ad: ad,
+          action: node.onTap,
+          source: 'button',
+        );
+      }
+    }
+
+    if (style == 'text') {
+      return InkWell(
+        onTap: handleTap,
+        child: Container(
+          width: fullWidth ? double.infinity : null,
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
+          alignment: Alignment.center,
+          child: _buttonLabel(text, fg, fontSize, showArrow),
+        ),
+      );
+    }
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(radius.r),
+      child: InkWell(
+        onTap: handleTap,
+        borderRadius: BorderRadius.circular(radius.r),
+        child: Container(
+          width: fullWidth ? double.infinity : null,
+          padding: style == 'compact_pill'
+              ? EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h)
+              : EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          alignment: Alignment.center,
+          child: _buttonLabel(text, fg, fontSize, showArrow),
+        ),
+      ),
+    );
+  }
+
+  Widget _buttonLabel(
+    String text,
+    Color fg,
+    double fontSize,
+    bool showArrow,
+  ) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          text,
+          style: TextStyle(
+            color: fg,
+            fontSize: fontSize.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (showArrow) ...[
+          SizedBox(width: 4.w),
+          Icon(Icons.chevron_right_rounded, size: (fontSize + 4).sp, color: fg),
+        ],
+      ],
+    );
+  }
+
+  // --- Safe Parsing Helpers ---
+
+  static double? _toDouble(dynamic v) =>
+      v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '');
+
+  static int? _toInt(dynamic v) =>
+      v is int ? v : (v is num ? v.toInt() : int.tryParse(v?.toString() ?? ''));
+
+  static bool _toBool(dynamic v, {bool fallback = false}) {
+    if (v is bool) return v;
+    final s = v?.toString().toLowerCase().trim();
+    if (s == 'true' || s == '1') return true;
+    if (s == 'false' || s == '0') return false;
+    return fallback;
+  }
+
+  static EdgeInsets? _parseEdgeInsets(dynamic json) {
+    if (json == null) return null;
+    if (json is num) return EdgeInsets.all(json.toDouble().w);
+    if (json is Map<String, dynamic>) {
+      final h = _toDouble(json['horizontal']);
+      final v = _toDouble(json['vertical']);
+      return EdgeInsets.only(
+        left: (_toDouble(json['left']) ?? h ?? 0).w,
+        right: (_toDouble(json['right']) ?? h ?? 0).w,
+        top: (_toDouble(json['top']) ?? v ?? 0).h,
+        bottom: (_toDouble(json['bottom']) ?? v ?? 0).h,
+      );
+    }
+    return null;
+  }
+
+  static MainAxisAlignment _parseMainAxis(dynamic v) {
+    switch (v?.toString()) {
+      case 'center':
+        return MainAxisAlignment.center;
+      case 'end':
+        return MainAxisAlignment.end;
+      case 'spaceBetween':
+        return MainAxisAlignment.spaceBetween;
+      case 'spaceAround':
+        return MainAxisAlignment.spaceAround;
+      case 'spaceEvenly':
+        return MainAxisAlignment.spaceEvenly;
+      default:
+        return MainAxisAlignment.start;
+    }
+  }
+
+  static CrossAxisAlignment _parseCrossAxis(dynamic v) {
+    switch (v?.toString()) {
+      case 'center':
+        return CrossAxisAlignment.center;
+      case 'end':
+        return CrossAxisAlignment.end;
+      case 'stretch':
+        return CrossAxisAlignment.stretch;
+      default:
+        return CrossAxisAlignment.start;
+    }
+  }
+
+  static Alignment? _parseAlignment(dynamic v) {
+    switch (v?.toString()) {
+      case 'center':
+        return Alignment.center;
+      case 'topLeft':
+        return Alignment.topLeft;
+      case 'topRight':
+        return Alignment.topRight;
+      case 'bottomLeft':
+        return Alignment.bottomLeft;
+      case 'bottomRight':
+        return Alignment.bottomRight;
+      case 'centerLeft':
+        return Alignment.centerLeft;
+      case 'centerRight':
+        return Alignment.centerRight;
+      default:
+        return null;
+    }
+  }
+
+  static TextAlign? _parseTextAlign(dynamic v) {
+    switch (v?.toString()) {
+      case 'center':
+        return TextAlign.center;
+      case 'right':
+      case 'end':
+        return TextAlign.right;
+      default:
+        return TextAlign.left;
+    }
+  }
+
+  static FontWeight _parseFontWeight(dynamic v) {
+    switch (v?.toString().toLowerCase()) {
+      case 'bold':
+      case 'w700':
+        return FontWeight.w700;
+      case 'semibold':
+      case 'w600':
+        return FontWeight.w600;
+      case 'medium':
+      case 'w500':
+        return FontWeight.w500;
+      default:
+        return FontWeight.w400;
+    }
+  }
+
+  static BoxFit _parseBoxFit(dynamic v) {
+    switch (v?.toString().toLowerCase()) {
+      case 'contain':
+        return BoxFit.contain;
+      case 'fill':
+        return BoxFit.fill;
+      default:
+        return BoxFit.cover;
+    }
+  }
+
+  static IconData _parseIcon(String? name) {
+    switch (name?.toLowerCase().trim()) {
+      case 'help_outline':
+        return Icons.help_outline_rounded;
+      case 'info_outline':
+        return Icons.info_outline_rounded;
+      case 'chevron_right':
+        return Icons.chevron_right_rounded;
+      case 'close':
+        return Icons.close_rounded;
+      case 'phone':
+        return Icons.phone_rounded;
+      case 'open_in_new':
+        return Icons.open_in_new_rounded;
+      case 'star':
+        return Icons.star_rounded;
+      default:
+        return Icons.info_outline_rounded;
+    }
+  }
+}

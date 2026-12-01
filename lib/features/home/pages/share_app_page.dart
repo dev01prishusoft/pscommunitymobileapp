@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/core/network/app_config.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
@@ -25,7 +25,7 @@ class ShareAppPage extends StatelessWidget {
         });
       },
       builder: (controller) {
-        return DynamicAdScaffold(
+        return SduiAdScaffold(
           route: AppRouter.shareApp,
           appBar: AppBar(title: Text(LK.share.tr)),
           body: SingleChildScrollView(
