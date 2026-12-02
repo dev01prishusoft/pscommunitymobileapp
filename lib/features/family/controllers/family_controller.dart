@@ -1,11 +1,7 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
-import 'package:pscommunitymobileapp/core/models/family_area_tab_config.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/utils/safe_launcher.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
@@ -15,6 +11,7 @@ import 'package:pscommunitymobileapp/features/family/repositories/family_reposit
 import 'package:pscommunitymobileapp/core/models/education_model.dart';
 import 'package:pscommunitymobileapp/core/models/member.dart';
 import 'package:pscommunitymobileapp/core/models/member_address.dart';
+import 'package:pscommunitymobileapp/core/models/tab_management_model.dart';
 
 class FamilyController extends GetxController {
   FamilyController(this._repository);
@@ -43,77 +40,69 @@ class FamilyController extends GetxController {
 
   /// Filter by type for Family Areas (1: by Area, 2: by Native Place)
   final RxInt filterBy = 1.obs;
-  final RxList<FamilyAreaTabItem> visibleTabs = <FamilyAreaTabItem>[].obs;
-  final RxBool isTabsConfigLoading = true.obs;
+  final RxList<Tabs> areaTabs = <Tabs>[].obs;
+  final RxBool isTabsLoading = false.obs;
   final RxString nativePlaceSearchQuery = ''.obs;
   String _lastNativePlaceSearchQuery = '';
 
-  bool get isAreaTabVisible =>
-      visibleTabs.any((t) => t.type == FamilyAreaTabType.area);
+  static int filterValueForTabKey(String? key) {
+    switch (key?.trim().toLowerCase()) {
+      case 'native_place':
+      case 'nativeplace':
+        return 2;
+      case 'area':
+      default:
+        return 1;
+    }
+  }
 
-  bool get isNativePlaceTabVisible =>
-      visibleTabs.any((t) => t.type == FamilyAreaTabType.nativePlace);
-
-  bool get hasAnyVisibleTab => visibleTabs.isNotEmpty;
-
-  bool _isTabVisibleForFilterBy(int value) =>
-      visibleTabs.any((t) => t.type.filterByValue == value);
-
-  Future<void> initFamilyAreasScreen() async {
-    isTabsConfigLoading.value = true;
-    state.value = AppState.loading;
-    areas.clear();
-
-    List<FamilyAreaTabItem> tabs;
+  Future<void> loadFamilyAreaTabs() async {
+    isTabsLoading.value = true;
     try {
-      final rawJson = await rootBundle.loadString(
-        'assets/config/family_area_tabs.json',
-      );
-      final decoded = jsonDecode(rawJson);
-      if (decoded is Map<String, dynamic>) {
-        tabs = FamilyAreaTabsConfig.parseVisibleSortedTabs(decoded);
+      final fetched = await _repository.getFamilyAreaTabs();
+      final visibleTabs =
+          fetched
+              .where(
+                (t) => t.isVisible == true && (t.key ?? '').trim().isNotEmpty,
+              )
+              .toList()
+            ..sort((a, b) => (a.sortOrder ?? 0).compareTo(b.sortOrder ?? 0));
+
+      if (visibleTabs.isEmpty) {
+        areaTabs.assignAll([
+          Tabs(key: 'area', isVisible: true, sortOrder: 1),
+          Tabs(key: 'native_place', isVisible: true, sortOrder: 2),
+        ]);
       } else {
-        tabs = FamilyAreaTabsConfig.defaultTabs();
+        areaTabs.assignAll(visibleTabs);
+      }
+
+      final firstFilter = filterValueForTabKey(areaTabs.first.key);
+      if (filterBy.value != firstFilter) {
+        setFilterBy(firstFilter);
       }
     } catch (e, stack) {
       CrashReporter.recordError(
         e,
         stack,
-        reason:
-            'FamilyController.initFamilyAreasScreen failed to load tab config',
+        reason: 'FamilyController.loadFamilyAreaTabs failed',
       );
-      tabs = FamilyAreaTabsConfig.defaultTabs();
+      if (areaTabs.isEmpty) {
+        areaTabs.assignAll([
+          Tabs(key: 'area', isVisible: true, sortOrder: 1),
+          Tabs(key: 'native_place', isVisible: true, sortOrder: 2),
+        ]);
+      }
+    } finally {
+      isTabsLoading.value = false;
     }
-
-    visibleTabs.assignAll(tabs);
-    isTabsConfigLoading.value = false;
-
-    if (visibleTabs.isEmpty) {
-      hasMore.value = false;
-      state.value = AppState.empty;
-      return;
-    }
-
-    filterBy.value = visibleTabs.first.type.filterByValue;
-
-    if (isAreaTabVisible) {
-      loadStates();
-    } else {
-      states.clear();
-      districts.clear();
-      talukas.clear();
-    }
-
-    await resetFilters();
   }
 
   void updateNativePlaceSearch(String query) {
-    if (!isNativePlaceTabVisible) return;
     nativePlaceSearchQuery.value = query;
   }
 
   void clearNativePlaceSearch() {
-    if (!isNativePlaceTabVisible) return;
     if (nativePlaceSearchQuery.value.isEmpty) return;
     _lastNativePlaceSearchQuery = '';
     nativePlaceSearchQuery.value = '';
@@ -121,7 +110,6 @@ class FamilyController extends GetxController {
   }
 
   void setFilterBy(int value) {
-    if (!_isTabVisibleForFilterBy(value)) return;
     if (filterBy.value == value) return;
     filterBy.value = value;
     _lastNativePlaceSearchQuery = '';
@@ -172,7 +160,6 @@ class FamilyController extends GetxController {
   }
 
   Future<void> loadStates() async {
-    if (!isTabsConfigLoading.value && !isAreaTabVisible) return;
     isStatesLoading.value = true;
     try {
       final results = await _repository.getStates();
@@ -282,18 +269,12 @@ class FamilyController extends GetxController {
       (_) => _filterFamilies(),
       time: Duration(milliseconds: 300),
     );
-    debounce(
-      nativePlaceSearchQuery,
-      (query) {
-      if (isNativePlaceTabVisible &&
-          filterBy.value == 2 &&
-          query != _lastNativePlaceSearchQuery) {
-          _lastNativePlaceSearchQuery = query;
-          loadAreas();
-        }
-      },
-      time: const Duration(milliseconds: 400),
-    );
+    debounce(nativePlaceSearchQuery, (query) {
+      if (query != _lastNativePlaceSearchQuery) {
+        _lastNativePlaceSearchQuery = query;
+        loadAreas();
+      }
+    }, time: const Duration(milliseconds: 400));
   }
 
   void _filterFamilies() {
@@ -327,12 +308,6 @@ class FamilyController extends GetxController {
   }
 
   Future<void> loadAreas() async {
-    if (!isTabsConfigLoading.value && !hasAnyVisibleTab) {
-      areas.clear();
-      hasMore.value = false;
-      state.value = AppState.empty;
-      return;
-    }
     _currentPage = 1;
     hasMore.value = true;
     state.value = AppState.loading;
@@ -341,24 +316,22 @@ class FamilyController extends GetxController {
   }
 
   Future<void> loadNextPage() async {
-    if (!hasMore.value || isNextPageLoading.value || state.value == AppState.loading) return;
+    if (!hasMore.value ||
+        isNextPageLoading.value ||
+        state.value == AppState.loading)
+      return;
     isNextPageLoading.value = true;
     await _fetchAreas(isRefresh: false);
   }
 
   Future<void> _fetchAreas({required bool isRefresh}) async {
-    if (!isTabsConfigLoading.value &&
-        !_isTabVisibleForFilterBy(filterBy.value)) {
-      isNextPageLoading.value = false;
-      return;
-    }
     final requestId = ++_currentLoadRequestId;
 
     try {
       final searchParam =
           filterBy.value == 2 && nativePlaceSearchQuery.value.trim().isNotEmpty
-              ? nativePlaceSearchQuery.value.trim()
-              : null;
+          ? nativePlaceSearchQuery.value.trim()
+          : null;
 
       final results = await _repository.getFamilyAreas(
         stateId: selectedState.value?.id ?? 0,

@@ -4,6 +4,7 @@ import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
 import 'package:pscommunitymobileapp/core/models/member.dart';
 import 'package:pscommunitymobileapp/core/models/member_address.dart';
 import 'package:pscommunitymobileapp/core/models/education_model.dart';
+import 'package:pscommunitymobileapp/core/models/tab_management_model.dart';
 import 'package:pscommunitymobileapp/features/family/models/family_tree_model.dart';
 
 abstract class FamilyRepository {
@@ -32,4 +33,5 @@ abstract class FamilyRepository {
   Future<List<DropdownItem>> getTalukas(int districtId);
   Future<List<DropdownItem>> getAreas(int talukaId);
   Future<List<DropdownItem>> getNativePlaces({int? samajId});
+  Future<List<Tabs>> getFamilyAreaTabs();
 }

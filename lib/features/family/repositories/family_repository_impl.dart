@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'package:get/get.dart';
-import 'package:pscommunitymobileapp/core/utils/token_manager.dart';
 import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
@@ -10,6 +8,7 @@ import 'package:pscommunitymobileapp/features/family/repositories/family_reposit
 import 'package:pscommunitymobileapp/core/models/education_model.dart';
 import 'package:pscommunitymobileapp/core/models/member.dart';
 import 'package:pscommunitymobileapp/core/models/member_address.dart';
+import 'package:pscommunitymobileapp/core/models/tab_management_model.dart';
 import 'package:pscommunitymobileapp/features/family/models/family_tree_model.dart';
 
 class FamilyRepositoryImpl implements FamilyRepository {
@@ -117,16 +116,27 @@ class FamilyRepositoryImpl implements FamilyRepository {
 
   @override
   Future<List<DropdownItem>> getNativePlaces({int? samajId}) async {
-    final tokenManager = Get.isRegistered<TokenManager>()
-        ? Get.find<TokenManager>()
-        : null;
-    final effectiveSamajId = samajId ?? tokenManager?.samajId ?? 10083;
     final response = await _apiClient.getParsed<List<DropdownItem>>(
       ApiEndpoints.nativePlaceDropdown,
-      queryParameters: {'samajId': effectiveSamajId},
+      queryParameters: {'samajId': samajId},
       fromJsonT: (json) => _parseDropdownListData(json),
     );
     return response.dataOrNull?.data ?? [];
+  }
+
+  @override
+  Future<List<Tabs>> getFamilyAreaTabs() async {
+    final response = await _apiClient.get(ApiEndpoints.TabManagement);
+    if (response.statusCode == 200 && response.data != null) {
+      final Map<String, dynamic> dataMap = response.data is Map<String, dynamic>
+          ? response.data as Map<String, dynamic>
+          : (response.data is String
+                ? jsonDecode(response.data as String) as Map<String, dynamic>
+                : <String, dynamic>{});
+      final model = TabManagementModel.fromJson(dataMap);
+      return model.data?.tabs ?? <Tabs>[];
+    }
+    return <Tabs>[];
   }
 
   List<DropdownItem> _parseDropdownListData(dynamic data) {

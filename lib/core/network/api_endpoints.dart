@@ -89,4 +89,5 @@ class ApiEndpoints {
   static String itemDetails(id) => "/api/v1/Library/mobile/item/$id";
   static String GetFamilyByNativeplace =
       "/api/v1/family/GetFamilyByNativeplace";
+  static String TabManagement = "/api/v1/TabManagement";
 }
