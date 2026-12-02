@@ -106,6 +106,21 @@ class AdScreenConfigService extends GetxService {
     }
   }
 
+  Future<void> clear() async {
+    config.value = AdGlobalConfig.defaults();
+    isLoading.value = false;
+    try {
+      final storage =
+          _storageService ??
+          (Get.isRegistered<SecureStorageService>()
+              ? Get.find<SecureStorageService>()
+              : null);
+      if (storage != null) {
+        await storage.delete(_storageKey);
+      }
+    } catch (_) {}
+  }
+
   Future<void> fetchScreenConfig() async {
     if (!isLoggedIn) return;
 

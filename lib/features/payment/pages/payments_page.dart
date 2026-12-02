@@ -153,11 +153,7 @@ class _PaymentsPageState extends State<PaymentsPage> {
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOutCubic,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.primary, AppColors.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(_isVisible ? 16 : 28),
                 boxShadow: [
                   BoxShadow(

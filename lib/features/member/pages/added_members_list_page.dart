@@ -255,11 +255,7 @@ class _AddedMembersListPageState extends State<AddedMembersListPage> {
                     width: tabWidth - 10.w,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [AppColors.primary, AppColors.secondary],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(26.r),
                         boxShadow: [
                           BoxShadow(

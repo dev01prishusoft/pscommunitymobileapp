@@ -386,11 +386,7 @@ class _MyEventsPageState extends State<MyEventsPage> {
                     width: tabWidth - 6.w,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [AppColors.primary, AppColors.secondary],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(26.r),
                         boxShadow: [
                           BoxShadow(

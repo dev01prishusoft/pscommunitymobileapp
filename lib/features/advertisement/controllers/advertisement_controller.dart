@@ -45,6 +45,18 @@ class AdvertisementController extends GetxController
     }
   }
 
+  /// Clears all cached placement ads and loading states (e.g. on logout).
+  void clear() {
+    for (final list in _stringPlacementAds.values) {
+      list.clear();
+    }
+    _stringPlacementAds.clear();
+    for (final loading in _stringPlacementLoading.values) {
+      loading.value = false;
+    }
+    _stringPlacementLoading.clear();
+  }
+
   /// Refreshes all currently loaded placements in the background when app resumes
   Future<void> refreshActivePlacements() async {
     final codes = _stringPlacementAds.keys.toList();

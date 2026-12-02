@@ -65,11 +65,7 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
             width: double.infinity,
             padding: EdgeInsets.all(20.r),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.primary, AppColors.secondary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: AppColors.primary,
               borderRadius: BorderRadius.circular(16.r),
               boxShadow: [
                 BoxShadow(

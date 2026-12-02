@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
+import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:video_player/video_player.dart';
 import '../controllers/advertisement_controller.dart';
@@ -502,17 +503,7 @@ class _AdFullScreenMediaViewerState extends State<AdFullScreenMediaViewer> {
   Widget _buildBottomBar(bool isVideo) {
     return Container(
       padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 16.h),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [
-            Colors.black.withValues(alpha: 0.9),
-            Colors.black.withValues(alpha: 0.5),
-            Colors.transparent,
-          ],
-        ),
-      ),
+      color: AppColors.primary,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
