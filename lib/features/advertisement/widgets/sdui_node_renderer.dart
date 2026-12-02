@@ -61,6 +61,8 @@ class SduiNodeRenderer extends StatelessWidget {
     switch (node.type) {
       case 'container':
         return _buildContainer(p);
+      case 'canvas_box':
+        return _buildCanvasBox(p);
       case 'column':
         return Column(
           mainAxisAlignment: _parseMainAxis(p['mainAxisAlignment']),
@@ -153,6 +155,9 @@ class SduiNodeRenderer extends StatelessWidget {
           thumbnailUrl: p['thumbnailUrl']?.toString(),
           aspectRatio: _toDouble(p['aspectRatio']) ?? 1.0,
           borderRadius: _toDouble(p['borderRadius']) ?? 12,
+          fit: p['fit']?.toString() ?? 'cover',
+          align: p['align']?.toString() ?? 'center',
+          valign: p['valign']?.toString() ?? 'middle',
           autoPlay: _toBool(p['autoPlay'], fallback: true),
           loop: _toBool(p['loop'], fallback: true),
           mutedByDefault: _toBool(p['mutedByDefault'], fallback: true),
@@ -207,7 +212,12 @@ class SduiNodeRenderer extends StatelessWidget {
       }
     }
 
-    return Container(
+    final rawOpacity = _toDouble(p['opacity']);
+    final opacity = rawOpacity == null
+        ? 1.0
+        : (rawOpacity > 1.0 ? (rawOpacity / 100.0) : rawOpacity).clamp(0.0, 1.0);
+
+    final box = Container(
       width: p['width']?.toString() == 'infinity'
           ? double.infinity
           : _toDouble(p['width'])?.w,
@@ -234,9 +244,80 @@ class SduiNodeRenderer extends StatelessWidget {
       ),
       child: node.child != null ? _buildChild(node.child) : null,
     );
+
+    if (opacity < 1.0) {
+      return Opacity(opacity: opacity, child: box);
+    }
+    return box;
+  }
+
+  Widget _buildCanvasBox(Map<String, dynamic> p) {
+    final baseWidth = _toDouble(p['baseWidth']) ?? 362;
+    final baseHeight = _toDouble(p['baseHeight']) ?? 195;
+    final radius = _toDouble(p['borderRadius']) ?? 16;
+    final bgColor =
+        parseSduiColor(p['backgroundColor']?.toString()) ?? Colors.white;
+    final aspect = baseHeight > 0 ? (baseWidth / baseHeight) : 1.85;
+
+    return Container(
+      margin: _parseEdgeInsets(p['margin']),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(radius.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius.r),
+        child: AspectRatio(
+          aspectRatio: aspect,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = constraints.maxWidth / baseWidth;
+              return Stack(
+                fit: StackFit.expand,
+                children: node.children.map((item) {
+                  if (item.type != 'canvas_item' || item.child == null) {
+                    return SduiNodeRenderer(
+                      ad: ad,
+                      node: item,
+                      depth: depth + 1,
+                    );
+                  }
+                  final ip = item.props;
+                  final x = (_toDouble(ip['x']) ?? 0) * scale;
+                  final y = (_toDouble(ip['y']) ?? 0) * scale;
+                  final w = (_toDouble(ip['width']) ?? 100) * scale;
+                  final h = (_toDouble(ip['height']) ?? 40) * scale;
+                  return Positioned(
+                    left: x,
+                    top: y,
+                    width: w,
+                    height: h,
+                    child: SduiNodeRenderer(
+                      ad: ad,
+                      node: item.child!,
+                      depth: depth + 1,
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildText(Map<String, dynamic> p) {
+    final isItalic = _toBool(p['italic']);
+    final isUnderline = _toBool(p['underline']);
+    final family = p['fontFamily']?.toString().trim();
     return Text(
       p['value']?.toString() ?? p['text']?.toString() ?? '',
       maxLines: _toInt(p['maxLines']),
@@ -244,8 +325,11 @@ class SduiNodeRenderer extends StatelessWidget {
           _toInt(p['maxLines']) != null ? TextOverflow.ellipsis : null,
       textAlign: _parseTextAlign(p['textAlign']),
       style: TextStyle(
+        fontFamily: (family != null && family.isNotEmpty) ? family : null,
         fontSize: (_toDouble(p['fontSize']) ?? 14).sp,
         fontWeight: _parseFontWeight(p['fontWeight']),
+        fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
+        decoration: isUnderline ? TextDecoration.underline : TextDecoration.none,
         color: parseSduiColor(p['color']?.toString()) ?? const Color(0xFF1A1A1A),
         height: _toDouble(p['height']),
         letterSpacing: _toDouble(p['letterSpacing']),
@@ -255,14 +339,32 @@ class SduiNodeRenderer extends StatelessWidget {
 
   Widget _buildImage(Map<String, dynamic> p) {
     final radius = _toDouble(p['borderRadius']) ?? 0;
-    final img = CachedImg(
-      url: p['url']?.toString() ?? '',
-      fit: _parseBoxFit(p['fit']),
-      width: p['width']?.toString() == 'infinity'
-          ? double.infinity
-          : _toDouble(p['width'])?.w,
-      height: _toDouble(p['height'])?.h,
-    );
+    final rawUrl = (p['url'] ?? p['src'] ?? '').toString().trim();
+    final isPlaceholder =
+        rawUrl.isEmpty || rawUrl == '[uploaded]' || !rawUrl.contains('.');
+
+    final Widget img = isPlaceholder
+        ? Container(
+            width: p['width']?.toString() == 'infinity'
+                ? double.infinity
+                : _toDouble(p['width'])?.w,
+            height: _toDouble(p['height'])?.h,
+            color: Colors.black.withValues(alpha: 0.06),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.image_outlined,
+              color: Colors.grey.shade500,
+              size: 28.sp,
+            ),
+          )
+        : CachedImg(
+            url: rawUrl,
+            fit: _parseBoxFit(p['fit']),
+            width: p['width']?.toString() == 'infinity'
+                ? double.infinity
+                : _toDouble(p['width'])?.w,
+            height: _toDouble(p['height'])?.h,
+          );
     if (radius > 0) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(radius.r),
@@ -306,7 +408,16 @@ class SduiNodeRenderer extends StatelessWidget {
     final radius = _toDouble(p['borderRadius']) ?? 12;
     final showArrow = _toBool(p['showArrow'], fallback: false);
     final fullWidth = _toBool(p['fullWidth'], fallback: true);
-    final fontSize = _toDouble(p['fontSize']) ?? (style == 'compact_pill' ? 11.5 : 14);
+    final fontSize =
+        _toDouble(p['fontSize']) ?? (style == 'compact_pill' ? 11.5 : 14);
+    final family = p['fontFamily']?.toString().trim();
+    final fontWeight = _parseFontWeight(p['fontWeight'] ?? 'semibold');
+    final isItalic = _toBool(p['italic']);
+    final isUnderline = _toBool(p['underline']);
+    final alignStr = p['align']?.toString().toLowerCase().trim() ?? 'center';
+    final btnAlignment = alignStr == 'left'
+        ? Alignment.centerLeft
+        : (alignStr == 'right' ? Alignment.centerRight : Alignment.center);
 
     void handleTap() {
       if (node.onTap.isExecutable) {
@@ -324,8 +435,17 @@ class SduiNodeRenderer extends StatelessWidget {
         child: Container(
           width: fullWidth ? double.infinity : null,
           padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
-          alignment: Alignment.center,
-          child: _buttonLabel(text, fg, fontSize, showArrow),
+          alignment: btnAlignment,
+          child: _buttonLabel(
+            text,
+            fg,
+            fontSize,
+            showArrow,
+            fontFamily: family,
+            fontWeight: fontWeight,
+            isItalic: isItalic,
+            isUnderline: isUnderline,
+          ),
         ),
       );
     }
@@ -341,8 +461,17 @@ class SduiNodeRenderer extends StatelessWidget {
           padding: style == 'compact_pill'
               ? EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h)
               : EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          alignment: Alignment.center,
-          child: _buttonLabel(text, fg, fontSize, showArrow),
+          alignment: btnAlignment,
+          child: _buttonLabel(
+            text,
+            fg,
+            fontSize,
+            showArrow,
+            fontFamily: family,
+            fontWeight: fontWeight,
+            isItalic: isItalic,
+            isUnderline: isUnderline,
+          ),
         ),
       ),
     );
@@ -352,8 +481,12 @@ class SduiNodeRenderer extends StatelessWidget {
     String text,
     Color fg,
     double fontSize,
-    bool showArrow,
-  ) {
+    bool showArrow, {
+    String? fontFamily,
+    FontWeight fontWeight = FontWeight.w600,
+    bool isItalic = false,
+    bool isUnderline = false,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -362,7 +495,12 @@ class SduiNodeRenderer extends StatelessWidget {
           style: TextStyle(
             color: fg,
             fontSize: fontSize.sp,
-            fontWeight: FontWeight.w600,
+            fontFamily:
+                (fontFamily != null && fontFamily.isNotEmpty) ? fontFamily : null,
+            fontWeight: fontWeight,
+            fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
+            decoration:
+                isUnderline ? TextDecoration.underline : TextDecoration.none,
           ),
         ),
         if (showArrow) ...[

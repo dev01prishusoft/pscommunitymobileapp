@@ -7,6 +7,7 @@ import 'package:pscommunitymobileapp/core/utils/safe_launcher.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_webview_page.dart';
 import '../models/sdui_action.dart';
 import '../models/sdui_ad_model.dart';
+import '../pages/sdui_ad_detail_page.dart';
 import 'sdui_ad_service.dart';
 
 /// Executes any server-driven [SduiAction] and fires click tracking.
@@ -33,6 +34,33 @@ class SduiAdActionHandler {
             title: action.title ?? 'Sponsored',
             url: url,
             allowAnyUrl: true,
+          ),
+        );
+        break;
+
+      case SduiActionType.inAppDetail:
+        final rawMedia = action.params['media'];
+        final mediaUrls = rawMedia is List
+            ? rawMedia
+                .map((e) => e?.toString() ?? '')
+                .where((e) => e.startsWith('http'))
+                .toList()
+            : const <String>[];
+        final ctaUrl = action.url ?? action.params['ctaUrl']?.toString();
+        await Get.to<void>(
+          () => SduiAdDetailPage(
+            ad: ad,
+            title: action.title ?? 'Offer details',
+            information: action.message ?? '',
+            mediaUrls: mediaUrls,
+            ctaText: action.params['ctaText']?.toString(),
+            ctaAction: (ctaUrl != null && ctaUrl.isNotEmpty)
+                ? SduiAction(
+                    type: SduiActionType.inAppWebview,
+                    url: ctaUrl,
+                    title: action.title,
+                  )
+                : null,
           ),
         );
         break;

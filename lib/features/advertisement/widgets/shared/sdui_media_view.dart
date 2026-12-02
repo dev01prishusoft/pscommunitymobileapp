@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:video_player/video_player.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
-/// Atomic SDUI Video Player widget with auto-play, muted-by-default,
-/// countdown timer (`00:10`) and mute/unmute toggle overlay.
+/// Atomic SDUI Video Player widget.
+/// - Uses `youtube_player_iframe` for YouTube links (`youtu.be/...`, `youtube.com/...`).
+/// - Uses `video_player` for direct media streams (`.mp4`, `.m3u8`, etc.).
+/// - Respects `borderRadius`, `fit` (`cover`/`contain`/`fill`), `align`, and `valign`.
 class SduiVideoView extends StatefulWidget {
   final String url;
   final String? thumbnailUrl;
   final double aspectRatio;
   final double borderRadius;
+  final String fit;
+  final String align;
+  final String valign;
   final bool autoPlay;
   final bool loop;
   final bool mutedByDefault;
@@ -23,6 +29,9 @@ class SduiVideoView extends StatefulWidget {
     this.thumbnailUrl,
     this.aspectRatio = 1.0,
     this.borderRadius = 12,
+    this.fit = 'cover',
+    this.align = 'center',
+    this.valign = 'middle',
     this.autoPlay = true,
     this.loop = true,
     this.mutedByDefault = true,
@@ -37,6 +46,8 @@ class SduiVideoView extends StatefulWidget {
 
 class _SduiVideoViewState extends State<SduiVideoView> {
   VideoPlayerController? _controller;
+  YoutubePlayerController? _ytController;
+  String? _youtubeId;
   bool _initialized = false;
   bool _isMuted = true;
   bool _hasError = false;
@@ -46,7 +57,52 @@ class _SduiVideoViewState extends State<SduiVideoView> {
   void initState() {
     super.initState();
     _isMuted = widget.mutedByDefault;
-    _initVideo();
+    _youtubeId = _extractYouTubeId(widget.url);
+    if (_youtubeId != null) {
+      _initYouTubePlayer(_youtubeId!);
+    } else {
+      _initVideo();
+    }
+  }
+
+  static String? _extractYouTubeId(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return null;
+    final fromPkg = YoutubePlayerController.convertUrlToId(trimmed);
+    if (fromPkg != null && fromPkg.isNotEmpty) return fromPkg;
+
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null) return null;
+    final host = uri.host.toLowerCase();
+    if (host.contains('youtu.be') && uri.pathSegments.isNotEmpty) {
+      return uri.pathSegments.first;
+    }
+    if (host.contains('youtube.com') &&
+        uri.pathSegments.length >= 2 &&
+        (uri.pathSegments[0] == 'shorts' || uri.pathSegments[0] == 'embed')) {
+      return uri.pathSegments[1];
+    }
+    return null;
+  }
+
+  void _initYouTubePlayer(String videoId) {
+    final ctrl = YoutubePlayerController.fromVideoId(
+      videoId: videoId,
+      autoPlay: widget.autoPlay,
+      params: const YoutubePlayerParams(
+        showControls: false,
+        showFullscreenButton: false,
+        showVideoAnnotations: false,
+        enableCaption: false,
+        strictRelatedVideos: true,
+        playsInline: true,
+        loop: true,
+      ),
+    );
+    if (_isMuted) {
+      ctrl.mute();
+    }
+    _ytController = ctrl;
   }
 
   Future<void> _initVideo() async {
@@ -103,107 +159,176 @@ class _SduiVideoViewState extends State<SduiVideoView> {
     return '$mins:$secs';
   }
 
+  BoxFit _parseBoxFit() {
+    switch (widget.fit.toLowerCase().trim()) {
+      case 'contain':
+        return BoxFit.contain;
+      case 'fill':
+        return BoxFit.fill;
+      default:
+        return BoxFit.cover;
+    }
+  }
+
+  Alignment _parseAlignment() {
+    double x = 0.0;
+    double y = 0.0;
+    switch (widget.align.toLowerCase().trim()) {
+      case 'left':
+        x = -1.0;
+        break;
+      case 'right':
+        x = 1.0;
+        break;
+    }
+    switch (widget.valign.toLowerCase().trim()) {
+      case 'top':
+        y = -1.0;
+        break;
+      case 'bottom':
+        y = 1.0;
+        break;
+    }
+    return Alignment(x, y);
+  }
+
   @override
   void dispose() {
     _controller?.removeListener(_onVideoTick);
     _controller?.dispose();
+    _ytController?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final content = _hasError
-        ? CachedImg(
-            url: widget.thumbnailUrl ?? '',
-            fit: BoxFit.cover,
-            width: double.infinity,
-          )
-        : Stack(
-            fit: StackFit.expand,
-            children: [
-              if (widget.thumbnailUrl != null &&
-                  widget.thumbnailUrl!.isNotEmpty &&
-                  !_initialized)
-                CachedImg(
-                  url: widget.thumbnailUrl!,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                ),
-              if (_initialized && _controller != null)
-                FittedBox(
-                  fit: BoxFit.cover,
-                  clipBehavior: Clip.hardEdge,
-                  child: SizedBox(
-                    width: _controller!.value.size.width,
-                    height: _controller!.value.size.height,
-                    child: VideoPlayer(_controller!),
-                  ),
-                )
-              else
-                const Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
-              Positioned(
-                right: 10.w,
-                bottom: 10.h,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.showTimer)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 6.w,
-                          vertical: 3.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                        child: Text(
-                          _initialized
-                              ? _formatDuration(_remaining)
-                              : _formatDuration(
-                                  Duration(seconds: widget.durationSeconds),
-                                ),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    if (widget.showMuteToggle) ...[
-                      SizedBox(width: 6.w),
-                      GestureDetector(
-                        onTap: _toggleMute,
-                        child: Container(
-                          padding: EdgeInsets.all(6.w),
-                          decoration: const BoxDecoration(
-                            color: Colors.black54,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            _isMuted
-                                ? Icons.volume_off_rounded
-                                : Icons.volume_up_rounded,
-                            color: Colors.white,
-                            size: 16.sp,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+    final ratio = widget.aspectRatio > 0 ? widget.aspectRatio : 1.0;
+    final boxFit = _parseBoxFit();
+    final alignment = _parseAlignment();
+
+    if (_youtubeId != null && _ytController != null) {
+      return AspectRatio(
+        aspectRatio: ratio,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(widget.borderRadius.r),
+          child: SizedBox.expand(
+            child: IgnorePointer(
+              child: YoutubePlayer(
+                controller: _ytController!,
+                aspectRatio: ratio,
               ),
-            ],
-          );
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget content;
+    if (_hasError) {
+      content = (widget.thumbnailUrl != null && widget.thumbnailUrl!.isNotEmpty)
+          ? CachedImg(
+              url: widget.thumbnailUrl!,
+              fit: boxFit,
+              width: double.infinity,
+            )
+          : Container(
+              color: Colors.black87,
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.play_circle_outline_rounded,
+                color: Colors.white70,
+                size: 36.sp,
+              ),
+            );
+    } else {
+      content = Stack(
+        fit: StackFit.expand,
+        children: [
+          if (widget.thumbnailUrl != null &&
+              widget.thumbnailUrl!.isNotEmpty &&
+              !_initialized)
+            CachedImg(
+              url: widget.thumbnailUrl!,
+              fit: boxFit,
+              width: double.infinity,
+            ),
+          if (_initialized && _controller != null)
+            FittedBox(
+              fit: boxFit,
+              alignment: alignment,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: _controller!.value.size.width,
+                height: _controller!.value.size.height,
+                child: VideoPlayer(_controller!),
+              ),
+            )
+          else
+            const Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          Positioned(
+            right: 10.w,
+            bottom: 10.h,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.showTimer)
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 6.w,
+                      vertical: 3.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Text(
+                      _initialized
+                          ? _formatDuration(_remaining)
+                          : _formatDuration(
+                              Duration(seconds: widget.durationSeconds),
+                            ),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                if (widget.showMuteToggle) ...[
+                  SizedBox(width: 6.w),
+                  GestureDetector(
+                    onTap: _toggleMute,
+                    child: Container(
+                      padding: EdgeInsets.all(6.w),
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _isMuted
+                            ? Icons.volume_off_rounded
+                            : Icons.volume_up_rounded,
+                        color: Colors.white,
+                        size: 16.sp,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    }
 
     return AspectRatio(
-      aspectRatio: widget.aspectRatio > 0 ? widget.aspectRatio : 1.0,
+      aspectRatio: ratio,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius.r),
         child: content,

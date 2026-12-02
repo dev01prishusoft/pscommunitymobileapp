@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../models/sdui_ad_model.dart';
 import '../models/sdui_screen_config.dart';
 import 'sdui_ad_repository.dart';
+import 'sdui_payload_normalizer.dart';
 
 /// Central GetX service for pure Atomic SDUI ads:
 /// - Placement ad fetching & caching
@@ -39,9 +40,9 @@ class SduiAdService extends GetxService {
   }
 
   SduiScreenPlacementConfig? getConfigForRoute(String? route) {
-    if (route == null || route.trim().isEmpty) return null;
+    if (route == null || route.trim().isEmpty) return _screenConfigs['*'];
     final normalized = SduiScreenPlacementConfig.normalizeRoute(route);
-    return _screenConfigs[normalized];
+    return _screenConfigs[normalized] ?? _screenConfigs['*'];
   }
 
   Future<void> fetchAdsForPlacement(
@@ -108,20 +109,17 @@ class SduiAdService extends GetxService {
   }
 
   /// Loads all sample SDUI JSON trees from `assets/config/sdui_ads_mock.json`
-  /// for the Preview & Playground page.
+  /// via [SduiPayloadNormalizer] for the Preview & Playground page.
   static Future<List<SduiAdModel>> loadMockSamples() async {
     try {
       final raw = await rootBundle.loadString('assets/config/sdui_ads_mock.json');
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      final placements = decoded['placements'];
-      if (placements is! Map<String, dynamic>) return const [];
+      final decoded = jsonDecode(raw);
+      final bundle = SduiPayloadNormalizer.normalize(decoded);
 
       final seenIds = <String>{};
       final result = <SduiAdModel>[];
-      for (final entry in placements.entries) {
-        if (entry.value is! List) continue;
-        for (final item in (entry.value as List).whereType<Map<String, dynamic>>()) {
-          final model = SduiAdModel.fromJson(item);
+      for (final list in bundle.adsByPlacement.values) {
+        for (final model in list) {
           if (seenIds.add(model.adId)) {
             result.add(model);
           }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 /// Supported server-driven tap/click actions for advertisements.
 enum SduiActionType {
   inAppWebview,
+  inAppDetail,
   externalUrl,
   deepLink,
   bottomSheet,
@@ -15,7 +16,12 @@ enum SduiActionType {
       case 'in_app_webview':
       case 'inappwebview':
       case 'webview':
+      case 'url':
         return SduiActionType.inAppWebview;
+      case 'in_app_detail':
+      case 'in-app-detail':
+      case 'detail':
+        return SduiActionType.inAppDetail;
       case 'external_url':
       case 'externalurl':
       case 'external':
@@ -40,6 +46,8 @@ enum SduiActionType {
     switch (this) {
       case SduiActionType.inAppWebview:
         return 'in_app_webview';
+      case SduiActionType.inAppDetail:
+        return 'in_app_detail';
       case SduiActionType.externalUrl:
         return 'external_url';
       case SduiActionType.deepLink:
@@ -84,7 +92,9 @@ class SduiAction {
     }
     final rawParams = json['params'];
     return SduiAction(
-      type: SduiActionType.fromString(json['type']?.toString()),
+      type: SduiActionType.fromString(
+        (json['type'] ?? json['action'])?.toString(),
+      ),
       url: json['url']?.toString(),
       route: json['route']?.toString(),
       title: json['title']?.toString(),

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import '../models/sdui_ad_model.dart';
 import '../services/sdui_ad_service.dart';
+import '../services/sdui_payload_normalizer.dart';
 import '../widgets/sdui_ad_renderer.dart';
 
 /// Interactive Atomic SDUI Ad Preview & Playground Page.
@@ -54,7 +55,7 @@ class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
   void _parseCustomJson() {
     try {
       final decoded = jsonDecode(_jsonController.text) as Map<String, dynamic>;
-      final model = SduiAdModel.fromJson(decoded);
+      final model = SduiPayloadNormalizer.normalizeSingleAd(decoded);
       setState(() {
         _customAd = model;
         _jsonError = null;
