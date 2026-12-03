@@ -17,6 +17,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_card.dart';
 import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/widgets/responsive_containers.dart';
 import 'package:pscommunitymobileapp/features/marriage/controllers/marriage_controller.dart';
+import 'package:pscommunitymobileapp/features/advertisement/models/sdui_ad_model.dart';
 import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
@@ -120,14 +121,19 @@ class MarriagePage extends GetView<MarriageController> {
                 if (!Get.isRegistered<SduiAdService>()) {
                   return const SizedBox.shrink();
                 }
-                final cfg = SduiAdService.to.getConfigForRoute('/marriage');
-                final code = cfg?.topBanner.placementCode ?? 'marriage-top';
-                final show = (cfg?.topBanner.enabled ?? false) ||
-                    SduiAdService.to.isPreviewActive(code);
-                if (!show) return const SizedBox.shrink();
+                final cfg = SduiAdService.to.getExactConfigForRoute(
+                  '/marriage',
+                );
+                final code =
+                    cfg?.topBanner.placementCode ??
+                    cfg?.inList.placementCode ??
+                    'matrimonial-directory';
                 return Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.h),
-                  child: SduiAdSlot(placementCode: code),
+                  child: SduiAdSlot(
+                    placementCode: code,
+                    targetPosition: SduiAdPosition.top,
+                  ),
                 );
               }),
             ),
@@ -140,7 +146,9 @@ class MarriagePage extends GetView<MarriageController> {
                   separatorBuilder: (context, index) {
                     return SduiAdSeparator(
                       route: AppRouter.marriage,
+                      placementCode: 'matrimonial-directory',
                       index: index,
+                      repeat: true,
                       regularSeparator: SizedBox(height: 6.h),
                     );
                   },
@@ -748,8 +756,8 @@ class _AdvancedFiltersBottomSheet extends StatelessWidget {
                                   child: Checkbox(
                                     value: controller.excludeSameGotra.value,
                                     activeColor: AppColors.primary,
-                                    onChanged: (val) => controller
-                                      .excludeSameGotra.value =
+                                    onChanged: (val) =>
+                                        controller.excludeSameGotra.value =
                                             val!,
                                   ),
                                 ),

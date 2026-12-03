@@ -13,12 +13,14 @@ class SduiAdSlot extends StatefulWidget {
   final String placementCode;
   final int? adIndex;
   final int limit;
+  final SduiAdPosition? targetPosition;
 
   const SduiAdSlot({
     super.key,
     required this.placementCode,
     this.adIndex,
     this.limit = 5,
+    this.targetPosition,
   });
 
   @override
@@ -54,7 +56,16 @@ class _SduiAdSlotState extends State<SduiAdSlot> {
         return const SizedBox.shrink();
       }
 
-      final ads = SduiAdService.to.getAdsForPlacement(widget.placementCode);
+      final rawAds = SduiAdService.to.getAdsForPlacement(widget.placementCode);
+      final ads = widget.targetPosition == null
+          ? rawAds
+          : rawAds
+              .where(
+                (a) =>
+                    a.displayPosition == widget.targetPosition ||
+                    a.displayPosition == SduiAdPosition.any,
+              )
+              .toList();
       if (ads.isEmpty) {
         return const SizedBox.shrink();
       }

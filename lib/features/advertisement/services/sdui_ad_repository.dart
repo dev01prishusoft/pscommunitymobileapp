@@ -19,6 +19,7 @@ class SduiAdRepository {
     if (normalizedCode.isEmpty || _apiClient == null) return const [];
 
     try {
+      print(normalizedCode);
       final url = ApiEndpoints.advertisementsByPlacement(
         normalizedCode,
         limit: limit,
@@ -37,6 +38,69 @@ class SduiAdRepository {
       }
     } catch (_) {}
     return const [];
+  }
+
+  Future<({List<SduiAdModel> items, int totalPages})> fetchAdvertisementList({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    if (_apiClient == null)
+      return (items: const <SduiAdModel>[], totalPages: 1);
+    try {
+      final response = await _apiClient.get(
+        ApiEndpoints.advertisementList,
+        queryParameters: {'page': page, 'pageSize': pageSize},
+      );
+
+      final body = response.data;
+      if (response.statusCode == 200 && body is Map<String, dynamic>) {
+        final dataObj = body['data'];
+        List<dynamic> list = const [];
+        int totalPages = 1;
+
+        if (dataObj is Map<String, dynamic>) {
+          list =
+              (dataObj['items'] ?? dataObj['data'] ?? dataObj['advertisements'])
+                  as List<dynamic>? ??
+              const [];
+          final size =
+              (dataObj['pageSize'] ?? dataObj['size']) as int? ?? pageSize;
+          final totalRecords =
+              (dataObj['totalRecords'] ?? dataObj['totalCount']) as int? ??
+              list.length;
+          totalPages =
+              (dataObj['totalPages'] ??
+                      (size > 0 ? (totalRecords / size).ceil() : 1))
+                  as int? ??
+              1;
+        } else if (dataObj is List) {
+          list = dataObj;
+        } else if (body['items'] is List) {
+          list = body['items'] as List<dynamic>;
+          final size = (body['pageSize'] ?? body['size']) as int? ?? pageSize;
+          final totalRecords =
+              (body['totalRecords'] ?? body['totalCount']) as int? ??
+              list.length;
+          totalPages =
+              (body['totalPages'] ??
+                      (size > 0 ? (totalRecords / size).ceil() : 1))
+                  as int? ??
+              1;
+        }
+
+        final ads = list
+            .whereType<Map<String, dynamic>>()
+            .map(SduiPayloadNormalizer.normalizeSingleAd)
+            .where(
+              (ad) =>
+                  ad.root.type != 'sized_box' || ad.root.children.isNotEmpty,
+            )
+            .toList();
+
+        return (items: ads, totalPages: totalPages < 1 ? 1 : totalPages);
+      }
+    } catch (_) {}
+    return (items: const <SduiAdModel>[], totalPages: 1);
   }
 
   Future<Map<String, SduiScreenPlacementConfig>> fetchScreenConfigs() async {

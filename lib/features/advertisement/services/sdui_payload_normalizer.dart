@@ -337,16 +337,39 @@ class SduiPayloadNormalizer {
         case 'button':
           final btnUrl = el['url']?.toString();
           final btnActionType = el['action']?.toString() ?? 'in_app_webview';
-          final Map<String, dynamic>? btnOnTap =
-              (btnActionType.toLowerCase() == 'details' && cardAction != null)
-                  ? cardAction
-                  : ((btnUrl != null && btnUrl.isNotEmpty)
-                      ? {
-                          'type': btnActionType,
-                          'url': btnUrl,
-                          'title': el['text']?.toString(),
-                        }
-                      : null);
+          final btnDetails = el['details'] is Map
+              ? Map<String, dynamic>.from(el['details'] as Map)
+              : null;
+          final hasBtnDetails = btnDetails != null &&
+              ((btnDetails['title']?.toString().trim().isNotEmpty ?? false) ||
+                  (btnDetails['information']?.toString().trim().isNotEmpty ??
+                      false) ||
+                  (btnDetails['media'] is List &&
+                      (btnDetails['media'] as List).isNotEmpty));
+
+          Map<String, dynamic>? btnOnTap;
+          if (btnActionType.toLowerCase() == 'details') {
+            if (hasBtnDetails) {
+              btnOnTap = {
+                'type': 'in_app_detail',
+                'title': btnDetails['title']?.toString() ?? 'Offer details',
+                'message': btnDetails['information']?.toString() ?? '',
+                'params': {
+                  if (btnDetails['media'] is List) 'media': btnDetails['media'],
+                  if (btnUrl != null && btnUrl.isNotEmpty) 'ctaUrl': btnUrl,
+                  if (el['text'] != null) 'ctaText': el['text'],
+                },
+              };
+            } else {
+              btnOnTap = cardAction;
+            }
+          } else if (btnUrl != null && btnUrl.isNotEmpty) {
+            btnOnTap = {
+              'type': btnActionType,
+              'url': btnUrl,
+              'title': el['text']?.toString(),
+            };
+          }
           inner = {
             'type': 'button',
             'text': (el['text'] ?? 'Learn More').toString(),
@@ -394,6 +417,7 @@ class SduiPayloadNormalizer {
     return SduiAdModel(
       adId: (json['id'] ?? rect['id'] ?? 'canvas_ad_${placementCode}').toString(),
       placementCode: placementCode,
+      displayPosition: SduiAdPosition.fromString(rect['placement']?.toString()),
       schemaVersion: 1,
       root: SduiNode.fromJson(rootJson),
       rawJson: json,

@@ -53,7 +53,7 @@ class SduiScreenPlacementConfig {
       route: route,
       topBanner: SduiSlotConfig.fromJson(json['topBanner']),
       bottomBanner: SduiSlotConfig.fromJson(json['bottomBanner']),
-      inList: SduiSlotConfig.fromJson(json['inList'], defaultInterval: 4),
+      inList: SduiSlotConfig.fromJson(json['inList'], defaultInterval: 3),
     );
   }
 

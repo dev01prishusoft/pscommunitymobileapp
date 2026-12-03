@@ -21,6 +21,7 @@ import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_pdf_viewer_page.dart';
 import 'package:pscommunitymobileapp/features/events/controllers/events_controller.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 
 class EventDetailsPage extends StatelessWidget {
   final int eventId;
@@ -33,13 +34,18 @@ class EventDetailsPage extends StatelessWidget {
 
     return SduiAdScaffold(
       route: AppRouter.eventDetails,
+      disableTopAd: true,
+      disableBottomAd: true,
       appBar: AppBar(title: Text(LK.event_details_title.tr)),
       bottomNavigationBar: Obx(() {
         if (controller.isLoading.value || controller.hasError.value)
           return const SizedBox.shrink();
         return _buildBottomStaticBar(controller.eventDetails.value!);
       }),
-      body: Obx(() {
+      body: Column(
+        children: [
+          Expanded(
+            child: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -87,6 +93,10 @@ class EventDetailsPage extends StatelessWidget {
           ),
         );
       }),
+          ),
+          const SduiAdSlot(placementCode: 'event-detail'),
+        ],
+      ),
     );
   }
 

@@ -40,19 +40,19 @@ class SduiAdActionHandler {
 
       case SduiActionType.inAppDetail:
         final rawMedia = action.params['media'];
-        final mediaUrls = rawMedia is List
+        final mediaItems = rawMedia is List
             ? rawMedia
-                .map((e) => e?.toString().trim() ?? '')
-                .where((e) => e.isNotEmpty)
+                .map(SduiDetailMediaItem.fromDynamic)
+                .whereType<SduiDetailMediaItem>()
                 .toList()
-            : const <String>[];
+            : const <SduiDetailMediaItem>[];
         final ctaUrl = action.url ?? action.params['ctaUrl']?.toString();
         await Get.to<void>(
           () => SduiAdDetailPage(
             ad: ad,
             title: action.title ?? 'Offer details',
             information: action.message ?? '',
-            mediaUrls: mediaUrls,
+            mediaItems: mediaItems,
             ctaText: action.params['ctaText']?.toString(),
             ctaAction: (ctaUrl != null && ctaUrl.isNotEmpty)
                 ? SduiAction(

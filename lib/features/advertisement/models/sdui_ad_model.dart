@@ -1,6 +1,30 @@
 import 'package:flutter/material.dart';
 import 'sdui_node.dart';
 
+/// Where within a screen an ad should be rendered based on `rectangle.placement`.
+enum SduiAdPosition {
+  top,
+  bottom,
+  list,
+  any;
+
+  static SduiAdPosition fromString(String? value) {
+    switch (value?.trim().toLowerCase()) {
+      case 'top':
+        return SduiAdPosition.top;
+      case 'bottom':
+        return SduiAdPosition.bottom;
+      case 'list':
+      case 'in-list':
+      case 'in_list':
+      case 'feed':
+        return SduiAdPosition.list;
+      default:
+        return SduiAdPosition.any;
+    }
+  }
+}
+
 /// Parses `#RRGGBB` or `#AARRGGBB` hex strings safely.
 Color? parseSduiColor(String? hex) {
   if (hex == null) return null;
@@ -41,6 +65,7 @@ class SduiAdTracking {
 class SduiAdModel {
   final String adId;
   final String placementCode;
+  final SduiAdPosition displayPosition;
   final int schemaVersion;
   final SduiNode root;
   final SduiAdTracking tracking;
@@ -49,6 +74,7 @@ class SduiAdModel {
   const SduiAdModel({
     required this.adId,
     required this.placementCode,
+    this.displayPosition = SduiAdPosition.any,
     this.schemaVersion = 1,
     required this.root,
     this.tracking = const SduiAdTracking(),

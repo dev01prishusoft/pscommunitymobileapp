@@ -21,6 +21,8 @@ class LibraryCategoriesPage extends StatelessWidget {
 
     return SduiAdScaffold(
       route: AppRouter.libraryCategories,
+      disableTopAd: true,
+      disableBottomAd: true,
       backgroundColor: AppColors.sfBackground,
       appBar: AppBar(title: Text(LK.library_categories_title.tr)),
       body: Obx(() {
@@ -58,11 +60,7 @@ class LibraryCategoriesPage extends StatelessWidget {
                       vertical: 6.h,
                     ),
                     itemCount: controller.categories.length,
-                    separatorBuilder: (context, index) => SduiAdSeparator(
-                      route: AppRouter.libraryCategories,
-                      index: index,
-                      regularSeparator: SizedBox(height: 6.h),
-                    ),
+                    separatorBuilder: (context, index) => SizedBox(height: 6.h),
                     itemBuilder: (context, index) {
                       final category = controller.categories[index];
                       return LibraryCategoryCard(

@@ -36,10 +36,55 @@ class SduiAdService extends GetxService {
     }
   }
 
+  /// Canonical mapping from AppRouter routes to backend `allowedPlacementCodes`.
+  static const Map<String, String> defaultRoutePlacementMap = {
+    '/added-members': 'add-members',
+    '/advertisement-list': 'advertisement-list',
+    '/event-details': 'event-detail',
+    '/events': 'event-list',
+    '/find-member': 'find-member',
+    '/library-items': 'library-detail',
+    '/library': 'library-list',
+    '/marriage': 'matrimonial-directory',
+    '/family-areas': 'member-directory',
+    '/notifications': 'notifications',
+    '/occupation-directory': 'occupation-directory',
+    '/payment-history': 'payment-history',
+    '/samaj-sansthas': 'samaj-sansatha',
+  };
+
+  static const Map<String, String> _placementAliases = {
+    'marriage': 'matrimonial-directory',
+    'events': 'event-list',
+    'event-details': 'event-detail',
+    'added-members': 'add-members',
+    'samaj-sansthas': 'samaj-sansatha',
+    'library': 'library-list',
+    'library-items': 'library-detail',
+    'family-areas': 'member-directory',
+  };
+
+  static String normalizePlacementCode(String code) {
+    final clean = code.trim().toLowerCase();
+    return _placementAliases[clean] ?? clean;
+  }
+
+  static String? defaultPlacementForRoute(String? route) {
+    if (route == null || route.trim().isEmpty) return null;
+    final normalized = SduiScreenPlacementConfig.normalizeRoute(route);
+    return defaultRoutePlacementMap[normalized];
+  }
+
   SduiScreenPlacementConfig? getConfigForRoute(String? route) {
     if (route == null || route.trim().isEmpty) return _screenConfigs['*'];
     final normalized = SduiScreenPlacementConfig.normalizeRoute(route);
     return _screenConfigs[normalized] ?? _screenConfigs['*'];
+  }
+
+  SduiScreenPlacementConfig? getExactConfigForRoute(String? route) {
+    if (route == null || route.trim().isEmpty) return null;
+    final normalized = SduiScreenPlacementConfig.normalizeRoute(route);
+    return _screenConfigs[normalized];
   }
 
   Future<void> fetchAdsForPlacement(
@@ -49,8 +94,12 @@ class SduiAdService extends GetxService {
   }) async {
     final code = placementCode.trim().toLowerCase();
     if (code.isEmpty) return;
-    if (!forceRefresh && _adsByPlacement.containsKey(code)) return;
-    if (_inFlightPlacements.contains(code)) return;
+    if (!forceRefresh && _adsByPlacement.containsKey(code)) {
+      return;
+    }
+    if (_inFlightPlacements.contains(code)) {
+      return;
+    }
 
     _inFlightPlacements.add(code);
     try {

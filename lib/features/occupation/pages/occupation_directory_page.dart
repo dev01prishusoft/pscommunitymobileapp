@@ -13,6 +13,7 @@ import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:pscommunitymobileapp/core/models/occupation_item.dart';
 import 'package:pscommunitymobileapp/core/widgets/cupertino_searchbar.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 import 'package:pscommunitymobileapp/features/occupation/controllers/occupation_controller.dart';
 
 class OccupationDirectoryPage extends StatefulWidget {
@@ -54,6 +55,8 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
   Widget build(BuildContext context) {
     return SduiAdScaffold(
       route: AppRouter.occupationDirectory,
+      disableTopAd: true,
+      disableBottomAd: true,
       appBar: AppBar(
         title: _isSearchVisible
             ? CupertinoSearchbar(
@@ -113,6 +116,7 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const SduiAdSlot(placementCode: 'occupation-directory'),
           Obx(() {
             if (_controller.selectedCategories.isEmpty) {
               return const SizedBox.shrink();

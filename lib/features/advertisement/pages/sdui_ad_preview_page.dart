@@ -1,17 +1,12 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import '../models/sdui_ad_model.dart';
-import '../services/sdui_ad_service.dart';
-import '../services/sdui_payload_normalizer.dart';
+import '../services/sdui_ad_repository.dart';
 import '../widgets/sdui_ad_renderer.dart';
 
-/// Interactive Atomic SDUI Ad Preview & Playground Page.
-/// Loads all JSON widget trees from `assets/config/sdui_ads_mock.json`,
-/// lets you edit any JSON tree (move buttons up/down, swap left/right, etc.),
-/// and inject it onto any live screen placement.
+/// Displays the paginated list of all SDUI advertisements from `/api/v1/member/advertisements/list`.
 class SduiAdPreviewPage extends StatefulWidget {
   const SduiAdPreviewPage({super.key});
 
@@ -20,217 +15,151 @@ class SduiAdPreviewPage extends StatefulWidget {
 }
 
 class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
-  List<SduiAdModel> _samples = const [];
-  final TextEditingController _jsonController = TextEditingController();
-  final TextEditingController _placementController =
-      TextEditingController(text: 'home-top');
-  SduiAdModel? _customAd;
-  String? _jsonError;
+  static const int _pageSize = 20;
+
+  final ScrollController _scrollController = ScrollController();
+  final List<SduiAdModel> _ads = <SduiAdModel>[];
+
+  bool _isLoading = true;
+  bool _isMoreLoading = false;
+  bool _hasMore = true;
+  int _currentPage = 1;
 
   @override
   void initState() {
     super.initState();
-    _loadLiveSamples();
-  }
-
-  Future<void> _loadLiveSamples() async {
-    await SduiAdService.to.fetchAdsForPlacement(
-      _placementController.text.trim(),
-      forceRefresh: true,
-    );
-    if (!mounted) return;
-    final live =
-        SduiAdService.to.getAdsForPlacement(_placementController.text.trim());
-    setState(() {
-      _samples = live;
-      if (live.isNotEmpty) {
-        _jsonController.text =
-            const JsonEncoder.withIndent('  ').convert(live.first.rawJson);
-      }
-    });
+    _scrollController.addListener(_onScroll);
+    _fetchFirstPage();
   }
 
   @override
   void dispose() {
-    _jsonController.dispose();
-    _placementController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
-  void _parseCustomJson() {
-    try {
-      final decoded = jsonDecode(_jsonController.text) as Map<String, dynamic>;
-      final model = SduiPayloadNormalizer.normalizeSingleAd(decoded);
-      setState(() {
-        _customAd = model;
-        _jsonError = null;
-      });
-    } catch (e) {
-      setState(() {
-        _jsonError = 'Invalid JSON: $e';
-      });
+  void _onScroll() {
+    if (!_scrollController.hasClients || _isMoreLoading || !_hasMore) return;
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - 200) {
+      _fetchNextPage();
     }
   }
 
-  void _injectPreview(SduiAdModel ad) {
-    final placement = _placementController.text.trim().isEmpty
-        ? ad.placementCode
-        : _placementController.text.trim();
-    SduiAdService.to.setPreviewOverride(placement, ad);
-    Get.snackbar(
-      'Preview Injected',
-      'Showing "${ad.adId}" on placement "$placement"',
-      snackPosition: SnackPosition.BOTTOM,
+  Future<void> _fetchFirstPage() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _currentPage = 1;
+        _hasMore = true;
+      });
+    }
+
+    if (!Get.isRegistered<SduiAdRepository>()) {
+      if (mounted) {
+        setState(() {
+          _ads.clear();
+          _isLoading = false;
+          _hasMore = false;
+        });
+      }
+      return;
+    }
+
+    final result = await Get.find<SduiAdRepository>().fetchAdvertisementList(
+      page: 1,
+      pageSize: _pageSize,
     );
+
+    if (!mounted) return;
+    setState(() {
+      _ads
+        ..clear()
+        ..addAll(result.items);
+      _hasMore =
+          result.items.length >= _pageSize && _currentPage < result.totalPages;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _fetchNextPage() async {
+    if (_isMoreLoading || !_hasMore || !Get.isRegistered<SduiAdRepository>()) {
+      return;
+    }
+    setState(() {
+      _isMoreLoading = true;
+      _currentPage++;
+    });
+
+    final result = await Get.find<SduiAdRepository>().fetchAdvertisementList(
+      page: _currentPage,
+      pageSize: _pageSize,
+    );
+
+    if (!mounted) return;
+    setState(() {
+      if (result.items.isNotEmpty) {
+        final existingIds = _ads.map((e) => e.adId).toSet();
+        _ads.addAll(
+          result.items.where((item) => !existingIds.contains(item.adId)),
+        );
+      }
+      _hasMore =
+          result.items.length >= _pageSize && _currentPage < result.totalPages;
+      _isMoreLoading = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Atomic SDUI Ad Preview'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              SduiAdService.to.clearAllPreviews();
-              Get.snackbar(
-                'Cleared',
-                'All screen preview overrides removed.',
-                snackPosition: SnackPosition.BOTTOM,
-              );
-            },
-            child: const Text('Clear All'),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: EdgeInsets.symmetric(vertical: 12.h),
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _placementController,
-                    decoration: const InputDecoration(
-                      labelText: 'Target Placement Code',
-                      hintText: 'e.g. home-top, home-feed, events-top',
-                      border: OutlineInputBorder(),
-                      isDense: true,
+      appBar: AppBar(title: Text(LK.advertisements.tr)),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _ads.isEmpty
+          ? RefreshIndicator(
+              onRefresh: _fetchFirstPage,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(height: 180.h),
+                  Center(
+                    child: Text(
+                      LK.noDataFound.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 8.w),
-                ElevatedButton(
-                  onPressed: () => Get.toNamed<void>(AppRouter.home),
-                  child: const Text('Open Home'),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Text(
-              'Live API SDUI Ads (designJson.phone)',
-              style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w700),
-            ),
-          ),
-          SizedBox(height: 8.h),
-          ..._samples.map((ad) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${ad.adId} (${ad.placementCode})',
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade700,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          TextButton(
-                            onPressed: () {
-                              _jsonController.text =
-                                  const JsonEncoder.withIndent('  ')
-                                      .convert(ad.rawJson);
-                              _parseCustomJson();
-                            },
-                            child: const Text('Edit JSON'),
-                          ),
-                          TextButton(
-                            onPressed: () => _injectPreview(ad),
-                            child: const Text('Inject'),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                SduiAdRenderer(ad: ad),
-                SizedBox(height: 12.h),
-              ],
-            );
-          }),
-          Divider(height: 32.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Live Atomic JSON Tree Tester',
-                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700),
-                ),
-                SizedBox(height: 8.h),
-                TextField(
-                  controller: _jsonController,
-                  maxLines: 10,
-                  style: TextStyle(fontSize: 11.sp, fontFamily: 'monospace'),
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: 'Paste Atomic SDUI Ad JSON here...',
-                  ),
-                ),
-                if (_jsonError != null) ...[
-                  SizedBox(height: 6.h),
-                  Text(
-                    _jsonError!,
-                    style: TextStyle(color: Colors.red, fontSize: 12.sp),
-                  ),
                 ],
-                SizedBox(height: 8.h),
-                Row(
-                  children: [
-                    ElevatedButton(
-                      onPressed: _parseCustomJson,
-                      child: const Text('Render JSON'),
-                    ),
-                    SizedBox(width: 10.w),
-                    if (_customAd != null)
-                      OutlinedButton(
-                        onPressed: () => _injectPreview(_customAd!),
-                        child: const Text('Inject Custom Ad'),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _fetchFirstPage,
+              child: ListView.separated(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.symmetric(vertical: 10.h),
+                itemCount: _ads.length + (_isMoreLoading ? 1 : 0),
+                separatorBuilder: (_, __) => SizedBox(height: 6.h),
+                itemBuilder: (context, index) {
+                  if (index >= _ads.length) {
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      child: const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                  ],
-                ),
-                if (_customAd != null) ...[
-                  SizedBox(height: 12.h),
-                  SduiAdRenderer(ad: _customAd!),
-                ],
-              ],
+                    );
+                  }
+                  final ad = _ads[index];
+                  if (index == 0) {
+                    printInfo(info: '[AdList index=0] rawJson=${ad.rawJson}');
+                  }
+                  return SduiAdRenderer(ad: ad);
+                },
+              ),
             ),
-          ),
-        ],
-      ),
     );
   }
 }

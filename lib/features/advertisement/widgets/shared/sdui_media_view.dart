@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
+import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
@@ -45,18 +46,23 @@ class SduiVideoView extends StatefulWidget {
   State<SduiVideoView> createState() => _SduiVideoViewState();
 }
 
-class _SduiVideoViewState extends State<SduiVideoView> {
+class _SduiVideoViewState extends State<SduiVideoView>
+    with RouteAware, WidgetsBindingObserver {
   VideoPlayerController? _controller;
   YoutubePlayerController? _ytController;
   String? _youtubeId;
   bool _initialized = false;
   bool _isMuted = true;
   bool _hasError = false;
+  bool _isRouteActive = true;
+  bool _isTickerEnabled = true;
+  ModalRoute<dynamic>? _subscribedRoute;
   Duration _remaining = Duration.zero;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _isMuted = widget.mutedByDefault;
     _youtubeId = _extractYouTubeId(widget.url);
     if (_youtubeId != null) {
@@ -64,6 +70,69 @@ class _SduiVideoViewState extends State<SduiVideoView> {
     } else {
       _initVideo();
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute && route != _subscribedRoute) {
+      AppRouter.routeObserver.unsubscribe(this);
+      _subscribedRoute = route;
+      AppRouter.routeObserver.subscribe(this, route);
+    }
+    _isRouteActive = route?.isCurrent ?? true;
+
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    if (_isTickerEnabled != tickerEnabled) {
+      _isTickerEnabled = tickerEnabled;
+      if (!tickerEnabled) {
+        _pausePlayback();
+      } else if (_isRouteActive && widget.autoPlay) {
+        _resumePlayback();
+      }
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _isRouteActive = false;
+    _pausePlayback();
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteActive = true;
+    if (_isTickerEnabled && widget.autoPlay) {
+      _resumePlayback();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _pausePlayback();
+    } else if (state == AppLifecycleState.resumed) {
+      if (_isRouteActive && _isTickerEnabled && widget.autoPlay) {
+        _resumePlayback();
+      }
+    }
+  }
+
+  void _pausePlayback() {
+    if (_controller != null && _controller!.value.isInitialized) {
+      _controller!.pause();
+    }
+    _ytController?.pauseVideo();
+  }
+
+  void _resumePlayback() {
+    if (_controller != null && _controller!.value.isInitialized) {
+      _controller!.play();
+    }
+    _ytController?.playVideo();
   }
 
   static String? _extractYouTubeId(String rawUrl) {
@@ -138,7 +207,7 @@ class _SduiVideoViewState extends State<SduiVideoView> {
       await controller.setLooping(widget.loop);
       await controller.setVolume(_isMuted ? 0.0 : 1.0);
       controller.addListener(_onVideoTick);
-      if (widget.autoPlay) {
+      if (widget.autoPlay && _isRouteActive && _isTickerEnabled) {
         await controller.play();
       }
       if (mounted) {
@@ -213,6 +282,8 @@ class _SduiVideoViewState extends State<SduiVideoView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    AppRouter.routeObserver.unsubscribe(this);
     _controller?.removeListener(_onVideoTick);
     _controller?.dispose();
     _ytController?.close();
