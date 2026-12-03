@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
@@ -105,9 +106,27 @@ class _SduiVideoViewState extends State<SduiVideoView> {
     _ytController = ctrl;
   }
 
+  String _resolveMediaUrl(String raw) {
+    var resolved = raw.trim();
+    if (resolved.isNotEmpty &&
+        !resolved.startsWith('http://') &&
+        !resolved.startsWith('https://')) {
+      try {
+        final baseUrl = AppEnvironment.I.apiBaseUrl;
+        final cleanBase = baseUrl.endsWith('/')
+            ? baseUrl.substring(0, baseUrl.length - 1)
+            : baseUrl;
+        final cleanPath = resolved.startsWith('/') ? resolved : '/$resolved';
+        resolved = '$cleanBase$cleanPath';
+      } catch (_) {}
+    }
+    return resolved;
+  }
+
   Future<void> _initVideo() async {
-    final uri = Uri.tryParse(widget.url.trim());
-    if (uri == null || widget.url.trim().isEmpty) {
+    final resolvedUrl = _resolveMediaUrl(widget.url);
+    final uri = Uri.tryParse(resolvedUrl);
+    if (uri == null || resolvedUrl.isEmpty) {
       if (mounted) setState(() => _hasError = true);
       return;
     }
@@ -128,7 +147,7 @@ class _SduiVideoViewState extends State<SduiVideoView> {
           _remaining = controller.value.duration - controller.value.position;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _hasError = true);
     }
   }

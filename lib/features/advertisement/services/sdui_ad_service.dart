@@ -1,10 +1,7 @@
-import 'dart:convert';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:get/get.dart';
 import '../models/sdui_ad_model.dart';
 import '../models/sdui_screen_config.dart';
 import 'sdui_ad_repository.dart';
-import 'sdui_payload_normalizer.dart';
 
 /// Central GetX service for pure Atomic SDUI ads:
 /// - Placement ad fetching & caching
@@ -106,28 +103,5 @@ class SduiAdService extends GetxService {
     _adsByPlacement.clear();
     _trackedImpressions.clear();
     previewOverrides.clear();
-  }
-
-  /// Loads all sample SDUI JSON trees from `assets/config/sdui_ads_mock.json`
-  /// via [SduiPayloadNormalizer] for the Preview & Playground page.
-  static Future<List<SduiAdModel>> loadMockSamples() async {
-    try {
-      final raw = await rootBundle.loadString('assets/config/sdui_ads_mock.json');
-      final decoded = jsonDecode(raw);
-      final bundle = SduiPayloadNormalizer.normalize(decoded);
-
-      final seenIds = <String>{};
-      final result = <SduiAdModel>[];
-      for (final list in bundle.adsByPlacement.values) {
-        for (final model in list) {
-          if (seenIds.add(model.adId)) {
-            result.add(model);
-          }
-        }
-      }
-      return result;
-    } catch (_) {
-      return const [];
-    }
   }
 }

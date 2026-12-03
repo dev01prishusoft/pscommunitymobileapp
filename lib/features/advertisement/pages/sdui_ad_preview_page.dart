@@ -30,17 +30,22 @@ class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
   @override
   void initState() {
     super.initState();
-    _loadSamples();
+    _loadLiveSamples();
   }
 
-  Future<void> _loadSamples() async {
-    final samples = await SduiAdService.loadMockSamples();
+  Future<void> _loadLiveSamples() async {
+    await SduiAdService.to.fetchAdsForPlacement(
+      _placementController.text.trim(),
+      forceRefresh: true,
+    );
     if (!mounted) return;
+    final live =
+        SduiAdService.to.getAdsForPlacement(_placementController.text.trim());
     setState(() {
-      _samples = samples;
-      if (samples.isNotEmpty) {
+      _samples = live;
+      if (live.isNotEmpty) {
         _jsonController.text =
-            const JsonEncoder.withIndent('  ').convert(samples.first.rawJson);
+            const JsonEncoder.withIndent('  ').convert(live.first.rawJson);
       }
     });
   }
@@ -128,7 +133,7 @@ class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Text(
-              'Atomic SDUI JSON Trees (from sdui_ads_mock.json)',
+              'Live API SDUI Ads (designJson.phone)',
               style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w700),
             ),
           ),

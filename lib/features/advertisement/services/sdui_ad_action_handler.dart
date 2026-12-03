@@ -42,8 +42,8 @@ class SduiAdActionHandler {
         final rawMedia = action.params['media'];
         final mediaUrls = rawMedia is List
             ? rawMedia
-                .map((e) => e?.toString() ?? '')
-                .where((e) => e.startsWith('http'))
+                .map((e) => e?.toString().trim() ?? '')
+                .where((e) => e.isNotEmpty)
                 .toList()
             : const <String>[];
         final ctaUrl = action.url ?? action.params['ctaUrl']?.toString();

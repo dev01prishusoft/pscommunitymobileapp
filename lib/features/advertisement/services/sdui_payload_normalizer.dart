@@ -1,3 +1,4 @@
+import 'dart:convert';
 import '../models/sdui_ad_model.dart';
 import '../models/sdui_node.dart';
 import '../models/sdui_screen_config.dart';
@@ -35,7 +36,17 @@ class SduiPayloadNormalizer {
 
     if (raw is List) {
       for (final item in raw.whereType<Map<String, dynamic>>()) {
-        addAd(normalizeSingleAd(item));
+        if (item.containsKey('route') &&
+            (item.containsKey('topBanner') ||
+                item.containsKey('bottomBanner') ||
+                item.containsKey('inList'))) {
+          final cfg = SduiScreenPlacementConfig.fromJson(item);
+          if (cfg.route.isNotEmpty) {
+            screenConfigs[cfg.route] = cfg;
+          }
+        } else {
+          addAd(normalizeSingleAd(item));
+        }
       }
       _ensureDefaultScreenConfigs(screenConfigs, adsByPlacement);
       return NormalizedSduiBundle(
@@ -46,6 +57,34 @@ class SduiPayloadNormalizer {
 
     if (raw is! Map<String, dynamic>) {
       return const NormalizedSduiBundle();
+    }
+
+    // Case 0: `{ "screens": { "/home": {...} } }` or `{ "screens": [...] }`
+    if (raw.containsKey('screens')) {
+      final rawScreens = raw['screens'];
+      if (rawScreens is Map<String, dynamic>) {
+        for (final entry in rawScreens.entries) {
+          if (entry.value is Map<String, dynamic>) {
+            final cfgMap = Map<String, dynamic>.from(entry.value as Map);
+            cfgMap.putIfAbsent('route', () => entry.key);
+            final cfg = SduiScreenPlacementConfig.fromJson(cfgMap);
+            if (cfg.route.isNotEmpty) {
+              screenConfigs[cfg.route] = cfg;
+            }
+          }
+        }
+      } else if (rawScreens is List) {
+        for (final item in rawScreens.whereType<Map<String, dynamic>>()) {
+          final cfg = SduiScreenPlacementConfig.fromJson(item);
+          if (cfg.route.isNotEmpty) {
+            screenConfigs[cfg.route] = cfg;
+          }
+        }
+      }
+      return NormalizedSduiBundle(
+        screenConfigs: screenConfigs,
+        adsByPlacement: adsByPlacement,
+      );
     }
 
     // Case 1: Standard bundle with `screenConfigs` / `placements`
@@ -81,8 +120,9 @@ class SduiPayloadNormalizer {
       );
     }
 
-    // Case 2: Single Canvas JSON or single SDUI Ad object
+    // Case 2: Single Canvas JSON, designJson ad, or single SDUI Ad object
     if (_isCanvasPayload(raw) ||
+        raw.containsKey('designJson') ||
         raw.containsKey('sdui') ||
         raw.containsKey('root') ||
         raw.containsKey('type')) {
@@ -106,11 +146,38 @@ class SduiPayloadNormalizer {
     return json.containsKey('rectangle') && json.containsKey('elements');
   }
 
-  /// Normalizes a single ad JSON (either Canvas format or Standard SDUI format).
+  /// Normalizes a single ad JSON (either `designJson.phone`, Canvas format, or Standard SDUI format).
   static SduiAdModel normalizeSingleAd(
     Map<String, dynamic> json, {
     String? fallbackPlacement,
   }) {
+    if (json.containsKey('designJson') && json['designJson'] != null) {
+      final phoneMap = _extractDesignPhone(json['designJson']);
+      if (phoneMap != null) {
+        final merged = <String, dynamic>{
+          ...phoneMap,
+          if (json['id'] != null) 'id': json['id'],
+          if (json['placement'] != null) 'placementCode': json['placement'],
+          if (json['placementCode'] != null)
+            'placementCode': json['placementCode'],
+          if (json['trackingToken'] != null || json['tracking'] != null)
+            'tracking': {
+              if (json['tracking'] is Map) ...(json['tracking'] as Map),
+              if (json['trackingToken'] != null)
+                'trackingToken': json['trackingToken'],
+            },
+        };
+        if (_isCanvasPayload(merged)) {
+          return _fromCanvasJson(
+            merged,
+            fallbackPlacement:
+                (merged['placementCode']?.toString() ?? fallbackPlacement),
+          );
+        }
+        return SduiAdModel.fromJson(merged);
+      }
+    }
+
     if (_isCanvasPayload(json)) {
       return _fromCanvasJson(json, fallbackPlacement: fallbackPlacement);
     }
@@ -368,6 +435,47 @@ class SduiPayloadNormalizer {
         ),
       );
     }
+  }
+
+  static Map<String, dynamic>? _extractDesignPhone(dynamic raw) {
+    dynamic decoded = raw;
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return null;
+      try {
+        decoded = jsonDecode(trimmed);
+      } catch (_) {
+        return null;
+      }
+    }
+    if (decoded is! Map) return null;
+    final map = Map<String, dynamic>.from(decoded);
+    final phone = map['phone'];
+    if (phone is Map) {
+      final phoneMap = Map<String, dynamic>.from(phone);
+      if (phoneMap['details'] == null && map['details'] != null) {
+        phoneMap['details'] = map['details'];
+      }
+      return phoneMap;
+    }
+    if (phone is String && phone.trim().isNotEmpty) {
+      try {
+        final phoneDecoded = jsonDecode(phone);
+        if (phoneDecoded is Map) {
+          final phoneMap = Map<String, dynamic>.from(phoneDecoded);
+          if (phoneMap['details'] == null && map['details'] != null) {
+            phoneMap['details'] = map['details'];
+          }
+          return phoneMap;
+        }
+      } catch (_) {}
+    }
+    if (_isCanvasPayload(map) ||
+        map.containsKey('root') ||
+        map.containsKey('sdui')) {
+      return map;
+    }
+    return null;
   }
 
   static double? _toDouble(dynamic v) =>

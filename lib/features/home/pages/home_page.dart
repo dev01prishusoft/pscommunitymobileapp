@@ -705,7 +705,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
             // 3. 4*2 Menu Grid
             _buildQuickAccessGrid(context),
 
-            Obx(() => SizedBox(height: _hasHomeBottomAd() ? 150.h : 24.h)),
+            Obx(() => SizedBox(height: _hasHomeBottomAd() ? 500.h : 24.h)),
           ],
         ),
       ),

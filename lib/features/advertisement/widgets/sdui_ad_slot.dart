@@ -62,7 +62,6 @@ class _SduiAdSlotState extends State<SduiAdSlot> {
       final SduiAdModel ad = widget.adIndex != null
           ? ads[widget.adIndex! % ads.length]
           : ads.first;
-
       final isPreview = SduiAdService.to.isPreviewActive(widget.placementCode);
       if (!isPreview) {
         return SduiAdRenderer(ad: ad);
