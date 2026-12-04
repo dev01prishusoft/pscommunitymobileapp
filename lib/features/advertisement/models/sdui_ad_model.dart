@@ -50,7 +50,7 @@ class SduiAdTracking {
   });
 
   factory SduiAdTracking.fromJson(dynamic json) {
-    if (json is! Map<String, dynamic>) return const SduiAdTracking();
+    if (json is! Map) return const SduiAdTracking();
     return SduiAdTracking(
       impressionUrl: json['impressionUrl']?.toString(),
       clickUrl: json['clickUrl']?.toString(),

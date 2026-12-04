@@ -25,7 +25,10 @@ class NormalizedSduiBundle {
 class SduiPayloadNormalizer {
   SduiPayloadNormalizer._();
 
-  static NormalizedSduiBundle normalize(dynamic raw) {
+  static NormalizedSduiBundle normalize(
+    dynamic raw, {
+    String? fallbackPlacement,
+  }) {
     final screenConfigs = <String, SduiScreenPlacementConfig>{};
     final adsByPlacement = <String, List<SduiAdModel>>{};
 
@@ -45,7 +48,7 @@ class SduiPayloadNormalizer {
             screenConfigs[cfg.route] = cfg;
           }
         } else {
-          addAd(normalizeSingleAd(item));
+          addAd(normalizeSingleAd(item, fallbackPlacement: fallbackPlacement));
         }
       }
       _ensureDefaultScreenConfigs(screenConfigs, adsByPlacement);
@@ -126,7 +129,7 @@ class SduiPayloadNormalizer {
         raw.containsKey('sdui') ||
         raw.containsKey('root') ||
         raw.containsKey('type')) {
-      addAd(normalizeSingleAd(raw));
+      addAd(normalizeSingleAd(raw, fallbackPlacement: fallbackPlacement));
       _ensureDefaultScreenConfigs(screenConfigs, adsByPlacement);
       return NormalizedSduiBundle(
         screenConfigs: screenConfigs,
@@ -136,7 +139,7 @@ class SduiPayloadNormalizer {
 
     // Case 3: Envelope `{ "data": ... }`
     if (raw['data'] != null) {
-      return normalize(raw['data']);
+      return normalize(raw['data'], fallbackPlacement: fallbackPlacement);
     }
 
     return const NormalizedSduiBundle();
@@ -161,8 +164,9 @@ class SduiPayloadNormalizer {
           if (json['placementCode'] != null)
             'placementCode': json['placementCode'],
           if (json['trackingToken'] != null || json['tracking'] != null)
-            'tracking': {
-              if (json['tracking'] is Map) ...(json['tracking'] as Map),
+            'tracking': <String, dynamic>{
+              if (json['tracking'] is Map)
+                ...Map<String, dynamic>.from(json['tracking'] as Map),
               if (json['trackingToken'] != null)
                 'trackingToken': json['trackingToken'],
             },
@@ -235,10 +239,12 @@ class SduiPayloadNormalizer {
     final rectH = _toDouble(rect['height']) ?? 195;
     final rectRadius = _toDouble(rect['radius']) ?? 16;
     final rectFill = rect['fill']?.toString() ?? '#FFFFFF';
-    final placementCode = _mapCanvasPlacement(
-      (json['placementCode'] ?? rect['placement'])?.toString(),
-      fallback: fallbackPlacement,
-    );
+    final explicitCode = json['placementCode']?.toString().trim().toLowerCase();
+    final placementCode = (explicitCode != null && explicitCode.isNotEmpty)
+        ? explicitCode
+        : ((fallbackPlacement != null && fallbackPlacement.trim().isNotEmpty)
+              ? fallbackPlacement.trim().toLowerCase()
+              : _mapCanvasPlacement(rect['placement']?.toString()));
 
     // Card tap action from `rectangle.destination` + `details`
     final destination = rect['destination']?.toString().trim().toLowerCase();
@@ -412,12 +418,21 @@ class SduiPayloadNormalizer {
       'children': normalizedChildren,
     };
 
+    final tracking = json['tracking'] is Map
+        ? SduiAdTracking.fromJson(json['tracking'])
+        : SduiAdTracking(
+            trackingToken: json['trackingToken']?.toString(),
+            impressionUrl: json['impressionUrl']?.toString(),
+            clickUrl: json['clickUrl']?.toString(),
+          );
+
     return SduiAdModel(
       adId: (json['id'] ?? rect['id'] ?? 'canvas_ad_${placementCode}').toString(),
       placementCode: placementCode,
       displayPosition: SduiAdPosition.fromString(rect['placement']?.toString()),
       schemaVersion: 1,
       root: SduiNode.fromJson(rootJson),
+      tracking: tracking,
       rawJson: json,
     );
   }

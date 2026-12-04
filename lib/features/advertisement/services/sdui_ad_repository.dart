@@ -1,5 +1,9 @@
+import 'dart:convert';
+import 'package:dio/dio.dart';
+import 'package:get/get_utils/src/extensions/dynamic_extensions.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
 import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
+import '../models/advertisement_tracking_event.dart';
 import '../models/sdui_ad_model.dart';
 import '../models/sdui_screen_config.dart';
 import 'sdui_payload_normalizer.dart';
@@ -25,7 +29,10 @@ class SduiAdRepository {
       );
       final response = await _apiClient.get(url);
       if (response.statusCode == 200 && response.data != null) {
-        final bundle = SduiPayloadNormalizer.normalize(response.data);
+        final bundle = SduiPayloadNormalizer.normalize(
+          response.data,
+          fallbackPlacement: normalizedCode,
+        );
         final matched = bundle.adsByPlacement[normalizedCode];
         if (matched != null && matched.isNotEmpty) {
           return matched.take(limit).toList();
@@ -116,27 +123,21 @@ class SduiAdRepository {
     return const {};
   }
 
-  Future<void> trackEvent({
-    required String eventType,
-    required SduiAdModel ad,
-    String? source,
-  }) async {
-    if (_apiClient == null) return;
-    final endpoint = eventType == 'impression'
-        ? (ad.tracking.impressionUrl ?? '/api/v1/ads/track/impression')
-        : (ad.tracking.clickUrl ?? '/api/v1/ads/track/click');
+  Future<bool> trackBatchEvents(List<AdvertisementTrackingEvent> events) async {
+    if (_apiClient == null || events.isEmpty) return true;
+    final url = ApiEndpoints.advertisementBatchEvents;
+    final body = {'events': events.map((e) => e.toJson()).toList()};
+    printInfo(info: '[AdBatchEvents] BODY: ${jsonEncode(body)}');
     try {
-      await _apiClient.post(
-        endpoint,
-        data: {
-          'adId': ad.adId,
-          'placementCode': ad.placementCode,
-          'eventType': eventType,
-          if (source != null) 'source': source,
-          if (ad.tracking.trackingToken != null)
-            'trackingToken': ad.tracking.trackingToken,
-        },
+      final response = await _apiClient.post(
+        url,
+        data: body,
+        options: Options(extra: {'skipErrorScreen': true, 'silent': true}),
       );
-    } catch (_) {}
+      final code = response.statusCode ?? 200;
+      return code >= 200 && code < 300;
+    } catch (e) {
+      return false;
+    }
   }
 }
