@@ -120,7 +120,7 @@ class PsCommunityApp extends StatelessWidget {
         builder: (context, child) {
           return Obx(
             () => SafeArea(
-              top: Platform.isAndroid,
+              top: false,
               bottom: Platform.isAndroid,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: SystemUiOverlayStyle(

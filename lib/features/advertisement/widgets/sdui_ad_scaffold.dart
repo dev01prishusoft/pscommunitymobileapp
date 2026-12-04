@@ -1,5 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import '../models/sdui_ad_model.dart';
 import '../services/sdui_ad_service.dart';
@@ -102,6 +104,137 @@ class SduiAdScaffold extends StatelessWidget {
   }
 }
 
+/// Inherited visibility signal for top ads wrapped in [SduiCollapsibleTopAd].
+class SduiAdVisibilityScope extends InheritedWidget {
+  final bool isVisible;
+
+  const SduiAdVisibilityScope({
+    super.key,
+    required this.isVisible,
+    required super.child,
+  });
+
+  static bool of(BuildContext context) {
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<SduiAdVisibilityScope>();
+    return scope?.isVisible ?? true;
+  }
+
+  @override
+  bool updateShouldNotify(SduiAdVisibilityScope oldWidget) =>
+      isVisible != oldWidget.isVisible;
+}
+
+/// Wraps a [topAd] widget above a scrollable [child] so the top ad smoothly
+/// collapses out of view like a sliver header as the user scrolls down.
+class SduiCollapsibleTopAd extends StatefulWidget {
+  final Widget topAd;
+  final Widget child;
+
+  const SduiCollapsibleTopAd({
+    super.key,
+    required this.topAd,
+    required this.child,
+  });
+
+  @override
+  State<SduiCollapsibleTopAd> createState() => _SduiCollapsibleTopAdState();
+}
+
+class _SduiCollapsibleTopAdState extends State<SduiCollapsibleTopAd> {
+  final ValueNotifier<double> _scrollPixels = ValueNotifier<double>(0.0);
+  double _topAdHeight = 0.0;
+
+  @override
+  void dispose() {
+    _scrollPixels.dispose();
+    super.dispose();
+  }
+
+  void _updateScrollPixels(double pixels) {
+    final clamped = pixels < 0 ? 0.0 : pixels;
+    if ((_scrollPixels.value - clamped).abs() < 0.5) return;
+
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scrollPixels.value = clamped;
+      });
+    } else {
+      _scrollPixels.value = clamped;
+    }
+  }
+
+  void _onTopAdSizeChanged(Size size) {
+    if ((_topAdHeight - size.height).abs() < 0.5) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          _topAdHeight = size.height;
+        });
+      }
+    });
+  }
+
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    if (notification is ScrollUpdateNotification ||
+        notification is ScrollEndNotification) {
+      _updateScrollPixels(notification.metrics.pixels);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final measuredAd = _SduiMeasureSize(
+      onChange: _onTopAdSizeChanged,
+      child: widget.topAd,
+    );
+
+    return Column(
+      children: [
+        ValueListenableBuilder<double>(
+          valueListenable: _scrollPixels,
+          builder: (context, pixels, child) {
+            if (_topAdHeight <= 0 || pixels <= 0) {
+              return SduiAdVisibilityScope(
+                isVisible: true,
+                child: child!,
+              );
+            }
+            final visibleHeight =
+                (_topAdHeight - pixels).clamp(0.0, _topAdHeight);
+            final isMostlyVisible = visibleHeight >= (_topAdHeight * 0.85);
+            return SduiAdVisibilityScope(
+              isVisible: isMostlyVisible,
+              child: ClipRect(
+                child: SizedBox(
+                  height: visibleHeight,
+                  width: double.infinity,
+                  child: OverflowBox(
+                    alignment: Alignment.bottomCenter,
+                    minHeight: _topAdHeight,
+                    maxHeight: _topAdHeight,
+                    child: child,
+                  ),
+                ),
+              ),
+            );
+          },
+          child: measuredAd,
+        ),
+        Expanded(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _handleScrollNotification,
+            child: widget.child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class SduiAdBody extends StatelessWidget {
   final Widget child;
   final String? route;
@@ -117,9 +250,8 @@ class SduiAdBody extends StatelessWidget {
   });
 
   String _resolveRoute(BuildContext context) {
-    final raw = route ??
-        ModalRoute.of(context)?.settings.name ??
-        Get.currentRoute;
+    final raw =
+        route ?? ModalRoute.of(context)?.settings.name ?? Get.currentRoute;
     return raw.trim();
   }
 
@@ -147,13 +279,15 @@ class SduiAdBody extends StatelessWidget {
         exactCfg?.bottomBanner.placementCode ?? defaultBottomCode,
       );
 
-      final showTop = !disableTopAd &&
+      final showTop =
+          !disableTopAd &&
           ((exactCfg != null
                   ? (exactCfg.topBanner.enabled || mappedPlacement != null)
                   : mappedPlacement != null) ||
               SduiAdService.to.isPreviewActive(topCode));
 
-      final showBottom = !disableBottomAd &&
+      final showBottom =
+          !disableBottomAd &&
           ((exactCfg != null
                   ? (exactCfg.bottomBanner.enabled || mappedPlacement != null)
                   : mappedPlacement != null) ||
@@ -161,33 +295,73 @@ class SduiAdBody extends StatelessWidget {
 
       if (!showTop && !showBottom) return child;
 
+      final Widget bodyContent = showTop
+          ? SduiCollapsibleTopAd(
+              topAd: SduiAdSlot(
+                placementCode: topCode,
+                targetPosition: SduiAdPosition.top,
+              ).paddingSymmetric(horizontal: 16),
+              child: child,
+            )
+          : child;
+
+      if (!showBottom) return bodyContent;
+
       return Column(
         children: [
-          if (showTop)
-            SduiAdSlot(
-              placementCode: topCode,
-              targetPosition: SduiAdPosition.top,
-            ),
-          Expanded(child: child),
-          if (showBottom)
-            SduiAdSlot(
-              placementCode: bottomCode,
-              targetPosition: SduiAdPosition.bottom,
-            ),
+          Expanded(child: bodyContent),
+          SduiAdSlot(
+            placementCode: bottomCode,
+            targetPosition: SduiAdPosition.bottom,
+          ),
         ],
       );
     });
   }
 }
 
-/// Drop-in SDUI in-list separator that injects an SDUI ad every [interval] items.
+class _SduiMeasureSize extends SingleChildRenderObjectWidget {
+  final ValueChanged<Size> onChange;
+
+  const _SduiMeasureSize({required this.onChange, required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _SduiMeasureSizeRenderObject(onChange);
+  }
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _SduiMeasureSizeRenderObject renderObject,
+  ) {
+    renderObject.onChange = onChange;
+  }
+}
+
+class _SduiMeasureSizeRenderObject extends RenderProxyBox {
+  ValueChanged<Size> onChange;
+  Size? _oldSize;
+
+  _SduiMeasureSizeRenderObject(this.onChange);
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final newSize = child?.size ?? Size.zero;
+    if (_oldSize == newSize) return;
+    _oldSize = newSize;
+    onChange(newSize);
+  }
+}
+
+/// Drop-in SDUI in-list separator that injects an SDUI ad at [interval] (once, non-repeating).
 class SduiAdSeparator extends StatelessWidget {
   final int index;
   final String? route;
   final int? interval;
   final int? adIndex;
   final String? placementCode;
-  final bool repeat;
   final Widget regularSeparator;
   final EdgeInsetsGeometry? padding;
   final bool ignorePositionFilter;
@@ -199,7 +373,6 @@ class SduiAdSeparator extends StatelessWidget {
     this.interval,
     this.adIndex,
     this.placementCode,
-    this.repeat = false,
     this.regularSeparator = const SizedBox.shrink(),
     this.padding,
     this.ignorePositionFilter = false,
@@ -239,11 +412,17 @@ class SduiAdSeparator extends StatelessWidget {
       if (!enabled || step <= 0) return regularSeparator;
 
       final oneBased = index + 1;
-      final shouldShow = repeat ? (oneBased % step == 0) : (oneBased == step);
-      if (!shouldShow) return regularSeparator;
+      if (oneBased != step) return regularSeparator;
 
-      final computedAdIndex =
-          adIndex ?? (repeat ? (oneBased ~/ step) - 1 : 0);
+      final targetPos = ignorePositionFilter ? null : SduiAdPosition.list;
+      final rawAds = SduiAdService.to.getAdsForPlacement(effectiveCode);
+      final hasVisibleAd = targetPos == null
+          ? rawAds.isNotEmpty
+          : rawAds.any(
+              (a) =>
+                  a.displayPosition == targetPos ||
+                  a.displayPosition == SduiAdPosition.any,
+            );
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -253,10 +432,11 @@ class SduiAdSeparator extends StatelessWidget {
             padding: padding ?? EdgeInsets.zero,
             child: SduiAdSlot(
               placementCode: effectiveCode,
-              adIndex: computedAdIndex,
-              targetPosition: ignorePositionFilter ? null : SduiAdPosition.list,
+              adIndex: adIndex,
+              targetPosition: targetPos,
             ),
           ),
+          if (hasVisibleAd) regularSeparator,
         ],
       );
     });

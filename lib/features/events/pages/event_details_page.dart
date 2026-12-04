@@ -42,10 +42,7 @@ class EventDetailsPage extends StatelessWidget {
           return const SizedBox.shrink();
         return _buildBottomStaticBar(controller.eventDetails.value!);
       }),
-      body: Column(
-        children: [
-          Expanded(
-            child: Obx(() {
+      body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -62,41 +59,47 @@ class EventDetailsPage extends StatelessWidget {
             return false;
           },
           child: SingleChildScrollView(
-            padding: EdgeInsets.only(bottom: 50.h, top: 16.h),
+            padding: EdgeInsets.only(bottom: 24.h, top: 16.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildMediaCarousel(event),
-                if (event.medias != null && event.medias!.isNotEmpty)
-                  SizedBox(height: 16.h),
-                eventHeaderDetails(event),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildMediaCarousel(event),
+                    if (event.medias != null && event.medias!.isNotEmpty)
+                      SizedBox(height: 16.h),
+                    eventHeaderDetails(event),
+                    SizedBox(height: 16.h),
+                    eventInfo(event),
+                    if (event.committeeName != null ||
+                        (event.organizerName != null &&
+                            event.organizerName!.isNotEmpty) ||
+                        (event.organizers != null &&
+                            event.organizers!.isNotEmpty)) ...[
+                      SizedBox(height: 16.h),
+                      _buildOrganisedBySection(event),
+                    ],
+                    _buildDocumentsSection(event),
+                    if ((event.termsAndConditions != null &&
+                            event.termsAndConditions!.isNotEmpty) ||
+                        (event.shortDescription != null &&
+                            event.shortDescription!.isNotEmpty)) ...[
+                      SizedBox(height: 16.h),
+                      _buildPleaseNoteSection(event),
+                    ],
+                  ],
+                ).paddingSymmetric(horizontal: 14.w),
                 SizedBox(height: 16.h),
-                eventInfo(event),
-                if (event.committeeName != null ||
-                    (event.organizerName != null &&
-                        event.organizerName!.isNotEmpty) ||
-                    (event.organizers != null &&
-                        event.organizers!.isNotEmpty)) ...[
-                  SizedBox(height: 16.h),
-                  _buildOrganisedBySection(event),
-                ],
-                _buildDocumentsSection(event),
-                if ((event.termsAndConditions != null &&
-                        event.termsAndConditions!.isNotEmpty) ||
-                    (event.shortDescription != null &&
-                        event.shortDescription!.isNotEmpty)) ...[
-                  SizedBox(height: 16.h),
-                  _buildPleaseNoteSection(event),
-                ],
+                const SduiAdSlot(
+                  placementCode: 'event-detail',
+                ).paddingSymmetric(horizontal: 14.w),
+                SizedBox(height: 16.h),
               ],
-            ).paddingSymmetric(horizontal: 10.w),
+            ),
           ),
         );
       }),
-          ),
-          const SduiAdSlot(placementCode: 'event-detail'),
-        ],
-      ),
     );
   }
 

@@ -414,10 +414,6 @@ class SduiNodeRenderer extends StatelessWidget {
     final fontWeight = _parseFontWeight(p['fontWeight'] ?? 'semibold');
     final isItalic = _toBool(p['italic']);
     final isUnderline = _toBool(p['underline']);
-    final alignStr = p['align']?.toString().toLowerCase().trim() ?? 'center';
-    final btnAlignment = alignStr == 'left'
-        ? Alignment.centerLeft
-        : (alignStr == 'right' ? Alignment.centerRight : Alignment.center);
 
     void handleTap() {
       if (node.onTap.isExecutable) {
@@ -435,7 +431,7 @@ class SduiNodeRenderer extends StatelessWidget {
         child: Container(
           width: fullWidth ? double.infinity : null,
           padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
-          alignment: btnAlignment,
+          alignment: Alignment.center,
           child: _buttonLabel(
             text,
             fg,
@@ -461,7 +457,7 @@ class SduiNodeRenderer extends StatelessWidget {
           padding: style == 'compact_pill'
               ? EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h)
               : EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          alignment: btnAlignment,
+          alignment: Alignment.center,
           child: _buttonLabel(
             text,
             fg,
@@ -489,9 +485,12 @@ class SduiNodeRenderer extends StatelessWidget {
   }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           text,
+          textAlign: TextAlign.center,
           style: TextStyle(
             color: fg,
             fontSize: fontSize.sp,

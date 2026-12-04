@@ -113,10 +113,13 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SduiAdSlot(placementCode: 'occupation-directory'),
+      body: SduiCollapsibleTopAd(
+        topAd: const SduiAdSlot(
+          placementCode: 'occupation-directory',
+        ).paddingSymmetric(horizontal: 16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Obx(() {
             if (_controller.selectedCategories.isEmpty) {
               return const SizedBox.shrink();
@@ -244,6 +247,7 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

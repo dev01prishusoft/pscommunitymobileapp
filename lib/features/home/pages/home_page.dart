@@ -679,7 +679,10 @@ class _HomePageState extends State<HomePage> with RouteAware {
                   (cfg?.topBanner.enabled ?? true) ||
                   SduiAdService.to.isPreviewActive(code);
               if (!show) return const SizedBox.shrink();
-              return SduiAdSlot(placementCode: code, limit: 5);
+              return SduiAdSlot(
+                placementCode: code,
+                limit: 5,
+              ).paddingSymmetric(horizontal: 14);
             }),
 
             SizedBox(height: 16.h),
@@ -705,7 +708,37 @@ class _HomePageState extends State<HomePage> with RouteAware {
             // 3. 4*2 Menu Grid
             _buildQuickAccessGrid(context),
 
-            Obx(() => SizedBox(height: _hasHomeBottomAd() ? 500.h : 24.h)),
+            // 4. Bottom SDUI Advertisement Banner (inline below grid, scrollable)
+            Obx(() {
+              if (!Get.isRegistered<SduiAdService>()) {
+                return const SizedBox.shrink();
+              }
+              if (Get.isRegistered<ModulePermissionService>() &&
+                  !ModulePermissionService.to.isAccessible(
+                    AppModule.advertisement,
+                  ) &&
+                  !SduiAdService.to.isPreviewActive('home-bottom')) {
+                return const SizedBox.shrink();
+              }
+              final cfg = SduiAdService.to.getConfigForRoute('/home');
+              final code = cfg?.bottomBanner.placementCode ?? 'home-bottom';
+              final show =
+                  (cfg?.bottomBanner.enabled ?? true) ||
+                  SduiAdService.to.isPreviewActive(code);
+              if (!show) return const SizedBox.shrink();
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_hasHomeBottomAd()) SizedBox(height: 5.h),
+                  SduiAdSlot(
+                    placementCode: code,
+                    limit: 5,
+                  ).paddingSymmetric(horizontal: 14),
+                ],
+              );
+            }),
+
+            SizedBox(height: 24.h),
           ],
         ),
       ),
@@ -792,23 +825,6 @@ class _HomePageState extends State<HomePage> with RouteAware {
     return SduiAdService.to.getAdsForPlacement(code).isNotEmpty;
   }
 
-  Widget? _buildHomeBottomAdFab() {
-    return Obx(() {
-      if (!_hasHomeBottomAd()) {
-        return const SizedBox.shrink();
-      }
-      final cfg = SduiAdService.to.getConfigForRoute('/home');
-      final code = cfg?.bottomBanner.placementCode ?? 'home-bottom';
-      return SizedBox(
-        width: double.infinity,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
-          child: SduiAdSlot(placementCode: code),
-        ),
-      );
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -828,19 +844,25 @@ class _HomePageState extends State<HomePage> with RouteAware {
           child: IndexedStack(
             index: _selectedBottomNavIndex,
             children: [
-              _buildHomeView(context),
-              const AddedMembersListPage(),
-              const EventsPage(),
-              _buildSettingsView(context),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 0,
+                child: _buildHomeView(context),
+              ),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 1,
+                child: const AddedMembersListPage(),
+              ),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 2,
+                child: const EventsPage(),
+              ),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 3,
+                child: _buildSettingsView(context),
+              ),
             ],
           ),
         ),
-        floatingActionButton: _selectedBottomNavIndex == 0
-            ? _buildHomeBottomAdFab()
-            : null,
-        floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-        floatingActionButtonLocation:
-            const _FullWidthDockedFloatingActionButtonLocation(),
         bottomNavigationBar: Obx(() {
           final _ = Get.find<LocalizationService>().currentLocale.value;
           return Container(
@@ -1036,6 +1058,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 14.w),
           child: GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: currentItems.length,
@@ -1335,34 +1358,5 @@ class _NotificationMenu extends GetView<HomeController> {
         },
       );
     });
-  }
-}
-
-class _FullWidthDockedFloatingActionButtonLocation
-    extends FloatingActionButtonLocation {
-  const _FullWidthDockedFloatingActionButtonLocation();
-
-  @override
-  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
-    if (scaffoldGeometry.floatingActionButtonSize.isEmpty ||
-        scaffoldGeometry.floatingActionButtonSize.height <= 0) {
-      return const Offset(0, -2000);
-    }
-
-    final double fabX =
-        (scaffoldGeometry.scaffoldSize.width -
-            scaffoldGeometry.floatingActionButtonSize.width) /
-        2.0;
-
-    double bottomY = scaffoldGeometry.contentBottom;
-    if (scaffoldGeometry.bottomSheetSize.height > 0.0) {
-      bottomY =
-          scaffoldGeometry.scaffoldSize.height -
-          scaffoldGeometry.bottomSheetSize.height;
-    }
-
-    final double fabY =
-        bottomY - scaffoldGeometry.floatingActionButtonSize.height;
-    return Offset(fabX, fabY);
   }
 }

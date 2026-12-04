@@ -242,22 +242,25 @@ class SduiPayloadNormalizer {
 
     // Card tap action from `rectangle.destination` + `details`
     final destination = rect['destination']?.toString().trim().toLowerCase();
+    final hasMainDetails = _hasDetailsContent(details);
     Map<String, dynamic>? cardAction;
     if (destination == 'in-app-detail' || destination == 'in_app_detail') {
-      final firstBtn = elements.firstWhere(
-        (e) => e['type']?.toString().toLowerCase() == 'button',
-        orElse: () => const <String, dynamic>{},
-      );
-      cardAction = {
-        'type': 'in_app_detail',
-        'title': details['title']?.toString() ?? 'Offer details',
-        'message': details['information']?.toString() ?? '',
-        'params': {
-          if (details['media'] is List) 'media': details['media'],
-          if (firstBtn['url'] != null) 'ctaUrl': firstBtn['url'],
-          if (firstBtn['text'] != null) 'ctaText': firstBtn['text'],
-        },
-      };
+      if (hasMainDetails) {
+        final firstBtn = elements.firstWhere(
+          (e) => e['type']?.toString().toLowerCase() == 'button',
+          orElse: () => const <String, dynamic>{},
+        );
+        cardAction = {
+          'type': 'in_app_detail',
+          'title': details['title']?.toString() ?? 'Offer details',
+          'message': details['information']?.toString() ?? '',
+          'params': {
+            if (details['media'] is List) 'media': details['media'],
+            if (firstBtn['url'] != null) 'ctaUrl': firstBtn['url'],
+            if (firstBtn['text'] != null) 'ctaText': firstBtn['text'],
+          },
+        };
+      }
     } else if (rect['url'] != null) {
       cardAction = {
         'type': 'in_app_webview',
@@ -340,19 +343,14 @@ class SduiPayloadNormalizer {
           final btnDetails = el['details'] is Map
               ? Map<String, dynamic>.from(el['details'] as Map)
               : null;
-          final hasBtnDetails = btnDetails != null &&
-              ((btnDetails['title']?.toString().trim().isNotEmpty ?? false) ||
-                  (btnDetails['information']?.toString().trim().isNotEmpty ??
-                      false) ||
-                  (btnDetails['media'] is List &&
-                      (btnDetails['media'] as List).isNotEmpty));
+          final hasBtnDetails = _hasDetailsContent(btnDetails);
 
           Map<String, dynamic>? btnOnTap;
           if (btnActionType.toLowerCase() == 'details') {
             if (hasBtnDetails) {
               btnOnTap = {
                 'type': 'in_app_detail',
-                'title': btnDetails['title']?.toString() ?? 'Offer details',
+                'title': btnDetails!['title']?.toString() ?? 'Offer details',
                 'message': btnDetails['information']?.toString() ?? '',
                 'params': {
                   if (btnDetails['media'] is List) 'media': btnDetails['media'],
@@ -409,7 +407,7 @@ class SduiPayloadNormalizer {
       'baseHeight': rectH,
       'borderRadius': rectRadius,
       'backgroundColor': rectFill,
-      'margin': {'horizontal': 10, 'vertical': 4},
+      'margin': {'horizontal': 0, 'vertical': 4},
       if (cardAction != null) 'onTap': cardAction,
       'children': normalizedChildren,
     };
@@ -500,6 +498,16 @@ class SduiPayloadNormalizer {
       return map;
     }
     return null;
+  }
+
+  static bool _hasDetailsContent(Map<String, dynamic>? details) {
+    if (details == null) return false;
+    final hasTitle = details['title']?.toString().trim().isNotEmpty ?? false;
+    final hasInfo =
+        details['information']?.toString().trim().isNotEmpty ?? false;
+    final hasMedia =
+        details['media'] is List && (details['media'] as List).isNotEmpty;
+    return hasTitle || hasInfo || hasMedia;
   }
 
   static double? _toDouble(dynamic v) =>

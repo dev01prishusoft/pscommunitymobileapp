@@ -21,6 +21,18 @@ class SduiAdActionHandler {
   }) async {
     if (!action.isExecutable) return;
 
+    if (action.type == SduiActionType.inAppDetail) {
+      final hasTitle = action.title?.trim().isNotEmpty ?? false;
+      final hasMessage = action.message?.trim().isNotEmpty ?? false;
+      final rawMedia = action.params['media'];
+      final hasMedia =
+          rawMedia is List &&
+          rawMedia.any((e) => SduiDetailMediaItem.fromDynamic(e) != null);
+      if (!hasTitle && !hasMessage && !hasMedia) {
+        return;
+      }
+    }
+
     if (Get.isRegistered<SduiAdService>()) {
       SduiAdService.to.trackClick(ad, source: source);
     }

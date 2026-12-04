@@ -140,7 +140,7 @@ class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
               child: ListView.separated(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.symmetric(vertical: 10.h),
+                padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 14),
                 itemCount: _ads.length + (_isMoreLoading ? 1 : 0),
                 separatorBuilder: (_, __) => SizedBox(height: 6.h),
                 itemBuilder: (context, index) {
@@ -153,9 +153,6 @@ class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
                     );
                   }
                   final ad = _ads[index];
-                  if (index == 0) {
-                    printInfo(info: '[AdList index=0] rawJson=${ad.rawJson}');
-                  }
                   return SduiAdRenderer(ad: ad);
                 },
               ),

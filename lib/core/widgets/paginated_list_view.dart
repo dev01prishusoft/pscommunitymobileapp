@@ -115,9 +115,8 @@ class PaginatedListView<T, C extends PaginationMixin<T>> extends GetView<C> {
               adIndex: adIndex,
               interval: adInterval,
               placementCode: placementCode,
-              repeat: repeatAds,
               regularSeparator: regularSeparator,
-            );
+            ).paddingOnly(bottom: 5);
           },
           itemBuilder: (context, index) {
             if (headerWidget != null) {

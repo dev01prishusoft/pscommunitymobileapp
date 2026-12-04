@@ -340,7 +340,7 @@ class EventsPage extends GetView<EventsController> {
           return SduiAdSeparator(
             route: AppRouter.events,
             index: index,
-            regularSeparator: SizedBox(height: 16.h),
+            regularSeparator: SizedBox(height: 10.h),
           );
         },
         itemBuilder: (context, index) {

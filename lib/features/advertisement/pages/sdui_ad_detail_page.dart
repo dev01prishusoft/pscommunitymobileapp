@@ -6,7 +6,6 @@ import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import '../models/sdui_action.dart';
 import '../models/sdui_ad_model.dart';
-import '../services/sdui_ad_action_handler.dart';
 import '../widgets/shared/sdui_media_view.dart';
 
 class SduiDetailMediaItem {
@@ -222,25 +221,6 @@ class _SduiAdDetailPageState extends State<SduiAdDetailPage> {
                 color: Colors.grey.shade800,
                 height: 1.55,
               ),
-            ),
-          ],
-          if (widget.ctaAction != null && widget.ctaAction!.isExecutable) ...[
-            SizedBox(height: 24.h),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 14.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-              onPressed: () => SduiAdActionHandler.execute(
-                ad: widget.ad,
-                action: widget.ctaAction!,
-                source: 'detail_cta',
-              ),
-              child: Text(widget.ctaText ?? 'Continue'),
             ),
           ],
         ],

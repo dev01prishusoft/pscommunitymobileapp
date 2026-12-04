@@ -3,13 +3,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 /// Atomic SDUI Video Player widget.
 /// - Uses `youtube_player_iframe` for YouTube links (`youtu.be/...`, `youtube.com/...`).
 /// - Uses `video_player` for direct media streams (`.mp4`, `.m3u8`, etc.).
-/// - Respects `borderRadius`, `fit` (`cover`/`contain`/`fill`), `align`, and `valign`.
+/// - Auto-pauses both video & audio whenever < 85% visible on screen, when
+///   navigating to another route, switching tabs, or backgrounding the app.
 class SduiVideoView extends StatefulWidget {
   final String url;
   final String? thumbnailUrl;
@@ -56,8 +58,20 @@ class _SduiVideoViewState extends State<SduiVideoView>
   bool _hasError = false;
   bool _isRouteActive = true;
   bool _isTickerEnabled = true;
+  bool _isAppResumed = true;
+  bool _isVisibleEnough = true;
+  bool _isScopeVisible = true;
   ModalRoute<dynamic>? _subscribedRoute;
+  ScrollPosition? _scrollPosition;
   Duration _remaining = Duration.zero;
+
+  bool get _canPlayNow =>
+      widget.autoPlay &&
+      _isRouteActive &&
+      _isTickerEnabled &&
+      _isAppResumed &&
+      _isVisibleEnough &&
+      _isScopeVisible;
 
   @override
   void initState() {
@@ -70,6 +84,7 @@ class _SduiVideoViewState extends State<SduiVideoView>
     } else {
       _initVideo();
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkVisibility());
   }
 
   @override
@@ -87,25 +102,83 @@ class _SduiVideoViewState extends State<SduiVideoView>
     if (_isTickerEnabled != tickerEnabled) {
       _isTickerEnabled = tickerEnabled;
       if (!tickerEnabled) {
-        _pausePlayback();
-      } else if (_isRouteActive && widget.autoPlay) {
-        _resumePlayback();
+        _syncPlaybackState();
       }
     }
+
+    final scopeVisible = SduiAdVisibilityScope.of(context);
+    if (_isScopeVisible != scopeVisible) {
+      _isScopeVisible = scopeVisible;
+      _syncPlaybackState();
+    }
+
+    final newScrollPos = Scrollable.maybeOf(context)?.position;
+    if (newScrollPos != _scrollPosition) {
+      _scrollPosition?.removeListener(_onScrollChanged);
+      _scrollPosition = newScrollPos;
+      _scrollPosition?.addListener(_onScrollChanged);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkVisibility());
+  }
+
+  void _onScrollChanged() {
+    _checkVisibility();
+  }
+
+  void _checkVisibility() {
+    if (!mounted) return;
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox ||
+        !renderObject.hasSize ||
+        !renderObject.attached) {
+      _setVisible(false);
+      return;
+    }
+
+    final size = renderObject.size;
+    if (size.height <= 0 || size.width <= 0) {
+      _setVisible(false);
+      return;
+    }
+
+    final topLeft = renderObject.localToGlobal(Offset.zero);
+    final screenSize = MediaQuery.sizeOf(context);
+
+    final visibleTop = topLeft.dy.clamp(0.0, screenSize.height);
+    final visibleBottom =
+        (topLeft.dy + size.height).clamp(0.0, screenSize.height);
+    final visibleLeft = topLeft.dx.clamp(0.0, screenSize.width);
+    final visibleRight =
+        (topLeft.dx + size.width).clamp(0.0, screenSize.width);
+
+    final visibleH = (visibleBottom - visibleTop).clamp(0.0, size.height);
+    final visibleW = (visibleRight - visibleLeft).clamp(0.0, size.width);
+    final totalArea = size.height * size.width;
+    final fraction = totalArea > 0 ? ((visibleH * visibleW) / totalArea) : 0.0;
+
+    _setVisible(fraction >= 0.85);
+  }
+
+  void _setVisible(bool visible) {
+    if (_isVisibleEnough == visible) {
+      _syncPlaybackState();
+      return;
+    }
+    _isVisibleEnough = visible;
+    _syncPlaybackState();
   }
 
   @override
   void didPushNext() {
     _isRouteActive = false;
-    _pausePlayback();
+    _syncPlaybackState();
   }
 
   @override
   void didPopNext() {
     _isRouteActive = true;
-    if (_isTickerEnabled && widget.autoPlay) {
-      _resumePlayback();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkVisibility());
   }
 
   @override
@@ -113,24 +186,34 @@ class _SduiVideoViewState extends State<SduiVideoView>
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      _pausePlayback();
+      _isAppResumed = false;
+      _syncPlaybackState();
     } else if (state == AppLifecycleState.resumed) {
-      if (_isRouteActive && _isTickerEnabled && widget.autoPlay) {
-        _resumePlayback();
-      }
+      _isAppResumed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkVisibility());
+    }
+  }
+
+  void _syncPlaybackState() {
+    if (_canPlayNow) {
+      _resumePlayback();
+    } else {
+      _pausePlayback();
     }
   }
 
   void _pausePlayback() {
-    if (_controller != null && _controller!.value.isInitialized) {
-      _controller!.pause();
+    final ctrl = _controller;
+    if (ctrl != null && ctrl.value.isInitialized && ctrl.value.isPlaying) {
+      ctrl.pause();
     }
     _ytController?.pauseVideo();
   }
 
   void _resumePlayback() {
-    if (_controller != null && _controller!.value.isInitialized) {
-      _controller!.play();
+    final ctrl = _controller;
+    if (ctrl != null && ctrl.value.isInitialized && !ctrl.value.isPlaying) {
+      ctrl.play();
     }
     _ytController?.playVideo();
   }
@@ -158,7 +241,7 @@ class _SduiVideoViewState extends State<SduiVideoView>
   void _initYouTubePlayer(String videoId) {
     final ctrl = YoutubePlayerController.fromVideoId(
       videoId: videoId,
-      autoPlay: widget.autoPlay,
+      autoPlay: _canPlayNow,
       params: const YoutubePlayerParams(
         showControls: false,
         showFullscreenButton: false,
@@ -200,23 +283,24 @@ class _SduiVideoViewState extends State<SduiVideoView>
       return;
     }
 
-    final controller = VideoPlayerController.networkUrl(uri);
+    final controller = VideoPlayerController.networkUrl(
+      uri,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
+    );
     _controller = controller;
     try {
       await controller.initialize();
       await controller.setLooping(widget.loop);
       await controller.setVolume(_isMuted ? 0.0 : 1.0);
       controller.addListener(_onVideoTick);
-      if (widget.autoPlay && _isRouteActive && _isTickerEnabled) {
-        await controller.play();
-      }
       if (mounted) {
         setState(() {
           _initialized = true;
           _remaining = controller.value.duration - controller.value.position;
         });
+        _checkVisibility();
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) setState(() => _hasError = true);
     }
   }
@@ -224,6 +308,10 @@ class _SduiVideoViewState extends State<SduiVideoView>
   void _onVideoTick() {
     final ctrl = _controller;
     if (ctrl == null || !mounted || !ctrl.value.isInitialized) return;
+    if (ctrl.value.hasError) {
+      setState(() => _hasError = true);
+      return;
+    }
     final rem = ctrl.value.duration - ctrl.value.position;
     if (rem.inSeconds != _remaining.inSeconds) {
       setState(() {
@@ -282,6 +370,7 @@ class _SduiVideoViewState extends State<SduiVideoView>
 
   @override
   void dispose() {
+    _scrollPosition?.removeListener(_onScrollChanged);
     WidgetsBinding.instance.removeObserver(this);
     AppRouter.routeObserver.unsubscribe(this);
     _controller?.removeListener(_onVideoTick);
@@ -331,6 +420,10 @@ class _SduiVideoViewState extends State<SduiVideoView>
               ),
             );
     } else {
+      final videoSize = _controller?.value.size;
+      final hasValidSize =
+          videoSize != null && videoSize.width > 0 && videoSize.height > 0;
+
       content = Stack(
         fit: StackFit.expand,
         children: [
@@ -342,15 +435,17 @@ class _SduiVideoViewState extends State<SduiVideoView>
               fit: boxFit,
               width: double.infinity,
             ),
-          if (_initialized && _controller != null)
-            FittedBox(
-              fit: boxFit,
-              alignment: alignment,
-              clipBehavior: Clip.hardEdge,
-              child: SizedBox(
-                width: _controller!.value.size.width,
-                height: _controller!.value.size.height,
-                child: VideoPlayer(_controller!),
+          if (_initialized && _controller != null && hasValidSize)
+            RepaintBoundary(
+              child: FittedBox(
+                fit: boxFit,
+                alignment: alignment,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: videoSize.width,
+                  height: videoSize.height,
+                  child: VideoPlayer(_controller!),
+                ),
               ),
             )
           else

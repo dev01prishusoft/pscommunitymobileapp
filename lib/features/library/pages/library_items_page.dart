@@ -74,7 +74,6 @@ class LibraryItemsPage extends StatelessWidget {
                         route: AppRouter.libraryItems,
                         placementCode: 'library-list',
                         interval: 2,
-                        repeat: false,
                         ignorePositionFilter: true,
                         index: index,
                         regularSeparator: SizedBox(height: 6.h),

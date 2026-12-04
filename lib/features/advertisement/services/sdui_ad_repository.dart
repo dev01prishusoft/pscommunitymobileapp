@@ -19,7 +19,6 @@ class SduiAdRepository {
     if (normalizedCode.isEmpty || _apiClient == null) return const [];
 
     try {
-      print(normalizedCode);
       final url = ApiEndpoints.advertisementsByPlacement(
         normalizedCode,
         limit: limit,

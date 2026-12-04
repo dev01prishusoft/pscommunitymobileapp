@@ -148,9 +148,8 @@ class MarriagePage extends GetView<MarriageController> {
                       route: AppRouter.marriage,
                       placementCode: 'matrimonial-directory',
                       index: index,
-                      repeat: true,
                       regularSeparator: SizedBox(height: 6.h),
-                    );
+                    ).paddingOnly(bottom: 5);
                   },
                   itemBuilder: (context, index) {
                     if (index == controller.filteredMembers.length) {
