@@ -7,8 +7,9 @@ class AdvertisementTrackingEvent {
   final String sessionId;
   final String devicePlatform;
   final String? appVersion;
+  final String? cityName;
   final String? trackingToken;
-  final String? action; // 'cta', 'call', 'email'
+  final String? metadata;
 
   const AdvertisementTrackingEvent({
     required this.clientEventId,
@@ -19,8 +20,9 @@ class AdvertisementTrackingEvent {
     required this.sessionId,
     required this.devicePlatform,
     this.appVersion,
+    this.cityName,
     this.trackingToken,
-    this.action,
+    this.metadata,
   });
 
   factory AdvertisementTrackingEvent.fromJson(Map<String, dynamic> json) {
@@ -33,13 +35,14 @@ class AdvertisementTrackingEvent {
       type: json['type']?.toString() ?? 'impression',
       occurredAtUtc: json['occurredAtUtc'] != null
           ? DateTime.tryParse(json['occurredAtUtc'].toString())?.toUtc() ??
-              DateTime.now().toUtc()
+                DateTime.now().toUtc()
           : DateTime.now().toUtc(),
       sessionId: json['sessionId']?.toString() ?? '',
       devicePlatform: json['devicePlatform']?.toString() ?? 'android',
       appVersion: json['appVersion']?.toString(),
+      cityName: json['cityName']?.toString(),
       trackingToken: json['trackingToken']?.toString(),
-      action: json['action']?.toString(),
+      metadata: json['metadata']?.toString(),
     );
   }
 
@@ -53,8 +56,9 @@ class AdvertisementTrackingEvent {
       'sessionId': sessionId,
       'devicePlatform': devicePlatform,
       if (appVersion != null) 'appVersion': appVersion,
+      if (cityName != null) 'cityName': cityName,
       if (trackingToken != null) 'trackingToken': trackingToken,
-      if (action != null) 'action': action,
+      if (metadata != null) 'metadata': metadata,
     };
   }
 }

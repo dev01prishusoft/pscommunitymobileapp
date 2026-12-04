@@ -13,8 +13,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/models/committee_detail.dart';
 import 'package:pscommunitymobileapp/core/models/committee_node.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/committee/controllers/committee_controller.dart';
 
 class CommitteeDetailsPage extends StatefulWidget {
@@ -40,7 +39,7 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
     return SafeArea(
       top: false,
       bottom: Platform.isAndroid,
-      child: DynamicAdScaffold(
+      child: SduiAdScaffold(
         route: AppRouter.committeeDetails,
         appBar: AppBar(title: Text(node.name)),
         body: Obx(
@@ -143,7 +142,7 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: detail.roles.length,
-                separatorBuilder: (context, index) => DynamicAdSeparator(
+                separatorBuilder: (context, index) => SduiAdSeparator(
                   route: AppRouter.committeeDetails,
                   index: index,
                   regularSeparator: SizedBox(height: 6.h),

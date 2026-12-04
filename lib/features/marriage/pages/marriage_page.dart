@@ -17,11 +17,10 @@ import 'package:pscommunitymobileapp/core/widgets/app_card.dart';
 import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/widgets/responsive_containers.dart';
 import 'package:pscommunitymobileapp/features/marriage/controllers/marriage_controller.dart';
-import 'package:pscommunitymobileapp/features/advertisement/services/ad_screen_config_service.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/advertisement_card.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/smart_ad_widget.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/models/sdui_ad_model.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 import 'package:pscommunitymobileapp/core/models/member.dart';
 
 class MarriagePage extends GetView<MarriageController> {
@@ -44,7 +43,7 @@ class MarriagePage extends GetView<MarriageController> {
 
   @override
   Widget build(BuildContext context) {
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.marriage,
       disableTopAd: true,
       appBar: AppBar(
@@ -116,19 +115,26 @@ class MarriagePage extends GetView<MarriageController> {
                 return const SliverToBoxAdapter(child: SizedBox.shrink());
               }
             }),
-            // Matrimonial Dynamic Advertisement Banner (scrolls naturally below filters)
+            // Matrimonial Dynamic SDUI Advertisement Banner (scrolls naturally below filters)
             SliverToBoxAdapter(
               child: Obx(() {
-                if (AdScreenConfigService.to.shouldShowTopBanner('/marriage')) {
-                  final placementCode = AdScreenConfigService.to
-                      .getTopPlacementCode('/marriage');
-                  return SmartAdWidget(
-                    placementCode: placementCode,
-                    layout: AdLayout.card,
-                    padding: EdgeInsets.symmetric(vertical: 8.h),
-                  );
+                if (!Get.isRegistered<SduiAdService>()) {
+                  return const SizedBox.shrink();
                 }
-                return const SizedBox.shrink();
+                final cfg = SduiAdService.to.getExactConfigForRoute(
+                  '/marriage',
+                );
+                final code =
+                    cfg?.topBanner.placementCode ??
+                    cfg?.inList.placementCode ??
+                    'matrimonial-directory';
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.h),
+                  child: SduiAdSlot(
+                    placementCode: code,
+                    targetPosition: SduiAdPosition.top,
+                  ),
+                );
               }),
             ),
             Obx(() {
@@ -138,11 +144,12 @@ class MarriagePage extends GetView<MarriageController> {
                       controller.filteredMembers.length +
                       (controller.hasMore.value ? 1 : 0),
                   separatorBuilder: (context, index) {
-                    return DynamicAdSeparator(
+                    return SduiAdSeparator(
                       route: AppRouter.marriage,
+                      placementCode: 'matrimonial-directory',
                       index: index,
                       regularSeparator: SizedBox(height: 6.h),
-                    );
+                    ).paddingOnly(bottom: 5);
                   },
                   itemBuilder: (context, index) {
                     if (index == controller.filteredMembers.length) {
@@ -748,8 +755,8 @@ class _AdvancedFiltersBottomSheet extends StatelessWidget {
                                   child: Checkbox(
                                     value: controller.excludeSameGotra.value,
                                     activeColor: AppColors.primary,
-                                    onChanged: (val) => controller
-                                      .excludeSameGotra.value =
+                                    onChanged: (val) =>
+                                        controller.excludeSameGotra.value =
                                             val!,
                                   ),
                                 ),

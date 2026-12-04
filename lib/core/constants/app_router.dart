@@ -44,8 +44,7 @@ import 'package:pscommunitymobileapp/features/notification/controllers/notificat
 import 'package:pscommunitymobileapp/features/notification/repositories/notification_repository_impl.dart';
 import 'package:pscommunitymobileapp/core/services/notification_navigation_service.dart';
 import 'package:pscommunitymobileapp/core/widgets/network_error_page.dart';
-import 'package:pscommunitymobileapp/features/advertisement/pages/advertisement_detail_page.dart';
-import 'package:pscommunitymobileapp/features/advertisement/pages/advertisement_list_page.dart';
+import 'package:pscommunitymobileapp/features/advertisement/pages/sdui_ad_preview_page.dart';
 import 'package:pscommunitymobileapp/features/library/pages/library_categories_page.dart';
 import 'package:pscommunitymobileapp/features/library/pages/library_items_page.dart';
 import 'package:pscommunitymobileapp/features/library/pages/library_pdf_viewer_page.dart';
@@ -316,13 +315,8 @@ class AppRouter {
     ),
     GetPage<void>(
       name: advertisementList,
-      page: () => const AdvertisementListPage(),
-      middlewares: [AuthGuard(), ModuleGuard(AppModule.advertisement)],
-    ),
-    GetPage<void>(
-      name: advertisementDetail,
-      page: () => const AdvertisementDetailPage(),
-      middlewares: [AuthGuard(), ModuleGuard(AppModule.advertisement)],
+      page: () => const SduiAdPreviewPage(),
+      middlewares: [AuthGuard()],
     ),
     GetPage<void>(
       name: libraryCategories,

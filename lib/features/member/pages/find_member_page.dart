@@ -18,7 +18,7 @@ import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
 import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/widgets/paginated_list_view.dart';
 import 'package:pscommunitymobileapp/core/models/member.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/member/controllers/find_member_controller.dart';
 
 class FindMemberPage extends StatefulWidget {
@@ -44,7 +44,7 @@ class _FindMemberPageState extends State<FindMemberPage> {
     return SafeArea(
       top: false,
       bottom: Platform.isAndroid,
-      child: DynamicAdScaffold(
+      child: SduiAdScaffold(
         route: AppRouter.findMember,
         appBar: AppBar(
           title: _isSearchVisible

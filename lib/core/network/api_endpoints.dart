@@ -75,7 +75,7 @@ class ApiEndpoints {
 
   // Advertisement Endpoints
   static String advertisementsByPlacement(String placement, {int? limit}) =>
-      '/api/v1/member/advertisements?placement=$placement${limit != null ? '&limit=$limit' : ''}';
+      '/api/v2/member/advertisements?placement=$placement${limit != null ? '&limit=$limit' : ''}';
   static String advertisementDetail(int id) =>
       '/api/v1/member/advertisements/$id';
   static String advertisementList = '/api/v1/member/advertisements/list';

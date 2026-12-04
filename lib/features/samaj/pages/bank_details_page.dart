@@ -3,8 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_separator.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/core/network/app_config.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -31,7 +30,7 @@ class BankDetailsPage extends StatelessWidget {
         });
       },
       builder: (controller) {
-        return DynamicAdScaffold(
+        return SduiAdScaffold(
           route: AppRouter.bankDetails,
           appBar: AppBar(title: Text(LK.samajInfo.tr)),
           body: Obx(() {
@@ -81,7 +80,7 @@ class BankDetailsPage extends StatelessWidget {
               physics: const BouncingScrollPhysics(),
               padding: AppSpacing.pagePadding,
               itemCount: accounts.length + 1,
-              separatorBuilder: (context, index) => DynamicAdSeparator(
+              separatorBuilder: (context, index) => SduiAdSeparator(
                 route: AppRouter.bankDetails,
                 index: index,
                 regularSeparator: SizedBox(height: 16.h),

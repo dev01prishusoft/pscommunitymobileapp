@@ -19,11 +19,8 @@ import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_webview_page.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 
-import 'package:pscommunitymobileapp/features/advertisement/controllers/advertisement_controller.dart';
-import 'package:pscommunitymobileapp/features/advertisement/models/ad_placement.dart';
-import 'package:pscommunitymobileapp/features/advertisement/services/ad_screen_config_service.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/smart_ad_widget.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/advertisement_card.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 import 'package:pscommunitymobileapp/features/home/controllers/home_controller.dart';
 import 'package:pscommunitymobileapp/features/samaj/controllers/samaj_controller.dart';
 import 'package:pscommunitymobileapp/features/member/controllers/added_members_controller.dart';
@@ -48,8 +45,8 @@ class _HomePageState extends State<HomePage> with RouteAware {
   void initState() {
     super.initState();
     _drawerUserController = Get.put(DrawerUserController(), permanent: true);
-    if (Get.isRegistered<AdvertisementController>()) {
-      Get.find<AdvertisementController>().fetchAdsByCode(
+    if (Get.isRegistered<SduiAdService>()) {
+      Get.find<SduiAdService>().fetchAdsForPlacement(
         'home-bottom',
         limit: 5,
       );
@@ -102,14 +99,14 @@ class _HomePageState extends State<HomePage> with RouteAware {
     if (Get.isRegistered<HomeController>()) {
       Get.find<HomeController>().fetchUnreadNotificationCount();
     }
-    if (Get.isRegistered<AdvertisementController>()) {
-      Get.find<AdvertisementController>().fetchPlacementAds(
-        AdPlacement.homeTop,
+    if (Get.isRegistered<SduiAdService>()) {
+      Get.find<SduiAdService>().fetchAdsForPlacement(
+        'home-top',
         limit: 5,
         forceRefresh: true,
       );
-      Get.find<AdvertisementController>().fetchPlacementAds(
-        AdPlacement.homeBottom,
+      Get.find<SduiAdService>().fetchAdsForPlacement(
+        'home-bottom',
         limit: 5,
         forceRefresh: true,
       );
@@ -158,9 +155,9 @@ class _HomePageState extends State<HomePage> with RouteAware {
   void didPopNext() {
     Get.find<SamajController>().fetchSamajDetail(updateLanguage: false);
     _drawerUserController.fetchUser();
-    if (Get.isRegistered<AdvertisementController>()) {
-      Get.find<AdvertisementController>().fetchAdsByCode('home-top');
-      Get.find<AdvertisementController>().fetchAdsByCode('home-bottom');
+    if (Get.isRegistered<SduiAdService>()) {
+      Get.find<SduiAdService>().fetchAdsForPlacement('home-top');
+      Get.find<SduiAdService>().fetchAdsForPlacement('home-bottom');
     }
     if (mounted) {
       setState(() {
@@ -650,13 +647,13 @@ class _HomePageState extends State<HomePage> with RouteAware {
           if (Get.isRegistered<ModulePermissionService>())
             Get.find<ModulePermissionService>().fetchMyModules(),
           Get.find<HomeController>().fetchUnreadNotificationCount(),
-          if (Get.isRegistered<AdvertisementController>()) ...[
-            Get.find<AdvertisementController>().fetchAdsByCode(
+          if (Get.isRegistered<SduiAdService>()) ...[
+            Get.find<SduiAdService>().fetchAdsForPlacement(
               'home-top',
               limit: 5,
               forceRefresh: true,
             ),
-            Get.find<AdvertisementController>().fetchAdsByCode(
+            Get.find<SduiAdService>().fetchAdsForPlacement(
               'home-bottom',
               limit: 5,
               forceRefresh: true,
@@ -671,19 +668,21 @@ class _HomePageState extends State<HomePage> with RouteAware {
           children: [
             SizedBox(height: 10.h),
 
-            // 1. Top Advertisement Banner (exact same 130.h height and 10.w padding)
+            // 1. Top SDUI Advertisement Banner
             Obx(() {
-              if (Get.isRegistered<AdScreenConfigService>()) {
-                if (!AdScreenConfigService.to.shouldShowTopBanner('/home')) {
-                  return const SizedBox.shrink();
-                }
+              if (!Get.isRegistered<SduiAdService>()) {
+                return const SizedBox.shrink();
               }
-              return const SmartAdWidget(
-                placementCode: 'home-top',
-                layout: AdLayout.banner,
+              final cfg = SduiAdService.to.getConfigForRoute('/home');
+              final code = cfg?.topBanner.placementCode ?? 'home-top';
+              final show =
+                  (cfg?.topBanner.enabled ?? true) ||
+                  SduiAdService.to.isPreviewActive(code);
+              if (!show) return const SizedBox.shrink();
+              return SduiAdSlot(
+                placementCode: code,
                 limit: 5,
-                height: 110,
-              );
+              ).paddingSymmetric(horizontal: 14);
             }),
 
             SizedBox(height: 16.h),
@@ -709,7 +708,37 @@ class _HomePageState extends State<HomePage> with RouteAware {
             // 3. 4*2 Menu Grid
             _buildQuickAccessGrid(context),
 
-            Obx(() => SizedBox(height: _hasHomeBottomAd() ? 150.h : 24.h)),
+            // 4. Bottom SDUI Advertisement Banner (inline below grid, scrollable)
+            Obx(() {
+              if (!Get.isRegistered<SduiAdService>()) {
+                return const SizedBox.shrink();
+              }
+              if (Get.isRegistered<ModulePermissionService>() &&
+                  !ModulePermissionService.to.isAccessible(
+                    AppModule.advertisement,
+                  ) &&
+                  !SduiAdService.to.isPreviewActive('home-bottom')) {
+                return const SizedBox.shrink();
+              }
+              final cfg = SduiAdService.to.getConfigForRoute('/home');
+              final code = cfg?.bottomBanner.placementCode ?? 'home-bottom';
+              final show =
+                  (cfg?.bottomBanner.enabled ?? true) ||
+                  SduiAdService.to.isPreviewActive(code);
+              if (!show) return const SizedBox.shrink();
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_hasHomeBottomAd()) SizedBox(height: 5.h),
+                  SduiAdSlot(
+                    placementCode: code,
+                    limit: 5,
+                  ).paddingSymmetric(horizontal: 14),
+                ],
+              );
+            }),
+
+            SizedBox(height: 24.h),
           ],
         ),
       ),
@@ -778,39 +807,22 @@ class _HomePageState extends State<HomePage> with RouteAware {
   }
 
   bool _hasHomeBottomAd() {
-    if (Get.isRegistered<ModulePermissionService>()) {
-      if (!ModulePermissionService.to.isAccessible(AppModule.advertisement)) {
-        return false;
-      }
-    }
-    if (Get.isRegistered<AdScreenConfigService>()) {
-      if (!AdScreenConfigService.to.shouldShowBottomBanner('/home')) {
-        return false;
-      }
-    }
-    if (!Get.isRegistered<AdvertisementController>()) {
+    if (!Get.isRegistered<SduiAdService>()) {
       return false;
     }
-    return Get.find<AdvertisementController>()
-        .getAdsByCode('home-bottom')
-        .isNotEmpty;
-  }
-
-  Widget? _buildHomeBottomAdFab() {
-    return Obx(() {
-      if (!_hasHomeBottomAd()) {
-        return const SizedBox.shrink();
-      }
-      return SizedBox(
-        width: double.infinity,
-        child: SmartAdWidget(
-          placementCode: 'home-bottom',
-          layout: AdLayout.banner,
-          height: 110,
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
-        ),
-      );
-    });
+    if (Get.isRegistered<ModulePermissionService>() &&
+        !ModulePermissionService.to.isAccessible(AppModule.advertisement) &&
+        !SduiAdService.to.isPreviewActive('home-bottom')) {
+      return false;
+    }
+    final cfg = SduiAdService.to.getConfigForRoute('/home');
+    final code = cfg?.bottomBanner.placementCode ?? 'home-bottom';
+    if (cfg != null &&
+        !cfg.bottomBanner.enabled &&
+        !SduiAdService.to.isPreviewActive(code)) {
+      return false;
+    }
+    return SduiAdService.to.getAdsForPlacement(code).isNotEmpty;
   }
 
   @override
@@ -832,19 +844,25 @@ class _HomePageState extends State<HomePage> with RouteAware {
           child: IndexedStack(
             index: _selectedBottomNavIndex,
             children: [
-              _buildHomeView(context),
-              const AddedMembersListPage(),
-              const EventsPage(),
-              _buildSettingsView(context),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 0,
+                child: _buildHomeView(context),
+              ),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 1,
+                child: const AddedMembersListPage(),
+              ),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 2,
+                child: const EventsPage(),
+              ),
+              TickerMode(
+                enabled: _selectedBottomNavIndex == 3,
+                child: _buildSettingsView(context),
+              ),
             ],
           ),
         ),
-        floatingActionButton: _selectedBottomNavIndex == 0
-            ? _buildHomeBottomAdFab()
-            : null,
-        floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-        floatingActionButtonLocation:
-            const _FullWidthDockedFloatingActionButtonLocation(),
         bottomNavigationBar: Obx(() {
           final _ = Get.find<LocalizationService>().currentLocale.value;
           return Container(
@@ -1040,6 +1058,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 14.w),
           child: GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: currentItems.length,
@@ -1339,34 +1358,5 @@ class _NotificationMenu extends GetView<HomeController> {
         },
       );
     });
-  }
-}
-
-class _FullWidthDockedFloatingActionButtonLocation
-    extends FloatingActionButtonLocation {
-  const _FullWidthDockedFloatingActionButtonLocation();
-
-  @override
-  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
-    if (scaffoldGeometry.floatingActionButtonSize.isEmpty ||
-        scaffoldGeometry.floatingActionButtonSize.height <= 0) {
-      return const Offset(0, -2000);
-    }
-
-    final double fabX =
-        (scaffoldGeometry.scaffoldSize.width -
-            scaffoldGeometry.floatingActionButtonSize.width) /
-        2.0;
-
-    double bottomY = scaffoldGeometry.contentBottom;
-    if (scaffoldGeometry.bottomSheetSize.height > 0.0) {
-      bottomY =
-          scaffoldGeometry.scaffoldSize.height -
-          scaffoldGeometry.bottomSheetSize.height;
-    }
-
-    final double fabY =
-        bottomY - scaffoldGeometry.floatingActionButtonSize.height;
-    return Offset(fabX, fabY);
   }
 }

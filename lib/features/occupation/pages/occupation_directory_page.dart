@@ -12,7 +12,8 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:pscommunitymobileapp/core/models/occupation_item.dart';
 import 'package:pscommunitymobileapp/core/widgets/cupertino_searchbar.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 import 'package:pscommunitymobileapp/features/occupation/controllers/occupation_controller.dart';
 
 class OccupationDirectoryPage extends StatefulWidget {
@@ -52,8 +53,10 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.occupationDirectory,
+      disableTopAd: true,
+      disableBottomAd: true,
       appBar: AppBar(
         title: _isSearchVisible
             ? CupertinoSearchbar(
@@ -110,9 +113,13 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      body: SduiCollapsibleTopAd(
+        topAd: const SduiAdSlot(
+          placementCode: 'occupation-directory',
+        ).paddingSymmetric(horizontal: 16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Obx(() {
             if (_controller.selectedCategories.isEmpty) {
               return const SizedBox.shrink();
@@ -240,6 +247,7 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

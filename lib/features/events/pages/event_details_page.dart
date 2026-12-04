@@ -20,7 +20,8 @@ import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_pdf_viewer_page.dart';
 import 'package:pscommunitymobileapp/features/events/controllers/events_controller.dart';
-import 'package:pscommunitymobileapp/features/advertisement/widgets/dynamic_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
+import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 
 class EventDetailsPage extends StatelessWidget {
   final int eventId;
@@ -31,8 +32,10 @@ class EventDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(EventDetailsController(eventId, Get.find()));
 
-    return DynamicAdScaffold(
+    return SduiAdScaffold(
       route: AppRouter.eventDetails,
+      disableTopAd: true,
+      disableBottomAd: true,
       appBar: AppBar(title: Text(LK.event_details_title.tr)),
       bottomNavigationBar: Obx(() {
         if (controller.isLoading.value || controller.hasError.value)
@@ -56,34 +59,44 @@ class EventDetailsPage extends StatelessWidget {
             return false;
           },
           child: SingleChildScrollView(
-            padding: EdgeInsets.only(bottom: 50.h, top: 16.h),
+            padding: EdgeInsets.only(bottom: 24.h, top: 16.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildMediaCarousel(event),
-                if (event.medias != null && event.medias!.isNotEmpty)
-                  SizedBox(height: 16.h),
-                eventHeaderDetails(event),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildMediaCarousel(event),
+                    if (event.medias != null && event.medias!.isNotEmpty)
+                      SizedBox(height: 16.h),
+                    eventHeaderDetails(event),
+                    SizedBox(height: 16.h),
+                    eventInfo(event),
+                    if (event.committeeName != null ||
+                        (event.organizerName != null &&
+                            event.organizerName!.isNotEmpty) ||
+                        (event.organizers != null &&
+                            event.organizers!.isNotEmpty)) ...[
+                      SizedBox(height: 16.h),
+                      _buildOrganisedBySection(event),
+                    ],
+                    _buildDocumentsSection(event),
+                    if ((event.termsAndConditions != null &&
+                            event.termsAndConditions!.isNotEmpty) ||
+                        (event.shortDescription != null &&
+                            event.shortDescription!.isNotEmpty)) ...[
+                      SizedBox(height: 16.h),
+                      _buildPleaseNoteSection(event),
+                    ],
+                  ],
+                ).paddingSymmetric(horizontal: 14.w),
                 SizedBox(height: 16.h),
-                eventInfo(event),
-                if (event.committeeName != null ||
-                    (event.organizerName != null &&
-                        event.organizerName!.isNotEmpty) ||
-                    (event.organizers != null &&
-                        event.organizers!.isNotEmpty)) ...[
-                  SizedBox(height: 16.h),
-                  _buildOrganisedBySection(event),
-                ],
-                _buildDocumentsSection(event),
-                if ((event.termsAndConditions != null &&
-                        event.termsAndConditions!.isNotEmpty) ||
-                    (event.shortDescription != null &&
-                        event.shortDescription!.isNotEmpty)) ...[
-                  SizedBox(height: 16.h),
-                  _buildPleaseNoteSection(event),
-                ],
+                const SduiAdSlot(
+                  placementCode: 'event-detail',
+                ).paddingSymmetric(horizontal: 14.w),
+                SizedBox(height: 16.h),
               ],
-            ).paddingSymmetric(horizontal: 10.w),
+            ),
           ),
         );
       }),
