@@ -78,7 +78,9 @@ class LoginController extends GetxController with FormStateMixin {
       Get.changeTheme(AppTheme.light);
       await Get.find<SamajController>().fetchSamajDetail();
       if (Get.isRegistered<SduiAdService>()) {
-        unawaited(Get.find<SduiAdService>().refreshScreenConfigs());
+        final adService = Get.find<SduiAdService>();
+        adService.clearSession();
+        unawaited(adService.refreshScreenConfigs());
       }
       return result.data.isDefaultPassword
           ? LoginResult.requirePasswordReset

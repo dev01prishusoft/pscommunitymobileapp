@@ -42,12 +42,6 @@ class AuthState {
     if (Get.isRegistered<SduiAdService>()) {
       Get.find<SduiAdService>().clearSession();
     }
-    if (Get.isRegistered<AdvertisementController>()) {
-      Get.find<AdvertisementController>().clear();
-    }
-    if (Get.isRegistered<AdScreenConfigService>()) {
-      Get.find<AdScreenConfigService>().clear();
-    }
     final locService = Get.find<LocalizationService>();
     locService.clearLanguages();
     locService.resetToDefaultLocale();
@@ -118,15 +112,6 @@ class AuthState {
       }
       if (Get.isRegistered<DrawerUserController>()) {
         Get.delete<DrawerUserController>(force: true);
-      }
-      if (Get.isRegistered<AdvertisementTrackingService>()) {
-        Get.find<AdvertisementTrackingService>().clear();
-      }
-      if (Get.isRegistered<AdvertisementController>()) {
-        Get.find<AdvertisementController>().clear();
-      }
-      if (Get.isRegistered<AdScreenConfigService>()) {
-        await Get.find<AdScreenConfigService>().clear();
       }
       final locService = Get.find<LocalizationService>();
       locService.clearLanguages();

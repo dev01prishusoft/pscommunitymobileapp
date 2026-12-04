@@ -33,7 +33,8 @@ class SduiAdService extends GetxService {
   final List<AdvertisementTrackingEvent> _eventQueue =
       <AdvertisementTrackingEvent>[];
 
-  late final String _sessionId = _generateUuidV4();
+  late String _sessionId = _generateUuidV4();
+  int _sessionEpoch = 0;
   String? _appVersion;
   Timer? _flushTimer;
   bool _isFlushing = false;
@@ -104,10 +105,10 @@ class SduiAdService extends GetxService {
   }
 
   Future<void> refreshScreenConfigs() async {
+    final epoch = _sessionEpoch;
     final configs = await _repository.fetchScreenConfigs();
-    if (configs.isNotEmpty) {
-      _screenConfigs.assignAll(configs);
-    }
+    if (epoch != _sessionEpoch) return;
+    _screenConfigs.assignAll(configs);
   }
 
   /// Canonical mapping from AppRouter routes to backend `allowedPlacementCodes`.
@@ -175,10 +176,13 @@ class SduiAdService extends GetxService {
       return;
     }
 
+    final epoch = _sessionEpoch;
     _inFlightPlacements.add(code);
     try {
       final ads = await _repository.fetchAdsByPlacement(code, limit: limit);
-      _adsByPlacement[code] = ads;
+      if (epoch == _sessionEpoch) {
+        _adsByPlacement[code] = ads;
+      }
     } finally {
       _inFlightPlacements.remove(code);
     }
@@ -260,10 +264,15 @@ class SduiAdService extends GetxService {
   }
 
   void clearSession() {
+    _sessionEpoch++;
+    _sessionId = _generateUuidV4();
     _adsByPlacement.clear();
+    _screenConfigs.clear();
     _trackedImpressions.clear();
+    _inFlightPlacements.clear();
     _eventQueue.clear();
     previewOverrides.clear();
+    _isFlushing = false;
   }
 
   @override

@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:get/get_utils/src/extensions/dynamic_extensions.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
 import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import '../models/advertisement_tracking_event.dart';
@@ -127,7 +125,6 @@ class SduiAdRepository {
     if (_apiClient == null || events.isEmpty) return true;
     final url = ApiEndpoints.advertisementBatchEvents;
     final body = {'events': events.map((e) => e.toJson()).toList()};
-    printInfo(info: '[AdBatchEvents] BODY: ${jsonEncode(body)}');
     try {
       final response = await _apiClient.post(
         url,
