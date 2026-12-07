@@ -173,6 +173,12 @@ class _FamilyTreePageState extends State<FamilyTreePage> {
                   },
                   onCardTap: (member) {
                     controller.selectMember(member);
+                    if (member.memberId > 0) {
+                      Get.toNamed<void>(
+                        AppRouter.memberProfile,
+                        arguments: {'memberId': member.memberId},
+                      );
+                    }
                   },
                 ),
               ),
