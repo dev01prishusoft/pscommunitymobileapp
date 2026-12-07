@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:pscommunitymobileapp/core/models/ads_screen_config_model.dart';
 import '../models/advertisement_tracking_event.dart';
 import '../models/sdui_ad_model.dart';
 import '../models/sdui_screen_config.dart';
@@ -23,6 +24,9 @@ class SduiAdService extends GetxService {
 
   final RxMap<String, List<SduiAdModel>> _adsByPlacement =
       <String, List<SduiAdModel>>{}.obs;
+  final Rxn<AdsScreenConfigModel> screenConfigResponse =
+      Rxn<AdsScreenConfigModel>();
+  final RxMap<String, Screens> _screensByRoute = <String, Screens>{}.obs;
   final RxMap<String, SduiScreenPlacementConfig> _screenConfigs =
       <String, SduiScreenPlacementConfig>{}.obs;
   final RxMap<String, SduiAdModel> previewOverrides =
@@ -106,9 +110,93 @@ class SduiAdService extends GetxService {
 
   Future<void> refreshScreenConfigs() async {
     final epoch = _sessionEpoch;
-    final configs = await _repository.fetchScreenConfigs();
+    final model = await _repository.fetchScreenConfigs();
     if (epoch != _sessionEpoch) return;
-    _screenConfigs.assignAll(configs);
+    screenConfigResponse.value = model;
+
+    final map = <String, Screens>{};
+    final legacyMap = <String, SduiScreenPlacementConfig>{};
+    final screens = model?.data?.screens ?? const <Screens>[];
+    for (final s in screens) {
+      final normRoute = SduiScreenPlacementConfig.normalizeRoute(
+        s.route ?? '',
+      );
+      if (normRoute.isEmpty) continue;
+      map[normRoute] = s;
+      legacyMap[normRoute] = SduiScreenPlacementConfig(
+        route: normRoute,
+        topBanner: SduiSlotConfig(
+          enabled: s.topBanner?.enabled == true,
+          placementCode: s.topBanner?.placementCode,
+        ),
+        bottomBanner: SduiSlotConfig(
+          enabled: s.bottomBanner?.enabled == true,
+          placementCode: s.bottomBanner?.placementCode,
+        ),
+        inList: SduiSlotConfig(
+          enabled: s.inList?.enabled == true,
+          placementCode: s.inList?.placementCode,
+          interval: s.inList?.interval ?? 3,
+        ),
+      );
+    }
+    _screensByRoute.assignAll(map);
+    _screenConfigs.assignAll(legacyMap);
+  }
+
+  bool get isAdsGloballyEnabled =>
+      screenConfigResponse.value?.data?.isGloballyEnabled ?? false;
+
+  int get defaultInListInterval =>
+      screenConfigResponse.value?.data?.defaultInListInterval ?? 3;
+
+  Screens? getScreenConfig(String? route) {
+    if (route == null || route.trim().isEmpty) return null;
+    final normalized = SduiScreenPlacementConfig.normalizeRoute(route);
+    return _screensByRoute[normalized];
+  }
+
+  TopBanner? getEnabledTopBanner(String? route) {
+    if (!isAdsGloballyEnabled) return null;
+    final screen = getScreenConfig(route);
+    final banner = screen?.topBanner;
+    if (banner == null || banner.enabled != true) return null;
+    if (banner.placementCode == null || banner.placementCode!.trim().isEmpty) {
+      return null;
+    }
+    return banner;
+  }
+
+  TopBanner? getEnabledBottomBanner(String? route) {
+    if (!isAdsGloballyEnabled) return null;
+    final screen = getScreenConfig(route);
+    final banner = screen?.bottomBanner;
+    if (banner == null || banner.enabled != true) return null;
+    if (banner.placementCode == null || banner.placementCode!.trim().isEmpty) {
+      return null;
+    }
+    return banner;
+  }
+
+  InList? getEnabledInList(String? route) {
+    if (!isAdsGloballyEnabled) return null;
+    final screen = getScreenConfig(route);
+    final inList = screen?.inList;
+    if (inList == null || inList.enabled != true) return null;
+    if (inList.placementCode == null || inList.placementCode!.trim().isEmpty) {
+      return null;
+    }
+    return inList;
+  }
+
+  String? getAnyEnabledPlacementCode(String? route) {
+    final inList = getEnabledInList(route);
+    if (inList != null) return inList.placementCode;
+    final top = getEnabledTopBanner(route);
+    if (top != null) return top.placementCode;
+    final bottom = getEnabledBottomBanner(route);
+    if (bottom != null) return bottom.placementCode;
+    return null;
   }
 
   /// Canonical mapping from AppRouter routes to backend `allowedPlacementCodes`.
@@ -267,6 +355,8 @@ class SduiAdService extends GetxService {
     _sessionEpoch++;
     _sessionId = _generateUuidV4();
     _adsByPlacement.clear();
+    screenConfigResponse.value = null;
+    _screensByRoute.clear();
     _screenConfigs.clear();
     _trackedImpressions.clear();
     _inFlightPlacements.clear();

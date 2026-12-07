@@ -20,6 +20,7 @@ import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_pdf_viewer_page.dart';
 import 'package:pscommunitymobileapp/features/events/controllers/events_controller.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 
@@ -90,11 +91,36 @@ class EventDetailsPage extends StatelessWidget {
                     ],
                   ],
                 ).paddingSymmetric(horizontal: 14.w),
-                SizedBox(height: 16.h),
-                const SduiAdSlot(
-                  placementCode: 'event-detail',
-                ).paddingSymmetric(horizontal: 14.w),
-                SizedBox(height: 16.h),
+                Obx(() {
+                  if (!Get.isRegistered<SduiAdService>()) {
+                    return const SizedBox.shrink();
+                  }
+                  final bottomBanner = SduiAdService.to.getEnabledBottomBanner(
+                    AppRouter.eventDetails,
+                  );
+                  final inList = SduiAdService.to.getEnabledInList(
+                    AppRouter.eventDetails,
+                  );
+                  final enabledCode =
+                      bottomBanner?.placementCode ?? inList?.placementCode;
+                  final code = SduiAdService.normalizePlacementCode(
+                    enabledCode ?? 'event-detail',
+                  );
+                  if (enabledCode == null &&
+                      !SduiAdService.to.isPreviewActive(code)) {
+                    return const SizedBox.shrink();
+                  }
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(height: 16.h),
+                      SduiAdSlot(
+                        placementCode: code,
+                      ).paddingSymmetric(horizontal: 14.w),
+                      SizedBox(height: 16.h),
+                    ],
+                  );
+                }),
               ],
             ),
           ),

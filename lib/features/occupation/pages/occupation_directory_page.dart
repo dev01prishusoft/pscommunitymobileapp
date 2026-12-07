@@ -12,6 +12,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:pscommunitymobileapp/core/models/occupation_item.dart';
 import 'package:pscommunitymobileapp/core/widgets/cupertino_searchbar.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
 import 'package:pscommunitymobileapp/features/occupation/controllers/occupation_controller.dart';
@@ -113,13 +114,9 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
           ),
         ],
       ),
-      body: SduiCollapsibleTopAd(
-        topAd: const SduiAdSlot(
-          placementCode: 'occupation-directory',
-        ).paddingSymmetric(horizontal: 16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Obx(() {
             if (_controller.selectedCategories.isEmpty) {
               return const SizedBox.shrink();
@@ -211,26 +208,99 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
                                 subtitle: LK.trySelectingDifferentFilters.tr,
                               ),
                             )
-                          : GridView.builder(
-                              controller: _scrollController,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    crossAxisSpacing: 6.w,
-                                    mainAxisSpacing: 10.h,
-                                    childAspectRatio: 1.4,
-                                  ),
-                              padding: EdgeInsets.fromLTRB(
-                                14.w,
-                                10.h,
-                                14.w,
-                                50.h,
-                              ),
-                              itemCount: _controller.filteredOccupations.length,
-                              itemBuilder: (context, index) {
-                                final occ =
-                                    _controller.filteredOccupations[index];
-                                return _buildOccupationCard(occ);
+                          : Builder(
+                              builder: (context) {
+                                final items = _controller.filteredOccupations;
+                                final splitIndex = items.length >= 4
+                                    ? 4
+                                    : items.length;
+                                final gridDelegate =
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: 6.w,
+                                      mainAxisSpacing: 10.h,
+                                      childAspectRatio: 1.4,
+                                    );
+                                return CustomScrollView(
+                                  controller: _scrollController,
+                                  slivers: [
+                                    SliverPadding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        14.w,
+                                        10.h,
+                                        14.w,
+                                        items.length > splitIndex ? 0 : 10.h,
+                                      ),
+                                      sliver: SliverGrid(
+                                        gridDelegate: gridDelegate,
+                                        delegate: SliverChildBuilderDelegate(
+                                          (context, index) =>
+                                              _buildOccupationCard(
+                                                items[index],
+                                              ),
+                                          childCount: splitIndex,
+                                        ),
+                                      ),
+                                    ),
+                                    SliverToBoxAdapter(
+                                      child: Obx(() {
+                                        if (!Get.isRegistered<
+                                          SduiAdService
+                                        >()) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        final enabledCode = SduiAdService.to
+                                            .getAnyEnabledPlacementCode(
+                                              AppRouter.occupationDirectory,
+                                            );
+                                        final code =
+                                            SduiAdService.normalizePlacementCode(
+                                              enabledCode ??
+                                                  'occupation-directory',
+                                            );
+                                        if (enabledCode == null &&
+                                            !SduiAdService.to.isPreviewActive(
+                                              code,
+                                            )) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return Padding(
+                                          padding: EdgeInsets.fromLTRB(
+                                            14.w,
+                                            12.h,
+                                            14.w,
+                                            items.length > splitIndex
+                                                ? 12.h
+                                                : 50.h,
+                                          ),
+                                          child: SduiAdSlot(
+                                            placementCode: code,
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                    if (items.length > splitIndex)
+                                      SliverPadding(
+                                        padding: EdgeInsets.fromLTRB(
+                                          14.w,
+                                          0,
+                                          14.w,
+                                          50.h,
+                                        ),
+                                        sliver: SliverGrid(
+                                          gridDelegate: gridDelegate,
+                                          delegate: SliverChildBuilderDelegate(
+                                            (context, index) =>
+                                                _buildOccupationCard(
+                                                  items[splitIndex + index],
+                                                ),
+                                            childCount:
+                                                items.length - splitIndex,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                );
                               },
                             ),
                     ),
@@ -247,7 +317,6 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
             ),
           ),
         ],
-      ),
       ),
     );
   }

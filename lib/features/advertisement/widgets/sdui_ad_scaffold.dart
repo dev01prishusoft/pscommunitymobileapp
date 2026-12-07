@@ -2,8 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import '../models/sdui_ad_model.dart';
 import '../services/sdui_ad_service.dart';
 import 'sdui_ad_slot.dart';
 
@@ -257,7 +257,10 @@ class SduiAdBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!Get.isRegistered<SduiAdService>()) return child;
+    if (!Get.isRegistered<SduiAdService>() ||
+        (disableTopAd && disableBottomAd)) {
+      return child;
+    }
 
     final resolvedRoute = _resolveRoute(context);
     final routeKey = resolvedRoute.replaceAll('/', '').trim();
@@ -271,26 +274,27 @@ class SduiAdBody extends StatelessWidget {
         (routeKey.isEmpty ? 'home-bottom' : '$routeKey-bottom');
 
     return Obx(() {
-      final exactCfg = SduiAdService.to.getExactConfigForRoute(resolvedRoute);
+      final topBanner = disableTopAd
+          ? null
+          : SduiAdService.to.getEnabledTopBanner(resolvedRoute);
+      final bottomBanner = disableBottomAd
+          ? null
+          : SduiAdService.to.getEnabledBottomBanner(resolvedRoute);
+
       final topCode = SduiAdService.normalizePlacementCode(
-        exactCfg?.topBanner.placementCode ?? defaultTopCode,
+        topBanner?.placementCode ?? defaultTopCode,
       );
       final bottomCode = SduiAdService.normalizePlacementCode(
-        exactCfg?.bottomBanner.placementCode ?? defaultBottomCode,
+        bottomBanner?.placementCode ?? defaultBottomCode,
       );
 
       final showTop =
           !disableTopAd &&
-          ((exactCfg != null
-                  ? (exactCfg.topBanner.enabled || mappedPlacement != null)
-                  : mappedPlacement != null) ||
-              SduiAdService.to.isPreviewActive(topCode));
+          (topBanner != null || SduiAdService.to.isPreviewActive(topCode));
 
       final showBottom =
           !disableBottomAd &&
-          ((exactCfg != null
-                  ? (exactCfg.bottomBanner.enabled || mappedPlacement != null)
-                  : mappedPlacement != null) ||
+          (bottomBanner != null ||
               SduiAdService.to.isPreviewActive(bottomCode));
 
       if (!showTop && !showBottom) return child;
@@ -299,7 +303,6 @@ class SduiAdBody extends StatelessWidget {
           ? SduiCollapsibleTopAd(
               topAd: SduiAdSlot(
                 placementCode: topCode,
-                targetPosition: SduiAdPosition.top,
               ).paddingSymmetric(horizontal: 16),
               child: child,
             )
@@ -312,8 +315,7 @@ class SduiAdBody extends StatelessWidget {
           Expanded(child: bodyContent),
           SduiAdSlot(
             placementCode: bottomCode,
-            targetPosition: SduiAdPosition.bottom,
-          ),
+          ).paddingSymmetric(horizontal: 10.w),
         ],
       );
     });
@@ -365,6 +367,7 @@ class SduiAdSeparator extends StatelessWidget {
   final Widget regularSeparator;
   final EdgeInsetsGeometry? padding;
   final bool ignorePositionFilter;
+  final bool allowAnyEnabledSlot;
 
   const SduiAdSeparator({
     super.key,
@@ -376,6 +379,7 @@ class SduiAdSeparator extends StatelessWidget {
     this.regularSeparator = const SizedBox.shrink(),
     this.padding,
     this.ignorePositionFilter = false,
+    this.allowAnyEnabledSlot = false,
   });
 
   @override
@@ -393,36 +397,28 @@ class SduiAdSeparator extends StatelessWidget {
         (routeKey.isEmpty ? 'general-feed' : '$routeKey-feed');
 
     return Obx(() {
-      final exactCfg = SduiAdService.to.getExactConfigForRoute(resolvedRoute);
-      final cfg = exactCfg ?? SduiAdService.to.getConfigForRoute(resolvedRoute);
-      final rawCode =
-          placementCode ?? exactCfg?.inList.placementCode ?? fallbackCode;
+      final inList = SduiAdService.to.getEnabledInList(resolvedRoute);
+      final fallbackEnabledCode = allowAnyEnabledSlot
+          ? SduiAdService.to.getAnyEnabledPlacementCode(resolvedRoute)
+          : null;
+      final resolvedConfigCode = inList?.placementCode ?? fallbackEnabledCode;
+      final rawCode = resolvedConfigCode ?? placementCode ?? fallbackCode;
       final effectiveCode = SduiAdService.normalizePlacementCode(rawCode);
-      final isDirectory = effectiveCode.contains('directory');
       final isPreview = SduiAdService.to.isPreviewActive(effectiveCode);
-      final enabled =
-          ignorePositionFilter ||
-          placementCode != null ||
-          isDirectory ||
-          (exactCfg != null
-              ? exactCfg.inList.enabled
-              : (mappedPlacement != null || (cfg?.inList.enabled ?? false))) ||
-          isPreview;
-      final step = interval ?? cfg?.inList.interval ?? 3;
+      final enabled = (resolvedConfigCode != null) || isPreview;
+      final rawInterval = inList?.interval ?? 0;
+      final step =
+          interval ??
+          (rawInterval > 0
+              ? rawInterval
+              : SduiAdService.to.defaultInListInterval);
       if (!enabled || step <= 0) return regularSeparator;
 
       final oneBased = index + 1;
       if (oneBased != step) return regularSeparator;
 
-      final targetPos = ignorePositionFilter ? null : SduiAdPosition.list;
       final rawAds = SduiAdService.to.getAdsForPlacement(effectiveCode);
-      final hasVisibleAd = targetPos == null
-          ? rawAds.isNotEmpty
-          : rawAds.any(
-              (a) =>
-                  a.displayPosition == targetPos ||
-                  a.displayPosition == SduiAdPosition.any,
-            );
+      final hasVisibleAd = rawAds.isNotEmpty;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -433,7 +429,6 @@ class SduiAdSeparator extends StatelessWidget {
             child: SduiAdSlot(
               placementCode: effectiveCode,
               adIndex: adIndex,
-              targetPosition: targetPos,
             ),
           ),
           if (hasVisibleAd) regularSeparator,

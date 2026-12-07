@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
+import 'package:pscommunitymobileapp/core/models/ads_screen_config_model.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
 import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import '../models/advertisement_tracking_event.dart';
 import '../models/sdui_ad_model.dart';
-import '../models/sdui_screen_config.dart';
 import 'sdui_payload_normalizer.dart';
 
 /// Fetches SDUI advertisement payloads (`designJson.phone`) and screen placement
@@ -107,18 +107,24 @@ class SduiAdRepository {
     return (items: const <SduiAdModel>[], totalPages: 1);
   }
 
-  Future<Map<String, SduiScreenPlacementConfig>> fetchScreenConfigs() async {
-    if (_apiClient == null) return const {};
+  Future<AdsScreenConfigModel?> fetchScreenConfigs() async {
+    if (_apiClient == null) return null;
     try {
       final response = await _apiClient.get(
         ApiEndpoints.advertisementScreenConfig,
       );
-      if (response.statusCode == 200 && response.data != null) {
-        final bundle = SduiPayloadNormalizer.normalize(response.data);
-        return bundle.screenConfigs;
+      if (response.statusCode == 200 && response.data is Map<String, dynamic>) {
+        return AdsScreenConfigModel.fromJson(
+          response.data as Map<String, dynamic>,
+        );
+      }
+      if (response.statusCode == 200 && response.data is Map) {
+        return AdsScreenConfigModel.fromJson(
+          Map<String, dynamic>.from(response.data as Map),
+        );
       }
     } catch (_) {}
-    return const {};
+    return null;
   }
 
   Future<bool> trackBatchEvents(List<AdvertisementTrackingEvent> events) async {

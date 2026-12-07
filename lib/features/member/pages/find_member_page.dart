@@ -18,6 +18,7 @@ import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
 import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/widgets/paginated_list_view.dart';
 import 'package:pscommunitymobileapp/core/models/member.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/member/controllers/find_member_controller.dart';
 
@@ -34,6 +35,25 @@ class _FindMemberPageState extends State<FindMemberPage> {
   bool _isSearchVisible = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<SduiAdService>()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final adService = SduiAdService.to;
+        final rawCode = adService.getAnyEnabledPlacementCode(
+          AppRouter.findMember,
+        );
+        if (rawCode != null && rawCode.trim().isNotEmpty) {
+          adService.fetchAdsForPlacement(
+            SduiAdService.normalizePlacementCode(rawCode),
+          );
+        }
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -46,6 +66,8 @@ class _FindMemberPageState extends State<FindMemberPage> {
       bottom: Platform.isAndroid,
       child: SduiAdScaffold(
         route: AppRouter.findMember,
+        disableTopAd: false,
+        disableBottomAd: false,
         appBar: AppBar(
           title: _isSearchVisible
               ? CupertinoSearchbar(
@@ -105,6 +127,7 @@ class _FindMemberPageState extends State<FindMemberPage> {
         ),
         body: PaginatedListView<Member, FindMemberController>(
           route: AppRouter.findMember,
+          placementCode: 'find-member',
           emptyMessage: LK.noMembersFound.tr,
           padding: AppSpacing.pagePadding,
           separatorBuilder: (val, val2) => SizedBox(height: 6.h),

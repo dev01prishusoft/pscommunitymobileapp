@@ -60,7 +60,15 @@ class LibraryCategoriesPage extends StatelessWidget {
                       vertical: 6.h,
                     ),
                     itemCount: controller.categories.length,
-                    separatorBuilder: (context, index) => SizedBox(height: 6.h),
+                    separatorBuilder: (context, index) => SduiAdSeparator(
+                      route: AppRouter.libraryCategories,
+                      placementCode: 'library-list',
+                      interval: 2,
+                      allowAnyEnabledSlot: true,
+                      ignorePositionFilter: true,
+                      index: index,
+                      regularSeparator: SizedBox(height: 6.h),
+                    ),
                     itemBuilder: (context, index) {
                       final category = controller.categories[index];
                       return LibraryCategoryCard(

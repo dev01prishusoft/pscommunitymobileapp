@@ -673,11 +673,12 @@ class _HomePageState extends State<HomePage> with RouteAware {
               if (!Get.isRegistered<SduiAdService>()) {
                 return const SizedBox.shrink();
               }
-              final cfg = SduiAdService.to.getConfigForRoute('/home');
-              final code = cfg?.topBanner.placementCode ?? 'home-top';
+              final topBanner = SduiAdService.to.getEnabledTopBanner('/home');
+              final code = SduiAdService.normalizePlacementCode(
+                topBanner?.placementCode ?? 'home-top',
+              );
               final show =
-                  (cfg?.topBanner.enabled ?? true) ||
-                  SduiAdService.to.isPreviewActive(code);
+                  topBanner != null || SduiAdService.to.isPreviewActive(code);
               if (!show) return const SizedBox.shrink();
               return SduiAdSlot(
                 placementCode: code,
@@ -720,10 +721,14 @@ class _HomePageState extends State<HomePage> with RouteAware {
                   !SduiAdService.to.isPreviewActive('home-bottom')) {
                 return const SizedBox.shrink();
               }
-              final cfg = SduiAdService.to.getConfigForRoute('/home');
-              final code = cfg?.bottomBanner.placementCode ?? 'home-bottom';
+              final bottomBanner = SduiAdService.to.getEnabledBottomBanner(
+                '/home',
+              );
+              final code = SduiAdService.normalizePlacementCode(
+                bottomBanner?.placementCode ?? 'home-bottom',
+              );
               final show =
-                  (cfg?.bottomBanner.enabled ?? true) ||
+                  bottomBanner != null ||
                   SduiAdService.to.isPreviewActive(code);
               if (!show) return const SizedBox.shrink();
               return Column(
@@ -815,11 +820,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
         !SduiAdService.to.isPreviewActive('home-bottom')) {
       return false;
     }
-    final cfg = SduiAdService.to.getConfigForRoute('/home');
-    final code = cfg?.bottomBanner.placementCode ?? 'home-bottom';
-    if (cfg != null &&
-        !cfg.bottomBanner.enabled &&
-        !SduiAdService.to.isPreviewActive(code)) {
+    final bottomBanner = SduiAdService.to.getEnabledBottomBanner('/home');
+    final code = SduiAdService.normalizePlacementCode(
+      bottomBanner?.placementCode ?? 'home-bottom',
+    );
+    if (bottomBanner == null && !SduiAdService.to.isPreviewActive(code)) {
       return false;
     }
     return SduiAdService.to.getAdsForPlacement(code).isNotEmpty;

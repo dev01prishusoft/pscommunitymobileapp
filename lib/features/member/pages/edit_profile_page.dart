@@ -452,6 +452,38 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 ),
                 const Divider(height: 24),
                 Obx(
+                  () => AppFormDropdown<String>(
+                    enableSearch: true,
+                    value:
+                        controller.personalInfo.nativePlaceList.contains(
+                          controller.personalInfo.nativePlace.value,
+                        )
+                        ? controller.personalInfo.nativePlace.value
+                        : null,
+                    items: controller.personalInfo.nativePlaceList
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e,
+                            child: Text(
+                              e,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) =>
+                        controller.personalInfo.nativePlace.value = v ?? '',
+                    label: LK.Native_Place.tr,
+                    isRequired: false,
+                    updateStatus: controller.getUpdateStatus(
+                      'NativePlaceId',
+                      idMap: controller.personalInfo.nativePlaceIdMap,
+                    ),
+                  ),
+                ),
+                AppSpacing.vM,
+                Obx(
                   () => AppFormTextField(
                     controller: controller.firstNameCtrl,
                     label: '${LK.firstName.tr}$_nativeLangSuffix',
@@ -468,6 +500,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     () => AppFormTextField(
                       controller: controller.middleNameCtrl,
                       label: '${LK.middleName.tr}$_nativeLangSuffix',
+                      isRequired: true,
                       originalValue: controller.currentMember?.middleName ?? '',
                       prefixIcon: const Icon(Icons.person_outline),
                       maxLength: 100,
@@ -507,6 +540,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     () => AppFormTextField(
                       controller: controller.middleNameEnCtrl,
                       label: LK.Middle_Name_English.tr,
+                      isRequired: true,
                       originalValue:
                           controller.currentMember?.middleNameEnglish ?? '',
                       prefixIcon: const Icon(Icons.language),
@@ -1344,9 +1378,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
             }),
             AppSpacing.vM,
             Obx(() {
+              final isMarried = controller.isMaritalStatusMarried;
               return _buildCheckbox(
                 LK.lookingForMarriage.tr,
                 controller.openToMarriage,
+                enabled: !isMarried,
                 updateStatus:
                     controller.getUpdateStatus('IsLookingforMarriage') ??
                     controller.getUpdateStatus('LookingforMarriage') ??
@@ -1755,28 +1791,32 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget _buildCheckbox(
     String label,
     RxBool value, {
+    bool enabled = true,
     ProfileUpdateStatus? updateStatus,
   }) {
     return Obx(
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: () => value.value = !value.value,
-            child: Row(
-              children: [
-                SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: Checkbox(
-                    value: value.value,
-                    onChanged: (v) => value.value = v!,
-                    activeColor: AppColors.primary,
+          Opacity(
+            opacity: enabled ? 1.0 : 0.5,
+            child: InkWell(
+              onTap: enabled ? () => value.value = !value.value : null,
+              child: Row(
+                children: [
+                  SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: Checkbox(
+                      value: value.value,
+                      onChanged: enabled ? (v) => value.value = v! : null,
+                      activeColor: AppColors.primary,
+                    ),
                   ),
-                ),
-                AppSpacing.hS,
-                Expanded(child: Text(label, style: AppTextStyles.titleSmall)),
-              ],
+                  AppSpacing.hS,
+                  Expanded(child: Text(label, style: AppTextStyles.titleSmall)),
+                ],
+              ),
             ),
           ),
           if (updateStatus != null)

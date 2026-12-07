@@ -110,19 +110,21 @@ class ProfileFormController extends GetxController with FormStateMixin {
   RxString get gender => personalInfo.gender;
   RxString get maritalStatus => personalInfo.maritalStatus;
 
-  bool get shouldHideLookingForMarriage {
+  bool get isMaritalStatusMarried {
     final s = maritalStatus.value.trim().toLowerCase();
-    bool isUnmarried =
+    final isUnmarried =
         s.contains('unmarried') ||
         s.contains('અપરિણીત') ||
         s.contains('single') ||
         s.contains('સિંગલ');
     if (isUnmarried) return false;
+    return s.contains('married') || s.contains('પરિણીત');
+  }
 
-    bool isMarried = s.contains('married') || s.contains('પરિણીત');
-    bool isDivorced = s.contains('divorced') || s.contains('છૂટાછેડા');
-
-    return isMarried || isDivorced;
+  bool get shouldHideLookingForMarriage {
+    if (isMaritalStatusMarried) return true;
+    final s = maritalStatus.value.trim().toLowerCase();
+    return s.contains('divorced') || s.contains('છૂટાછેડા');
   }
 
   RxString get bloodGroup => personalInfo.bloodGroup;

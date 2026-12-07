@@ -72,8 +72,9 @@ class LibraryItemsPage extends StatelessWidget {
                     separatorBuilder: (context, index) {
                       return SduiAdSeparator(
                         route: AppRouter.libraryItems,
-                        placementCode: 'library-list',
+                        placementCode: 'library-detail',
                         interval: 2,
+                        allowAnyEnabledSlot: true,
                         ignorePositionFilter: true,
                         index: index,
                         regularSeparator: SizedBox(height: 6.h),

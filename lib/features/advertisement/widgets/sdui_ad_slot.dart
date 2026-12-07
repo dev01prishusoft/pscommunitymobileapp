@@ -36,6 +36,19 @@ class _SduiAdSlotState extends State<SduiAdSlot> {
   @override
   void initState() {
     super.initState();
+    _fetchIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant SduiAdSlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.placementCode != widget.placementCode ||
+        oldWidget.limit != widget.limit) {
+      _fetchIfNeeded();
+    }
+  }
+
+  void _fetchIfNeeded() {
     if (Get.isRegistered<SduiAdService>()) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {

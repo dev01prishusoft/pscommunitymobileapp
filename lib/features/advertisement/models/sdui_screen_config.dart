@@ -58,8 +58,12 @@ class SduiScreenPlacementConfig {
   }
 
   static String normalizeRoute(String route) {
-    final trimmed = route.trim();
+    var trimmed = route.trim().toLowerCase();
     if (trimmed.isEmpty) return '';
-    return trimmed.startsWith('/') ? trimmed : '/$trimmed';
+    if (!trimmed.startsWith('/')) trimmed = '/$trimmed';
+    if (trimmed.length > 1 && trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
   }
 }
