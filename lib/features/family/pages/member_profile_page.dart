@@ -437,11 +437,22 @@ class _MemberDetailsSection extends StatelessWidget {
               controller.getFormattedBirthTime(member),
             ),
           ),
-          // born place
-          _buildGridItem(
-            Iconsax.location_copy,
-            LK.BornPlace.tr,
-            member.bornPlaceName ?? '-',
+          // born place and native place
+          _buildDetailRow(
+            _buildGridItem(
+              Iconsax.location_copy,
+              LK.BornPlace.tr,
+              (member.bornPlaceName?.trim().isNotEmpty ?? false)
+                  ? member.bornPlaceName!.trim()
+                  : '-',
+            ),
+            _buildGridItem(
+              Iconsax.location_copy,
+              LK.Native_Place.tr,
+              (member.nativePlaceName?.trim().isNotEmpty ?? false)
+                  ? member.nativePlaceName!.trim()
+                  : '-',
+            ),
           ),
           14.verticalSpace,
           // gender and marital status
