@@ -319,29 +319,48 @@ class _FindMemberCard extends StatelessWidget {
                       ],
                     ),
                   ],
-                  if (member.area.isNotEmpty) ...[
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 13.sp,
-                          color: AppColors.grey.shade700,
-                        ),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Text(
-                            member.area,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.grey.shade700,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+                  Builder(
+                    builder: (context) {
+                      final areaText = member.area.trim();
+                      final nativePlaceText = (member.nativePlaceName ?? '')
+                          .trim();
+                      final hasArea = areaText.isNotEmpty;
+                      final hasNativePlace = nativePlaceText.isNotEmpty;
+                      if (!hasArea && !hasNativePlace) {
+                        return const SizedBox.shrink();
+                      }
+                      final locationText = hasArea && hasNativePlace
+                          ? '$areaText, ${LK.Native_Place.tr}: $nativePlaceText'
+                          : (hasArea
+                                ? areaText
+                                : '${LK.Native_Place.tr}: $nativePlaceText');
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(height: 4.h),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_on_outlined,
+                                size: 13.sp,
+                                color: AppColors.grey.shade700,
+                              ),
+                              SizedBox(width: 6.w),
+                              Expanded(
+                                child: Text(
+                                  locationText,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: AppColors.grey.shade700,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
