@@ -104,7 +104,7 @@ class EventDetailsPage extends StatelessWidget {
                   final enabledCode =
                       bottomBanner?.placementCode ?? inList?.placementCode;
                   final code = SduiAdService.normalizePlacementCode(
-                    enabledCode ?? 'event-detail',
+                    enabledCode ?? 'event-details',
                   );
                   if (enabledCode == null &&
                       !SduiAdService.to.isPreviewActive(code)) {

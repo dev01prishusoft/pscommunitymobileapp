@@ -203,7 +203,7 @@ class SduiAdService extends GetxService {
   static const Map<String, String> defaultRoutePlacementMap = {
     '/added-members': 'add-members',
     '/advertisement-list': 'advertisement-list',
-    '/event-details': 'event-detail',
+    '/event-details': 'event-details',
     '/events': 'event-list',
     '/find-member': 'find-member',
     '/library-items': 'library-detail',
@@ -219,7 +219,7 @@ class SduiAdService extends GetxService {
   static const Map<String, String> _placementAliases = {
     'marriage': 'matrimonial-directory',
     'events': 'event-list',
-    'event-details': 'event-detail',
+    'event-details': 'event-details',
     'added-members': 'add-members',
     'samaj-sansthas': 'samaj-sansatha',
     'library': 'library-list',
