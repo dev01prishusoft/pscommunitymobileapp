@@ -209,7 +209,7 @@ class SduiAdService extends GetxService {
     '/library-items': 'library-detail',
     '/library': 'library-list',
     '/marriage': 'matrimonial-directory',
-    '/family-areas': 'member-directory',
+    '/family-areas': 'family-areas',
     '/notifications': 'notifications',
     '/occupation-directory': 'occupation-directory',
     '/payment-history': 'payment-history',
@@ -224,7 +224,7 @@ class SduiAdService extends GetxService {
     'samaj-sansthas': 'samaj-sansatha',
     'library': 'library-list',
     'library-items': 'library-detail',
-    'family-areas': 'member-directory',
+    'family-areas': 'family-areas',
   };
 
   static String normalizePlacementCode(String code) {
