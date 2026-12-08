@@ -90,6 +90,9 @@ class PaginatedListView<T, C extends PaginationMixin<T>> extends GetView<C> {
         );
       }
 
+      final showLoader =
+          controller.hasMore.value && !controller.isRefreshing.value;
+
       return RefreshIndicator(
         onRefresh: () => controller.refreshData(showInitialLoading: false),
         color: AppColors.primary,
@@ -98,7 +101,7 @@ class PaginatedListView<T, C extends PaginationMixin<T>> extends GetView<C> {
           padding: padding,
           physics: const AlwaysScrollableScrollPhysics(),
           itemCount: controller.items.length +
-              (controller.hasMore.value ? 1 : 0) +
+              (showLoader ? 1 : 0) +
               (headerWidget != null ? 1 : 0),
           separatorBuilder: (context, index) {
             if (headerWidget != null && index == 0) {

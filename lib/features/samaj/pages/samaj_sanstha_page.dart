@@ -32,6 +32,8 @@ class _SamajSansthaPageState extends State<SamajSansthaPage> {
   Widget build(BuildContext context) {
     return SduiAdScaffold(
       route: AppRouter.samajSansthas,
+      disableTopAd: true,
+      disableBottomAd: true,
       appBar: AppBar(title: Text(LK.samajSansthas.tr)),
       body: PaginatedListView<SamajSanstha, SamajSansthaController>(
         route: AppRouter.samajSansthas,
