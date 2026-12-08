@@ -73,6 +73,9 @@ class CommitteeMember {
     this.endDate,
     this.imageUrl,
     this.reportsToName,
+    this.nativePlace,
+    this.mobileNumber,
+    this.emailAddress,
   });
 
   factory CommitteeMember.fromJson(Map<String, dynamic> json) {
@@ -89,7 +92,13 @@ class CommitteeMember {
       startDate: json['startDate'] as String?,
       endDate: json['endDate'] as String?,
       imageUrl: json['imageUrl'] as String?,
-      reportsToName: json['reportsToMemberName'] as String? ?? json['reportsToName'] as String? ?? json['reportsTo'] as String?,
+      reportsToName:
+          json['reportsToMemberName'] as String? ??
+          json['reportsToName'] as String? ??
+          json['reportsTo'] as String?,
+      nativePlace: json['nativePlace'] as String?,
+      mobileNumber: json['mobileNumber'] as String?,
+      emailAddress: json['emailAddress'] as String?,     
     );
   }
   final int memberId;
@@ -101,4 +110,7 @@ class CommitteeMember {
   final String? endDate;
   final String? imageUrl;
   final String? reportsToName;
+  final String? nativePlace;
+  final String? mobileNumber;
+  final String? emailAddress;
 }

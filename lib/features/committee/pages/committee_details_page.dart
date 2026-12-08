@@ -9,6 +9,7 @@ import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/theme/app_spacing.dart';
 import 'package:pscommunitymobileapp/core/utils/date_formatter.dart';
+import 'package:pscommunitymobileapp/core/utils/safe_launcher.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/models/committee_detail.dart';
@@ -191,14 +192,20 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
                         : detail.members.length,
                     itemBuilder: (context, index) {
                       final member = detail.members[index];
+                      final nativePlace = (member.nativePlace ?? '').trim();
+                      final roleTag = nativePlace.isNotEmpty
+                          ? '${member.roleName}, ${LK.Native_Place.tr}: $nativePlace'
+                          : member.roleName;
                       return _buildMemberTile(
                         context,
                         member.memberId,
                         member.name,
                         formatDateString(member.startDate, fallback: '-'),
                         formatDateString(member.endDate, fallback: '-'),
-                        member.roleName,
+                        roleTag,
                         member.imageUrl ?? '',
+                        mobileNumber: member.mobileNumber,
+                        emailAddress: member.emailAddress,
                       );
                     },
                   ),
@@ -394,8 +401,15 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
     String since,
     String endDate,
     String tag,
-    String imageUrl,
-  ) {
+    String imageUrl, {
+    String? mobileNumber,
+    String? emailAddress,
+  }) {
+    final phone = (mobileNumber ?? '').trim();
+    final email = (emailAddress ?? '').trim();
+    final hasPhone = phone.isNotEmpty;
+    final hasEmail = email.isNotEmpty;
+
     return Container(
       margin: EdgeInsets.symmetric(vertical: 4.h),
       decoration: BoxDecoration(
@@ -433,14 +447,69 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(width: 6.w),
+                    SizedBox(height: 2.h),
                     Text(
                       tag,
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.grey,
                         fontWeight: FontWeight.w500,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    if (hasPhone || hasEmail) ...[
+                      SizedBox(height: 6.h),
+                      Row(
+                        children: [
+                          if (hasPhone) ...[
+                            Icon(
+                              Icons.phone_rounded,
+                              size: 14.sp,
+                              color: Colors.grey.shade600,
+                            ),
+                            SizedBox(width: 4.w),
+                            GestureDetector(
+                              onTap: () => SafeLauncher.open('tel:$phone'),
+                              child: Text(
+                                phone,
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: AppColors.blue,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (hasPhone && hasEmail)
+                            Container(
+                              margin: EdgeInsets.symmetric(horizontal: 10.w),
+                              width: 1,
+                              height: 12.h,
+                              color: Colors.grey.shade300,
+                            ),
+                          if (hasEmail) ...[
+                            Icon(
+                              Icons.email_rounded,
+                              size: 14.sp,
+                              color: Colors.grey.shade600,
+                            ),
+                            SizedBox(width: 4.w),
+                            Flexible(
+                              child: GestureDetector(
+                                onTap: () => SafeLauncher.open('mailto:$email'),
+                                child: Text(
+                                  email,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: AppColors.blue,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

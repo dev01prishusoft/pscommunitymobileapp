@@ -199,6 +199,15 @@ class _MemberDetailsSection extends StatelessWidget {
             controller.formatEmail(member),
             isExpandable: true,
           ),
+          14.verticalSpace,
+          _buildGridItem(
+            Iconsax.location_copy,
+            LK.Native_Place.tr,
+            (member.nativePlaceName?.trim().isNotEmpty ?? false)
+                ? member.nativePlaceName!.trim()
+                : '-',
+            isExpandable: true,
+          ),
         ],
       ),
     );

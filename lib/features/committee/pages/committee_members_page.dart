@@ -10,6 +10,7 @@ import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/theme/app_spacing.dart';
 import 'package:pscommunitymobileapp/core/utils/date_formatter.dart';
+import 'package:pscommunitymobileapp/core/utils/safe_launcher.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_empty_state.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/cupertino_searchbar.dart';
@@ -395,6 +396,51 @@ class _CommitteeMembersPageState extends State<CommitteeMembersPage> {
                       LK.role.tr,
                       member.roleName,
                     ),
+                    if (member.nativePlace != null &&
+                        member.nativePlace!.trim().isNotEmpty) ...[
+                      Divider(
+                        height: 24.h,
+                        thickness: 0.5,
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                      ),
+                      _buildDetailsItem(
+                        Iconsax.location_copy,
+                        LK.Native_Place.tr,
+                        member.nativePlace!.trim(),
+                      ),
+                    ],
+                    if (member.mobileNumber != null &&
+                        member.mobileNumber!.trim().isNotEmpty) ...[
+                      Divider(
+                        height: 24.h,
+                        thickness: 0.5,
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                      ),
+                      _buildDetailsItem(
+                        Icons.phone_rounded,
+                        LK.mobileNoLabel.tr,
+                        member.mobileNumber!.trim(),
+                        onTap: () => SafeLauncher.open(
+                          'tel:${member.mobileNumber!.trim()}',
+                        ),
+                      ),
+                    ],
+                    if (member.emailAddress != null &&
+                        member.emailAddress!.trim().isNotEmpty) ...[
+                      Divider(
+                        height: 24.h,
+                        thickness: 0.5,
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                      ),
+                      _buildDetailsItem(
+                        Icons.email_rounded,
+                        LK.email.tr,
+                        member.emailAddress!.trim(),
+                        onTap: () => SafeLauncher.open(
+                          'mailto:${member.emailAddress!.trim()}',
+                        ),
+                      ),
+                    ],
                     if (member.reportsToName != null &&
                         member.reportsToName!.isNotEmpty) ...[
                       Divider(
@@ -479,42 +525,51 @@ class _CommitteeMembersPageState extends State<CommitteeMembersPage> {
     );
   }
 
-  Widget _buildDetailsItem(IconData icon, String title, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: EdgeInsets.all(6.r),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.06),
-            shape: BoxShape.circle,
+  Widget _buildDetailsItem(
+    IconData icon,
+    String title,
+    String value, {
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: EdgeInsets.all(6.r),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.06),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 16.r),
           ),
-          child: Icon(icon, color: AppColors.primary, size: 16.r),
-        ),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.grey,
-                  fontSize: 10,
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.grey,
+                    fontSize: 10,
+                  ),
                 ),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                value,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.black,
-                  fontWeight: FontWeight.bold,
+                SizedBox(height: 2.h),
+                Text(
+                  value,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: onTap != null ? AppColors.blue : AppColors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
