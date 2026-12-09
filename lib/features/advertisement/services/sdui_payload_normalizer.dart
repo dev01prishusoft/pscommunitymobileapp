@@ -320,8 +320,9 @@ class SduiPayloadNormalizer {
                 : (shapeName == 'pill' || shapeName == 'capsule')
                 ? (_toDouble(el['radius']) ?? (elH / 2))
                 : (_toDouble(el['radius']) ?? 0),
-            'borderColor': el['borderColor'],
+            'borderColor': el['borderColor'] ?? el['stroke'],
             'borderWidth': _toDouble(el['borderWidth']) ?? 0,
+            'borderStyle': el['borderStyle']?.toString().trim().toLowerCase(),
             'opacity': el['opacity'] ?? 100,
           };
           break;

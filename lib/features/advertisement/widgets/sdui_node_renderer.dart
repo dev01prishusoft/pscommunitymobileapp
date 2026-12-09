@@ -200,10 +200,19 @@ class SduiNodeRenderer extends StatelessWidget {
     final shape = p['shape']?.toString().trim().toLowerCase();
     final radius = _toDouble(p['borderRadius']) ?? 0;
     final elevation = _toDouble(p['elevation']) ?? 0;
-    final borderColor = parseSduiColor(p['borderColor']?.toString());
     final borderWidth = _toDouble(p['borderWidth']) ?? 0;
+    final borderStyle =
+        p['borderStyle']?.toString().trim().toLowerCase() ?? 'solid';
     final bgColor = parseSduiColor(p['color']?.toString() ??
         p['backgroundColor']?.toString());
+    final borderColor = parseSduiColor(p['borderColor']?.toString()) ??
+        (borderWidth > 0
+            ? (bgColor != null
+                ? (bgColor.computeLuminance() > 0.5
+                    ? Colors.black
+                    : Colors.white)
+                : Colors.black)
+            : null);
     final rawGrad = p['gradientColors'];
     Gradient? gradient;
     if (rawGrad is List && rawGrad.length >= 2) {
@@ -228,8 +237,15 @@ class SduiNodeRenderer extends StatelessWidget {
         shape == 'hexagon' ||
         shape == 'star';
 
-    Widget buildDecoratedBox(BoxDecoration decoration) {
-      final box = Container(
+    final hasBorder = borderColor != null && borderWidth > 0;
+    final isDashedOrDotted =
+        hasBorder && (borderStyle == 'dashed' || borderStyle == 'dotted');
+
+    Widget buildDecoratedBox(
+      BoxDecoration decoration, {
+      BorderRadius? resolvedRadius,
+    }) {
+      Widget box = Container(
         width: p['width']?.toString() == 'infinity'
             ? double.infinity
             : _toDouble(p['width'])?.w,
@@ -241,17 +257,29 @@ class SduiNodeRenderer extends StatelessWidget {
         child: node.child != null ? _buildChild(node.child) : null,
       );
       if (isPolygonClip) {
-        return ClipPath(clipper: _SduiShapeClipper(shape!), child: box);
+        box = ClipPath(clipper: _SduiShapeClipper(shape!), child: box);
+      } else if (shape == 'oval' || shape == 'ellipse') {
+        box = ClipOval(child: box);
       }
-      if (shape == 'oval' || shape == 'ellipse') {
-        return ClipOval(child: box);
+      if (isDashedOrDotted || (hasBorder && isPolygonClip)) {
+        box = CustomPaint(
+          foregroundPainter: _SduiBorderPainter(
+            shape: shape,
+            borderRadius: resolvedRadius,
+            borderColor: borderColor,
+            borderWidth: borderWidth,
+            borderStyle: borderStyle,
+          ),
+          child: box,
+        );
       }
       return box;
     }
 
-    final border = borderColor != null && borderWidth > 0
-        ? Border.all(color: borderColor, width: borderWidth)
-        : null;
+    final solidBorder =
+        hasBorder && !isDashedOrDotted && !isPolygonClip
+            ? Border.all(color: borderColor, width: borderWidth)
+            : null;
     final shadows = elevation > 0
         ? [
             BoxShadow(
@@ -294,9 +322,10 @@ class SduiNodeRenderer extends StatelessWidget {
               color: gradient == null ? bgColor : null,
               gradient: gradient,
               borderRadius: borderRadius,
-              border: border,
+              border: solidBorder,
               boxShadow: shadows,
             ),
+            resolvedRadius: borderRadius,
           );
         },
       );
@@ -310,17 +339,19 @@ class SduiNodeRenderer extends StatelessWidget {
               ? constraints.maxHeight
               : 100.0;
           final leafRadius = Radius.circular(math.min(w, h));
+          final leafBorderRadius = BorderRadius.only(
+            topLeft: leafRadius,
+            bottomRight: leafRadius,
+          );
           return buildDecoratedBox(
             BoxDecoration(
               color: gradient == null ? bgColor : null,
               gradient: gradient,
-              borderRadius: BorderRadius.only(
-                topLeft: leafRadius,
-                bottomRight: leafRadius,
-              ),
-              border: border,
+              borderRadius: leafBorderRadius,
+              border: solidBorder,
               boxShadow: shadows,
             ),
+            resolvedRadius: leafBorderRadius,
           );
         },
       );
@@ -330,7 +361,7 @@ class SduiNodeRenderer extends StatelessWidget {
           shape: BoxShape.circle,
           color: gradient == null ? bgColor : null,
           gradient: gradient,
-          border: border,
+          border: solidBorder,
           boxShadow: shadows,
         ),
       );
@@ -345,9 +376,10 @@ class SduiNodeRenderer extends StatelessWidget {
           borderRadius: isPolygonClip || shape == 'oval' || shape == 'ellipse'
               ? null
               : effectiveRadius,
-          border: isPolygonClip ? null : border,
+          border: isPolygonClip ? null : solidBorder,
           boxShadow: shadows,
         ),
+        resolvedRadius: effectiveRadius,
       );
     }
 
@@ -837,4 +869,113 @@ class _SduiShapeClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(covariant _SduiShapeClipper oldClipper) =>
       oldClipper.shape != shape;
+}
+
+class _SduiBorderPainter extends CustomPainter {
+  final String? shape;
+  final BorderRadius? borderRadius;
+  final Color borderColor;
+  final double borderWidth;
+  final String borderStyle;
+
+  const _SduiBorderPainter({
+    required this.shape,
+    required this.borderRadius,
+    required this.borderColor,
+    required this.borderWidth,
+    required this.borderStyle,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (borderWidth <= 0 || size.isEmpty) return;
+
+    final inset = borderWidth / 2;
+    final rect = Rect.fromLTWH(
+      inset,
+      inset,
+      math.max(0.0, size.width - borderWidth),
+      math.max(0.0, size.height - borderWidth),
+    );
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    final path = _buildPath(rect);
+    final paint = Paint()
+      ..color = borderColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = borderWidth;
+
+    if (borderStyle == 'dotted') {
+      paint.strokeCap = StrokeCap.round;
+      final step = math.max(borderWidth * 2.0, 4.0);
+      for (final metric in path.computeMetrics()) {
+        double distance = 0;
+        while (distance < metric.length) {
+          final tangent = metric.getTangentForOffset(distance);
+          if (tangent != null) {
+            canvas.drawCircle(
+              tangent.position,
+              borderWidth / 2,
+              Paint()
+                ..color = borderColor
+                ..style = PaintingStyle.fill,
+            );
+          }
+          distance += step;
+        }
+      }
+      return;
+    }
+
+    if (borderStyle == 'dashed') {
+      final dashLen = math.max(borderWidth * 2.0, 6.0);
+      final gapLen = math.max(borderWidth * 1.2, 4.0);
+      for (final metric in path.computeMetrics()) {
+        double distance = 0;
+        while (distance < metric.length) {
+          final next = math.min(distance + dashLen, metric.length);
+          canvas.drawPath(metric.extractPath(distance, next), paint);
+          distance = next + gapLen;
+        }
+      }
+      return;
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  Path _buildPath(Rect rect) {
+    if (shape == 'circle') {
+      final d = math.min(rect.width, rect.height);
+      final circleRect = Rect.fromCenter(
+        center: rect.center,
+        width: d,
+        height: d,
+      );
+      return Path()..addOval(circleRect);
+    }
+    if (shape == 'oval' || shape == 'ellipse') {
+      return Path()..addOval(rect);
+    }
+    if (shape == 'triangle' ||
+        shape == 'diamond' ||
+        shape == 'pentagon' ||
+        shape == 'hexagon' ||
+        shape == 'star') {
+      final raw = _SduiShapeClipper(shape!).getClip(rect.size);
+      return raw.shift(rect.topLeft);
+    }
+    if (borderRadius != null) {
+      return Path()..addRRect(borderRadius!.toRRect(rect));
+    }
+    return Path()..addRect(rect);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SduiBorderPainter oldDelegate) =>
+      oldDelegate.shape != shape ||
+      oldDelegate.borderRadius != borderRadius ||
+      oldDelegate.borderColor != borderColor ||
+      oldDelegate.borderWidth != borderWidth ||
+      oldDelegate.borderStyle != borderStyle;
 }
