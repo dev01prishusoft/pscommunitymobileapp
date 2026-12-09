@@ -2308,7 +2308,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
               PersonalInfoController.defaultSignIdMap,
             );
             formDataMap['IsLookingforMarriage'] =
-                personalInfo.openToMarriage.value;
+                isMaritalStatusMarried ? false : personalInfo.openToMarriage.value;
 
             formDataMap['MobileNo'] = contactInfo.mobileCtrl.text;
             formDataMap['SecondaryMobile'] =

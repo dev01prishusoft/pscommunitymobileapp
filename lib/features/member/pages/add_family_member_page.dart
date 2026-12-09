@@ -721,7 +721,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                               .toList(),
                       onChanged: (v) {
                         controller.maritalStatus.value = v!;
-                        if (controller.shouldHideLookingForMarriage) {
+                        if (controller.isMaritalStatusMarried) {
                           controller.openToMarriage.value = false;
                         }
                       },
@@ -1401,9 +1401,11 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
             }),
             AppSpacing.vM,
             Obx(() {
+              final isMarried = controller.isMaritalStatusMarried;
               return _buildCheckbox(
                 LK.lookingForMarriage.tr,
                 controller.openToMarriage,
+                enabled: !isMarried,
                 updateStatus:
                     controller.getUpdateStatus('IsLookingforMarriage') ??
                     controller.getUpdateStatus('LookingforMarriage') ??
@@ -3040,29 +3042,33 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
   Widget _buildCheckbox(
     String label,
     RxBool value, {
+    bool enabled = true,
     ProfileUpdateStatus? updateStatus,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: () => value.value = !value.value,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Row(
-              children: [
-                SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: Checkbox(
-                    value: value.value,
-                    onChanged: (v) => value.value = v!,
-                    activeColor: AppColors.primary,
+        Opacity(
+          opacity: enabled ? 1.0 : 0.5,
+          child: InkWell(
+            onTap: enabled ? () => value.value = !value.value : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Row(
+                children: [
+                  SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: Checkbox(
+                      value: value.value,
+                      onChanged: enabled ? (v) => value.value = v! : null,
+                      activeColor: AppColors.primary,
+                    ),
                   ),
-                ),
-                AppSpacing.hS,
-                Expanded(child: Text(label, style: AppTextStyles.titleSmall)),
-              ],
+                  AppSpacing.hS,
+                  Expanded(child: Text(label, style: AppTextStyles.titleSmall)),
+                ],
+              ),
             ),
           ),
         ),

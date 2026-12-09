@@ -657,7 +657,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               .toList(),
                       onChanged: (v) {
                         controller.maritalStatus.value = v!;
-                        if (controller.shouldHideLookingForMarriage) {
+                        if (controller.isMaritalStatusMarried) {
                           controller.openToMarriage.value = false;
                         }
                       },
