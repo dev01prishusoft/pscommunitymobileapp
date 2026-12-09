@@ -221,9 +221,19 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
                                       mainAxisSpacing: 10.h,
                                       childAspectRatio: 1.4,
                                     );
-                                return CustomScrollView(
-                                  controller: _scrollController,
-                                  slivers: [
+                                return RefreshIndicator(
+                                  color: AppColors.primary,
+                                  onRefresh: () => Future.wait([
+                                    _controller.loadOccupations(),
+                                    SduiAdService.refreshRouteIfRegistered(
+                                      AppRouter.occupationDirectory,
+                                    ),
+                                  ]),
+                                  child: CustomScrollView(
+                                    controller: _scrollController,
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    slivers: [
                                     SliverPadding(
                                       padding: EdgeInsets.fromLTRB(
                                         14.w,
@@ -300,6 +310,7 @@ class _OccupationDirectoryPageState extends State<OccupationDirectoryPage> {
                                         ),
                                       ),
                                   ],
+                                  ),
                                 );
                               },
                             ),

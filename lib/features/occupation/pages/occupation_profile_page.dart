@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -133,10 +134,15 @@ class _OccupationProfilePageState extends State<OccupationProfilePage> {
             onRetry: () =>
                 controller.loadOccupationMembers(_occupationId),
             child: RefreshIndicator(
-              onRefresh: () => controller.loadOccupationMembers(
-                _occupationId,
-                refresh: true,
-              ),
+              onRefresh: () => Future.wait([
+                controller.loadOccupationMembers(
+                  _occupationId,
+                  refresh: true,
+                ),
+                SduiAdService.refreshRouteIfRegistered(
+                  AppRouter.occupationProfile,
+                ),
+              ]),
               color: AppColors.primary,
               child: ListView.separated(
                 controller: _scrollController,

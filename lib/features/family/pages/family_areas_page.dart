@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
@@ -55,7 +56,9 @@ class _FamilyAreasPageState extends State<FamilyAreasPage> {
     }
     final maxScroll = _scrollController.position.maxScrollExtent;
     final currentScroll = _scrollController.position.pixels;
-    if (maxScroll > 0 && currentScroll > 0 && maxScroll - currentScroll <= 200) {
+    if (maxScroll > 0 &&
+        currentScroll > 0 &&
+        maxScroll - currentScroll <= 200) {
       controller.loadNextPage();
     }
   }
@@ -161,24 +164,33 @@ class _FamilyAreasPageState extends State<FamilyAreasPage> {
                   controller.loadAreas();
                   controller.loadFamilyAreaTabs();
                 },
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  child: Padding(
-                    padding: AppSpacing.pagePadding,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _AreasList(areas: controller.areas.toList()),
-                        if (controller.isNextPageLoading.value)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 20,
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () => Future.wait([
+                    controller.loadAreas(),
+                    controller.loadFamilyAreaTabs(),
+                    SduiAdService.refreshRouteIfRegistered(
+                      AppRouter.familyAreas,
+                    ),
+                  ]),
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Padding(
+                      padding: AppSpacing.pagePadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _AreasList(areas: controller.areas.toList()),
+                          if (controller.isNextPageLoading.value)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: const Center(
+                                child: CircularProgressIndicator(),
+                              ),
                             ),
-                            child: const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -685,27 +697,27 @@ class _AreasList extends StatelessWidget {
                         ),
                         if (controller.filterBy.value == 1) ...[
                           SizedBox(height: 4.h),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_city_rounded,
-                              size: 14.sp,
-                              color: AppColors.grey,
-                            ),
-                            SizedBox(width: 4.w),
-                            Expanded(
-                              child: Text(
-                                area.location,
-                                style: AppTextStyles.bodySmall.copyWith(
-                                  color: AppColors.grey,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_city_rounded,
+                                size: 14.sp,
+                                color: AppColors.grey,
                               ),
-                            ),
-                          ],
-                        ),
+                              SizedBox(width: 4.w),
+                              Expanded(
+                                child: Text(
+                                  area.location,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: AppColors.grey,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                         SizedBox(height: 10.h),
                         Row(

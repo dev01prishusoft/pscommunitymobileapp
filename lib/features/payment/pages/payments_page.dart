@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
@@ -115,7 +116,10 @@ class _PaymentsPageState extends State<PaymentsPage> {
           child: SafeArea(
             bottom: true,
             child: RefreshIndicator(
-              onRefresh: () async => controller.loadDashboard(),
+              onRefresh: () => Future.wait([
+                controller.loadDashboard(),
+                SduiAdService.refreshRouteIfRegistered(AppRouter.payments),
+              ]),
               color: AppColors.primary,
               child: SingleChildScrollView(
                 controller: _scrollController,

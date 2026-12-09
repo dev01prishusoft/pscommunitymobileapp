@@ -9,6 +9,7 @@ import 'package:pscommunitymobileapp/core/models/registered_events_model.dart';
 import 'package:pscommunitymobileapp/core/widgets/cupertino_searchbar.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/events/controllers/my_events_controller.dart';
 import 'package:pscommunitymobileapp/features/events/pages/my_event_details_page.dart';
@@ -247,8 +248,12 @@ class _MyEventsPageState extends State<MyEventsPage> {
             Expanded(
               child: displayedList.isEmpty
                   ? RefreshIndicator(
-                      onRefresh: () =>
-                          controller.fetchRegisteredEvents(isRefresh: true),
+                      onRefresh: () => Future.wait([
+                        controller.fetchRegisteredEvents(isRefresh: true),
+                        SduiAdService.refreshRouteIfRegistered(
+                          AppRouter.myEvents,
+                        ),
+                      ]),
                       color: AppColors.primary,
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -306,8 +311,12 @@ class _MyEventsPageState extends State<MyEventsPage> {
                       ),
                     )
                   : RefreshIndicator(
-                      onRefresh: () =>
-                          controller.fetchRegisteredEvents(isRefresh: true),
+                      onRefresh: () => Future.wait([
+                        controller.fetchRegisteredEvents(isRefresh: true),
+                        SduiAdService.refreshRouteIfRegistered(
+                          AppRouter.myEvents,
+                        ),
+                      ]),
                       color: AppColors.primary,
                       child: ListView.separated(
                         controller: controller.scrollController,

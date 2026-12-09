@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -113,7 +114,12 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
           state: controller.historyState.value,
           onRetry: () => controller.loadHistory(),
           child: RefreshIndicator(
-            onRefresh: () async => _refreshHistory(),
+            onRefresh: () async {
+              _refreshHistory();
+              await SduiAdService.refreshRouteIfRegistered(
+                AppRouter.paymentHistory,
+              );
+            },
             color: AppColors.primary,
             child: NotificationListener<ScrollNotification>(
               onNotification: (ScrollNotification scrollInfo) {

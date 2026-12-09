@@ -647,18 +647,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
           if (Get.isRegistered<ModulePermissionService>())
             Get.find<ModulePermissionService>().fetchMyModules(),
           Get.find<HomeController>().fetchUnreadNotificationCount(),
-          if (Get.isRegistered<SduiAdService>()) ...[
-            Get.find<SduiAdService>().fetchAdsForPlacement(
-              'home-top',
-              limit: 5,
-              forceRefresh: true,
+          if (Get.isRegistered<SduiAdService>())
+            SduiAdService.refreshRouteIfRegistered(
+              AppRouter.home,
+              extraPlacements: const ['home-top', 'home-bottom'],
             ),
-            Get.find<SduiAdService>().fetchAdsForPlacement(
-              'home-bottom',
-              limit: 5,
-              forceRefresh: true,
-            ),
-          ],
         ]);
       },
       child: SingleChildScrollView(

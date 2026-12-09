@@ -59,8 +59,15 @@ class EventDetailsPage extends StatelessWidget {
             }
             return false;
           },
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(bottom: 24.h, top: 16.h),
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => Future.wait([
+              controller.fetchEventDetails(isSilent: true),
+              SduiAdService.refreshRouteIfRegistered(AppRouter.eventDetails),
+            ]),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(bottom: 24.h, top: 16.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -123,6 +130,7 @@ class EventDetailsPage extends StatelessWidget {
                 }),
               ],
             ),
+          ),
           ),
         );
       }),

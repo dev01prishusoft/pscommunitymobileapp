@@ -14,6 +14,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_error_state.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_loading_indicator.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_primary_button.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/notification/controllers/notification_controller.dart';
 import 'package:pscommunitymobileapp/core/widgets/notification_card.dart';
@@ -155,7 +156,10 @@ class NotificationsPage extends GetView<NotificationController> {
 
           if (controller.notifications.isEmpty) {
             return RefreshIndicator(
-              onRefresh: controller.fetchNotifications,
+              onRefresh: () => Future.wait([
+                controller.fetchNotifications(),
+                SduiAdService.refreshRouteIfRegistered(AppRouter.notifications),
+              ]),
               color: AppColors.primary,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -175,7 +179,10 @@ class NotificationsPage extends GetView<NotificationController> {
           }
 
           return RefreshIndicator(
-            onRefresh: controller.fetchNotifications,
+            onRefresh: () => Future.wait([
+              controller.fetchNotifications(),
+              SduiAdService.refreshRouteIfRegistered(AppRouter.notifications),
+            ]),
             color: AppColors.primary,
             child: NotificationListener<ScrollNotification>(
               onNotification: (ScrollNotification scrollInfo) {

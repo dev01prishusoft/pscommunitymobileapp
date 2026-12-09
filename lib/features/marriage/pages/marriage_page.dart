@@ -103,8 +103,15 @@ class MarriagePage extends GetView<MarriageController> {
       ),
       body: Padding(
         padding: AppSpacing.pagePadding,
-        child: CustomScrollView(
-          controller: controller.scrollController,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: () => Future.wait([
+            controller.loadProfiles(),
+            SduiAdService.refreshRouteIfRegistered(AppRouter.marriage),
+          ]),
+          child: CustomScrollView(
+            controller: controller.scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             Obx(() {
               if (controller.state.value == AppState.data ||
@@ -192,6 +199,7 @@ class MarriagePage extends GetView<MarriageController> {
             SliverToBoxAdapter(child: SizedBox(height: 80.h)),
           ],
         ),
+      ),
       ),
     );
   }

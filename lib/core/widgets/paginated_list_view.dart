@@ -6,6 +6,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_empty_state.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_error_state.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 
 class PaginatedListView<T, C extends PaginationMixin<T>> extends GetView<C> {
@@ -73,7 +74,18 @@ class PaginatedListView<T, C extends PaginationMixin<T>> extends GetView<C> {
         if (headerWidget == null) return emptyState;
 
         return RefreshIndicator(
-          onRefresh: () => controller.refreshData(showInitialLoading: false),
+          onRefresh: () => Future.wait([
+            controller.refreshData(showInitialLoading: false),
+            if (route != null || placementCode != null)
+              SduiAdService.refreshRouteIfRegistered(
+                route,
+                extraPlacements: [
+                  if (placementCode != null &&
+                      placementCode!.trim().isNotEmpty)
+                    placementCode!,
+                ],
+              ),
+          ]),
           color: AppColors.primary,
           child: ListView(
             controller: controller.scrollController,
@@ -94,7 +106,17 @@ class PaginatedListView<T, C extends PaginationMixin<T>> extends GetView<C> {
           controller.hasMore.value && !controller.isRefreshing.value;
 
       return RefreshIndicator(
-        onRefresh: () => controller.refreshData(showInitialLoading: false),
+        onRefresh: () => Future.wait([
+          controller.refreshData(showInitialLoading: false),
+          if (route != null || placementCode != null)
+            SduiAdService.refreshRouteIfRegistered(
+              route,
+              extraPlacements: [
+                if (placementCode != null && placementCode!.trim().isNotEmpty)
+                  placementCode!,
+              ],
+            ),
+        ]),
         color: AppColors.primary,
         child: ListView.separated(
           controller: controller.scrollController,

@@ -27,6 +27,7 @@ class SduiVideoView extends StatefulWidget {
   final bool showMuteToggle;
   final bool showTimer;
   final int durationSeconds;
+  final String? durationText;
 
   const SduiVideoView({
     super.key,
@@ -43,6 +44,7 @@ class SduiVideoView extends StatefulWidget {
     this.showMuteToggle = true,
     this.showTimer = true,
     this.durationSeconds = 0,
+    this.durationText,
   });
 
   @override
@@ -55,6 +57,8 @@ class _SduiVideoViewState extends State<SduiVideoView>
   String? _youtubeId;
   bool _initialized = false;
   bool _isMuted = true;
+  bool? _userPlaying;
+  bool _wasPlaying = false;
   bool _hasError = false;
   bool _isRouteActive = true;
   bool _isTickerEnabled = true;
@@ -65,8 +69,10 @@ class _SduiVideoViewState extends State<SduiVideoView>
   ScrollPosition? _scrollPosition;
   Duration _remaining = Duration.zero;
 
+  bool get _effectiveAutoPlay => _userPlaying ?? widget.autoPlay;
+
   bool get _canPlayNow =>
-      widget.autoPlay &&
+      _effectiveAutoPlay &&
       _isRouteActive &&
       _isTickerEnabled &&
       _isAppResumed &&
@@ -285,6 +291,19 @@ class _SduiVideoViewState extends State<SduiVideoView>
     }
   }
 
+  @override
+  void didUpdateWidget(covariant SduiVideoView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.autoPlay != widget.autoPlay) {
+      _userPlaying = null;
+      _syncPlaybackState();
+    }
+    if (oldWidget.mutedByDefault != widget.mutedByDefault) {
+      _isMuted = widget.mutedByDefault;
+      _controller?.setVolume(_isMuted ? 0.0 : 1.0);
+    }
+  }
+
   void _onVideoTick() {
     final ctrl = _controller;
     if (ctrl == null || !mounted || !ctrl.value.isInitialized) return;
@@ -292,11 +311,32 @@ class _SduiVideoViewState extends State<SduiVideoView>
       setState(() => _hasError = true);
       return;
     }
+    final isPlayingNow = ctrl.value.isPlaying;
     final rem = ctrl.value.duration - ctrl.value.position;
-    if (rem.inSeconds != _remaining.inSeconds) {
+    if (rem.inSeconds != _remaining.inSeconds || isPlayingNow != _wasPlaying) {
       setState(() {
+        _wasPlaying = isPlayingNow;
         _remaining = rem.isNegative ? Duration.zero : rem;
       });
+    }
+  }
+
+  Future<void> _togglePlayPause() async {
+    final ctrl = _controller;
+    if (ctrl == null || !_initialized) return;
+    final currentlyPlaying = ctrl.value.isPlaying;
+    setState(() {
+      _userPlaying = !currentlyPlaying;
+      _wasPlaying = !currentlyPlaying;
+    });
+    if (currentlyPlaying) {
+      await ctrl.pause();
+    } else if (_isRouteActive &&
+        _isTickerEnabled &&
+        _isAppResumed &&
+        _isVisibleEnough &&
+        _isScopeVisible) {
+      await ctrl.play();
     }
   }
 
@@ -306,6 +346,20 @@ class _SduiVideoViewState extends State<SduiVideoView>
     final nextMuted = !_isMuted;
     await ctrl.setVolume(nextMuted ? 0.0 : 1.0);
     if (mounted) setState(() => _isMuted = nextMuted);
+  }
+
+  String _resolveDurationLabel() {
+    if (_initialized) {
+      final total = _controller?.value.duration ?? Duration.zero;
+      if (total > Duration.zero) {
+        return _formatDuration(_remaining);
+      }
+    }
+    final customText = widget.durationText?.trim();
+    if (customText != null && customText.isNotEmpty) {
+      return customText;
+    }
+    return _formatDuration(Duration(seconds: widget.durationSeconds));
   }
 
   String _formatDuration(Duration d) {
@@ -442,7 +496,26 @@ class _SduiVideoViewState extends State<SduiVideoView>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (widget.showTimer)
+                if (_initialized)
+                  GestureDetector(
+                    onTap: _togglePlayPause,
+                    child: Container(
+                      padding: EdgeInsets.all(6.w),
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        (_controller?.value.isPlaying ?? false)
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 16.sp,
+                      ),
+                    ),
+                  ),
+                if (widget.showTimer) ...[
+                  if (_initialized) SizedBox(width: 6.w),
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 6.w,
@@ -453,11 +526,7 @@ class _SduiVideoViewState extends State<SduiVideoView>
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Text(
-                      _initialized
-                          ? _formatDuration(_remaining)
-                          : _formatDuration(
-                              Duration(seconds: widget.durationSeconds),
-                            ),
+                      _resolveDurationLabel(),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11.sp,
@@ -465,6 +534,7 @@ class _SduiVideoViewState extends State<SduiVideoView>
                       ),
                     ),
                   ),
+                ],
                 if (widget.showMuteToggle) ...[
                   SizedBox(width: 6.w),
                   GestureDetector(

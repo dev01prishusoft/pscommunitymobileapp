@@ -11,6 +11,7 @@ import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/features/events/controllers/events_controller.dart';
 import 'package:pscommunitymobileapp/core/widgets/event_card.dart';
 import 'package:pscommunitymobileapp/core/models/get_all_events.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 
 class EventsPage extends GetView<EventsController> {
@@ -364,7 +365,10 @@ class EventsPage extends GetView<EventsController> {
     }
 
     return RefreshIndicator(
-      onRefresh: () => controller.refreshTab(type),
+      onRefresh: () => Future.wait([
+        controller.refreshTab(type),
+        SduiAdService.refreshRouteIfRegistered(AppRouter.events),
+      ]),
       color: AppColors.primary,
       child: content,
     );

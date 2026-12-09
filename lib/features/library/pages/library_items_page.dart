@@ -7,6 +7,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_item_card.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_search_bar.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/library/controllers/library_controller.dart';
 
@@ -31,7 +32,10 @@ class LibraryItemsPage extends StatelessWidget {
         appBar: AppBar(title: Text(categoryTitle)),
         body: RefreshIndicator(
           color: AppColors.primary,
-          onRefresh: () => controller.loadCategoryItems(isRefresh: true),
+          onRefresh: () => Future.wait([
+            controller.loadCategoryItems(isRefresh: true),
+            SduiAdService.refreshRouteIfRegistered(AppRouter.libraryItems),
+          ]),
           child: Column(
             children: [
               // Search Bar Header

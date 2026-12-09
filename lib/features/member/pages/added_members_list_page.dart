@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -106,7 +107,12 @@ class _AddedMembersListPageState extends State<AddedMembersListPage> {
                 if (_controller.filteredMembers.isEmpty &&
                     !_controller.isLoading.value) {
                   return RefreshIndicator(
-                    onRefresh: () async => _controller.refreshMembers(),
+                    onRefresh: () async {
+                      _controller.refreshMembers();
+                      await SduiAdService.refreshRouteIfRegistered(
+                        AppRouter.addedMembers,
+                      );
+                    },
                     color: AppColors.primary,
                     child: LayoutBuilder(
                       builder: (context, constraints) => SingleChildScrollView(
@@ -136,7 +142,12 @@ class _AddedMembersListPageState extends State<AddedMembersListPage> {
                 final showApproveStatus = _controller.showApprovalUi;
 
                 return RefreshIndicator(
-                  onRefresh: () async => _controller.refreshMembers(),
+                  onRefresh: () async {
+                    _controller.refreshMembers();
+                    await SduiAdService.refreshRouteIfRegistered(
+                      AppRouter.addedMembers,
+                    );
+                  },
                   color: AppColors.primary,
                   child: ListView.separated(
                     controller: _scrollController,

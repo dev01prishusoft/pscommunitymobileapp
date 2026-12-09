@@ -7,6 +7,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_category_card.dart';
 import 'package:pscommunitymobileapp/core/widgets/library_search_bar.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/library/controllers/library_controller.dart';
 
@@ -28,7 +29,12 @@ class LibraryCategoriesPage extends StatelessWidget {
       body: Obx(() {
         return RefreshIndicator(
           color: AppColors.primary,
-          onRefresh: () => controller.loadCategories(isRefresh: true),
+          onRefresh: () => Future.wait([
+            controller.loadCategories(isRefresh: true),
+            SduiAdService.refreshRouteIfRegistered(
+              AppRouter.libraryCategories,
+            ),
+          ]),
           child: Column(
             children: [
               // Search Header

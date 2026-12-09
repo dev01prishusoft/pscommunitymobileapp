@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import '../models/sdui_ad_model.dart';
 import '../services/sdui_ad_repository.dart';
+import '../services/sdui_ad_service.dart';
 import '../widgets/sdui_ad_renderer.dart';
 
 /// Displays the paginated list of all SDUI advertisements from `/api/v1/member/advertisements/list`.
@@ -118,7 +120,12 @@ class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
           ? const Center(child: CircularProgressIndicator())
           : _ads.isEmpty
           ? RefreshIndicator(
-              onRefresh: _fetchFirstPage,
+              onRefresh: () => Future.wait([
+                _fetchFirstPage(),
+                SduiAdService.refreshRouteIfRegistered(
+                  AppRouter.advertisementList,
+                ),
+              ]),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
@@ -136,7 +143,12 @@ class _SduiAdPreviewPageState extends State<SduiAdPreviewPage> {
               ),
             )
           : RefreshIndicator(
-              onRefresh: _fetchFirstPage,
+              onRefresh: () => Future.wait([
+                _fetchFirstPage(),
+                SduiAdService.refreshRouteIfRegistered(
+                  AppRouter.advertisementList,
+                ),
+              ]),
               child: ListView.separated(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),

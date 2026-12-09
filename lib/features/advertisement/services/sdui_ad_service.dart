@@ -276,6 +276,50 @@ class SduiAdService extends GetxService {
     }
   }
 
+  /// Convenience wrapper for [RefreshIndicator.onRefresh] callbacks across
+  /// the app: refreshes screen-config + placement ads for [route].
+  static Future<void> refreshRouteIfRegistered(
+    String? route, {
+    List<String> extraPlacements = const [],
+  }) async {
+    if (!Get.isRegistered<SduiAdService>()) return;
+    await SduiAdService.to.refreshAdsForRoute(
+      route,
+      extraPlacements: extraPlacements,
+    );
+  }
+
+  Future<void> refreshAdsForRoute(
+    String? route, {
+    List<String> extraPlacements = const [],
+  }) async {
+    await refreshScreenConfigs();
+    final placements = <String>{};
+    if (route != null && route.trim().isNotEmpty) {
+      final top = getEnabledTopBanner(route)?.placementCode;
+      final bottom = getEnabledBottomBanner(route)?.placementCode;
+      final inList = getEnabledInList(route)?.placementCode;
+      final fallback = defaultPlacementForRoute(route);
+      for (final p in [top, bottom, inList, fallback]) {
+        if (p != null && p.trim().isNotEmpty) {
+          placements.add(p.trim().toLowerCase());
+        }
+      }
+    }
+    for (final p in extraPlacements) {
+      if (p.trim().isNotEmpty) {
+        placements.add(p.trim().toLowerCase());
+      }
+    }
+    if (placements.isEmpty) {
+      placements.addAll(_adsByPlacement.keys);
+    }
+    if (placements.isEmpty) return;
+    await Future.wait(
+      placements.map((p) => fetchAdsForPlacement(p, forceRefresh: true)),
+    );
+  }
+
   /// Returns preview ad if active for [placementCode], otherwise live/mock ads.
   List<SduiAdModel> getAdsForPlacement(String placementCode) {
     final code = placementCode.trim().toLowerCase();

@@ -166,6 +166,7 @@ class SduiNodeRenderer extends StatelessWidget {
           showMuteToggle: _toBool(p['showMuteToggle'], fallback: true),
           showTimer: _toBool(p['showTimer'], fallback: true),
           durationSeconds: _toInt(p['durationSeconds']) ?? 0,
+          durationText: p['durationText']?.toString(),
         );
       case 'avatar':
         final radius = (_toDouble(p['radius']) ?? 18).r;
