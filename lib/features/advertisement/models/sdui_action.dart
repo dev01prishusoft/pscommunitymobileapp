@@ -15,6 +15,9 @@ enum SduiActionType {
     switch (value?.trim().toLowerCase()) {
       case 'in_app_webview':
       case 'inappwebview':
+      case 'in-app':
+      case 'in_app':
+      case 'inapp':
       case 'webview':
       case 'url':
         return SduiActionType.inAppWebview;

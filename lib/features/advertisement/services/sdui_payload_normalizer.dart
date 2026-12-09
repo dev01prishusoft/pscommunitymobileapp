@@ -249,13 +249,24 @@ class SduiPayloadNormalizer {
     // Card tap action from `rectangle.destination` + `details`
     final destination = rect['destination']?.toString().trim().toLowerCase();
     final hasMainDetails = _hasDetailsContent(details);
+    final firstBtn = elements.firstWhere(
+      (e) => e['type']?.toString().toLowerCase() == 'button',
+      orElse: () => const <String, dynamic>{},
+    );
+    final rawCardUrl =
+        rect['destinationUrl']?.toString().trim().isNotEmpty == true
+        ? rect['destinationUrl']?.toString().trim()
+        : (rect['url']?.toString().trim().isNotEmpty == true
+              ? rect['url']?.toString().trim()
+              : firstBtn['url']?.toString().trim());
+    final validCardUrl =
+        (rawCardUrl != null && rawCardUrl.isNotEmpty && rawCardUrl != 'https://')
+        ? rawCardUrl
+        : null;
+
     Map<String, dynamic>? cardAction;
     if (destination == 'in-app-detail' || destination == 'in_app_detail') {
       if (hasMainDetails) {
-        final firstBtn = elements.firstWhere(
-          (e) => e['type']?.toString().toLowerCase() == 'button',
-          orElse: () => const <String, dynamic>{},
-        );
         cardAction = {
           'type': 'in_app_detail',
           'title': details['title']?.toString() ?? 'Offer details',
@@ -267,10 +278,22 @@ class SduiPayloadNormalizer {
           },
         };
       }
-    } else if (rect['url'] != null) {
+    } else if ((destination == 'external-browser' ||
+            destination == 'external_browser' ||
+            destination == 'external') &&
+        validCardUrl != null) {
+      cardAction = {
+        'type': 'external_url',
+        'url': validCardUrl,
+      };
+    } else if (validCardUrl != null &&
+        (destination == 'in-app-browser' ||
+            destination == 'in-app' ||
+            destination == 'in_app_webview' ||
+            rect['url'] != null)) {
       cardAction = {
         'type': 'in_app_webview',
-        'url': rect['url'].toString(),
+        'url': validCardUrl,
       };
     }
 
@@ -287,11 +310,15 @@ class SduiPayloadNormalizer {
         case 'color':
         case 'shape':
         case 'rect':
+          final shapeName = el['shape']?.toString().trim().toLowerCase();
           inner = {
             'type': 'container',
+            if (shapeName != null && shapeName.isNotEmpty) 'shape': shapeName,
             'color': el['fill'] ?? el['color'] ?? '#FFFFFF',
-            'borderRadius': el['shape'] == 'circle'
+            'borderRadius': shapeName == 'circle'
                 ? (elW / 2)
+                : (shapeName == 'pill' || shapeName == 'capsule')
+                ? (_toDouble(el['radius']) ?? (elH / 2))
                 : (_toDouble(el['radius']) ?? 0),
             'borderColor': el['borderColor'],
             'borderWidth': _toDouble(el['borderWidth']) ?? 0,
@@ -367,10 +394,25 @@ class SduiPayloadNormalizer {
             } else {
               btnOnTap = cardAction;
             }
-          } else if (btnUrl != null && btnUrl.isNotEmpty) {
+          } else if (btnUrl != null &&
+              btnUrl.trim().isNotEmpty &&
+              btnUrl.trim() != 'https://') {
+            final linkTarget =
+                el['linkTarget']?.toString().trim().toLowerCase() ?? '';
+            String resolvedActionType = btnActionType;
+            if (linkTarget == 'external' ||
+                linkTarget == 'external_url' ||
+                linkTarget == 'external-browser') {
+              resolvedActionType = 'external_url';
+            } else if (linkTarget == 'in-app' ||
+                linkTarget == 'in_app' ||
+                linkTarget == 'in-app-browser' ||
+                linkTarget == 'in_app_webview') {
+              resolvedActionType = 'in_app_webview';
+            }
             btnOnTap = {
-              'type': btnActionType,
-              'url': btnUrl,
+              'type': resolvedActionType,
+              'url': btnUrl.trim(),
               'title': el['text']?.toString(),
             };
           }

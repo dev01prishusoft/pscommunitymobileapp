@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
@@ -194,6 +196,7 @@ class SduiNodeRenderer extends StatelessWidget {
   }
 
   Widget _buildContainer(Map<String, dynamic> p) {
+    final shape = p['shape']?.toString().trim().toLowerCase();
     final radius = _toDouble(p['borderRadius']) ?? 0;
     final elevation = _toDouble(p['elevation']) ?? 0;
     final borderColor = parseSduiColor(p['borderColor']?.toString());
@@ -217,38 +220,140 @@ class SduiNodeRenderer extends StatelessWidget {
         ? 1.0
         : (rawOpacity > 1.0 ? (rawOpacity / 100.0) : rawOpacity).clamp(0.0, 1.0);
 
-    final box = Container(
-      width: p['width']?.toString() == 'infinity'
-          ? double.infinity
-          : _toDouble(p['width'])?.w,
-      height: _toDouble(p['height'])?.h,
-      margin: _parseEdgeInsets(p['margin']),
-      padding: _parseEdgeInsets(p['padding']),
-      alignment: _parseAlignment(p['alignment']),
-      decoration: BoxDecoration(
-        color: gradient == null ? bgColor : null,
-        gradient: gradient,
-        borderRadius: radius > 0 ? BorderRadius.circular(radius.r) : null,
-        border: borderColor != null && borderWidth > 0
-            ? Border.all(color: borderColor, width: borderWidth)
-            : null,
-        boxShadow: elevation > 0
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: elevation * 4,
-                  offset: Offset(0, elevation),
-                ),
-              ]
-            : null,
-      ),
-      child: node.child != null ? _buildChild(node.child) : null,
-    );
+    final isPolygonClip =
+        shape == 'triangle' ||
+        shape == 'diamond' ||
+        shape == 'pentagon' ||
+        shape == 'hexagon' ||
+        shape == 'star';
+
+    Widget buildDecoratedBox(BoxDecoration decoration) {
+      final box = Container(
+        width: p['width']?.toString() == 'infinity'
+            ? double.infinity
+            : _toDouble(p['width'])?.w,
+        height: _toDouble(p['height'])?.h,
+        margin: _parseEdgeInsets(p['margin']),
+        padding: _parseEdgeInsets(p['padding']),
+        alignment: _parseAlignment(p['alignment']),
+        decoration: decoration,
+        child: node.child != null ? _buildChild(node.child) : null,
+      );
+      if (isPolygonClip) {
+        return ClipPath(clipper: _SduiShapeClipper(shape!), child: box);
+      }
+      if (shape == 'oval' || shape == 'ellipse') {
+        return ClipOval(child: box);
+      }
+      return box;
+    }
+
+    final border = borderColor != null && borderWidth > 0
+        ? Border.all(color: borderColor, width: borderWidth)
+        : null;
+    final shadows = elevation > 0
+        ? [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: elevation * 4,
+              offset: Offset(0, elevation),
+            ),
+          ]
+        : null;
+
+    Widget result;
+    if (shape == 'arch' || shape == 'arch-bottom' || shape == 'inverted-arch') {
+      result = LayoutBuilder(
+        builder: (context, constraints) {
+          final w = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 100.0;
+          final archRadius = Radius.circular(w / 2);
+          final borderRadius = shape == 'arch'
+              ? BorderRadius.only(
+                  topLeft: archRadius,
+                  topRight: archRadius,
+                  bottomLeft: radius > 0
+                      ? Radius.circular(radius.r)
+                      : Radius.zero,
+                  bottomRight: radius > 0
+                      ? Radius.circular(radius.r)
+                      : Radius.zero,
+                )
+              : BorderRadius.only(
+                  topLeft: radius > 0 ? Radius.circular(radius.r) : Radius.zero,
+                  topRight: radius > 0
+                      ? Radius.circular(radius.r)
+                      : Radius.zero,
+                  bottomLeft: archRadius,
+                  bottomRight: archRadius,
+                );
+          return buildDecoratedBox(
+            BoxDecoration(
+              color: gradient == null ? bgColor : null,
+              gradient: gradient,
+              borderRadius: borderRadius,
+              border: border,
+              boxShadow: shadows,
+            ),
+          );
+        },
+      );
+    } else if (shape == 'leaf') {
+      result = LayoutBuilder(
+        builder: (context, constraints) {
+          final w = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 100.0;
+          final h = constraints.maxHeight.isFinite
+              ? constraints.maxHeight
+              : 100.0;
+          final leafRadius = Radius.circular(math.min(w, h));
+          return buildDecoratedBox(
+            BoxDecoration(
+              color: gradient == null ? bgColor : null,
+              gradient: gradient,
+              borderRadius: BorderRadius.only(
+                topLeft: leafRadius,
+                bottomRight: leafRadius,
+              ),
+              border: border,
+              boxShadow: shadows,
+            ),
+          );
+        },
+      );
+    } else if (shape == 'circle') {
+      result = buildDecoratedBox(
+        BoxDecoration(
+          shape: BoxShape.circle,
+          color: gradient == null ? bgColor : null,
+          gradient: gradient,
+          border: border,
+          boxShadow: shadows,
+        ),
+      );
+    } else {
+      final effectiveRadius = (shape == 'pill' || shape == 'capsule')
+          ? BorderRadius.circular(999)
+          : (radius > 0 ? BorderRadius.circular(radius.r) : null);
+      result = buildDecoratedBox(
+        BoxDecoration(
+          color: gradient == null ? bgColor : null,
+          gradient: gradient,
+          borderRadius: isPolygonClip || shape == 'oval' || shape == 'ellipse'
+              ? null
+              : effectiveRadius,
+          border: isPolygonClip ? null : border,
+          boxShadow: shadows,
+        ),
+      );
+    }
 
     if (opacity < 1.0) {
-      return Opacity(opacity: opacity, child: box);
+      return Opacity(opacity: opacity, child: result);
     }
-    return box;
+    return result;
   }
 
   Widget _buildCanvasBox(Map<String, dynamic> p) {
@@ -652,4 +757,83 @@ class SduiNodeRenderer extends StatelessWidget {
         return Icons.info_outline_rounded;
     }
   }
+}
+
+class _SduiShapeClipper extends CustomClipper<Path> {
+  final String shape;
+  const _SduiShapeClipper(this.shape);
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final h = size.height;
+    final cx = w / 2;
+    final cy = h / 2;
+
+    switch (shape) {
+      case 'triangle':
+        return Path()
+          ..moveTo(cx, 0)
+          ..lineTo(w, h)
+          ..lineTo(0, h)
+          ..close();
+      case 'diamond':
+        return Path()
+          ..moveTo(cx, 0)
+          ..lineTo(w, cy)
+          ..lineTo(cx, h)
+          ..lineTo(0, cy)
+          ..close();
+      case 'pentagon':
+        return _regularPolygon(cx, cy, math.min(cx, cy), 5);
+      case 'hexagon':
+        return _regularPolygon(cx, cy, math.min(cx, cy), 6);
+      case 'star':
+        return _starPath(cx, cy, math.min(cx, cy), math.min(cx, cy) * 0.45, 5);
+      default:
+        return Path()..addRect(Rect.fromLTWH(0, 0, w, h));
+    }
+  }
+
+  Path _regularPolygon(double cx, double cy, double r, int sides) {
+    final path = Path();
+    for (int i = 0; i < sides; i++) {
+      final angle = -math.pi / 2 + (2 * math.pi * i / sides);
+      final x = cx + r * math.cos(angle);
+      final y = cy + r * math.sin(angle);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    return path..close();
+  }
+
+  Path _starPath(
+    double cx,
+    double cy,
+    double outerR,
+    double innerR,
+    int points,
+  ) {
+    final path = Path();
+    final total = points * 2;
+    for (int i = 0; i < total; i++) {
+      final r = i.isEven ? outerR : innerR;
+      final angle = -math.pi / 2 + (math.pi * i / points);
+      final x = cx + r * math.cos(angle);
+      final y = cy + r * math.sin(angle);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    return path..close();
+  }
+
+  @override
+  bool shouldReclip(covariant _SduiShapeClipper oldClipper) =>
+      oldClipper.shape != shape;
 }

@@ -20,7 +20,7 @@ class SduiAdActionHandler {
     String source = 'card',
   }) async {
     if (!action.isExecutable) return;
-
+    print(action.type);
     if (action.type == SduiActionType.inAppDetail) {
       final hasTitle = action.title?.trim().isNotEmpty ?? false;
       final hasMessage = action.message?.trim().isNotEmpty ?? false;
@@ -54,9 +54,9 @@ class SduiAdActionHandler {
         final rawMedia = action.params['media'];
         final mediaItems = rawMedia is List
             ? rawMedia
-                .map(SduiDetailMediaItem.fromDynamic)
-                .whereType<SduiDetailMediaItem>()
-                .toList()
+                  .map(SduiDetailMediaItem.fromDynamic)
+                  .whereType<SduiDetailMediaItem>()
+                  .toList()
             : const <SduiDetailMediaItem>[];
         final ctaUrl = action.url ?? action.params['ctaUrl']?.toString();
         await Get.to<void>(
