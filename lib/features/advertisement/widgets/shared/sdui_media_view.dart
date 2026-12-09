@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
+import 'package:pscommunitymobileapp/core/widgets/youtube_player.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
@@ -51,7 +52,6 @@ class SduiVideoView extends StatefulWidget {
 class _SduiVideoViewState extends State<SduiVideoView>
     with RouteAware, WidgetsBindingObserver {
   VideoPlayerController? _controller;
-  YoutubePlayerController? _ytController;
   String? _youtubeId;
   bool _initialized = false;
   bool _isMuted = true;
@@ -79,9 +79,7 @@ class _SduiVideoViewState extends State<SduiVideoView>
     WidgetsBinding.instance.addObserver(this);
     _isMuted = widget.mutedByDefault;
     _youtubeId = _extractYouTubeId(widget.url);
-    if (_youtubeId != null) {
-      _initYouTubePlayer(_youtubeId!);
-    } else {
+    if (_youtubeId == null) {
       _initVideo();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkVisibility());
@@ -195,6 +193,10 @@ class _SduiVideoViewState extends State<SduiVideoView>
   }
 
   void _syncPlaybackState() {
+    if (_youtubeId != null) {
+      if (mounted) setState(() {});
+      return;
+    }
     if (_canPlayNow) {
       _resumePlayback();
     } else {
@@ -207,7 +209,6 @@ class _SduiVideoViewState extends State<SduiVideoView>
     if (ctrl != null && ctrl.value.isInitialized && ctrl.value.isPlaying) {
       ctrl.pause();
     }
-    _ytController?.pauseVideo();
   }
 
   void _resumePlayback() {
@@ -215,7 +216,6 @@ class _SduiVideoViewState extends State<SduiVideoView>
     if (ctrl != null && ctrl.value.isInitialized && !ctrl.value.isPlaying) {
       ctrl.play();
     }
-    _ytController?.playVideo();
   }
 
   static String? _extractYouTubeId(String rawUrl) {
@@ -236,26 +236,6 @@ class _SduiVideoViewState extends State<SduiVideoView>
       return uri.pathSegments[1];
     }
     return null;
-  }
-
-  void _initYouTubePlayer(String videoId) {
-    final ctrl = YoutubePlayerController.fromVideoId(
-      videoId: videoId,
-      autoPlay: _canPlayNow,
-      params: const YoutubePlayerParams(
-        showControls: false,
-        showFullscreenButton: false,
-        showVideoAnnotations: false,
-        enableCaption: false,
-        strictRelatedVideos: true,
-        playsInline: true,
-        loop: true,
-      ),
-    );
-    if (_isMuted) {
-      ctrl.mute();
-    }
-    _ytController = ctrl;
   }
 
   String _resolveMediaUrl(String raw) {
@@ -375,7 +355,6 @@ class _SduiVideoViewState extends State<SduiVideoView>
     AppRouter.routeObserver.unsubscribe(this);
     _controller?.removeListener(_onVideoTick);
     _controller?.dispose();
-    _ytController?.close();
     super.dispose();
   }
 
@@ -385,18 +364,19 @@ class _SduiVideoViewState extends State<SduiVideoView>
     final boxFit = _parseBoxFit();
     final alignment = _parseAlignment();
 
-    if (_youtubeId != null && _ytController != null) {
+    if (_youtubeId != null) {
       return AspectRatio(
         aspectRatio: ratio,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(widget.borderRadius.r),
-          child: SizedBox.expand(
-            child: IgnorePointer(
-              child: YoutubePlayer(
-                controller: _ytController!,
-                aspectRatio: ratio,
-              ),
-            ),
+          child: YoutubeScreen(
+            youtubeVideoID: _youtubeId!,
+            aspectRatio: ratio,
+            autoPlay: _canPlayNow,
+            loop: widget.loop,
+            muted: _isMuted,
+            showMuteToggle: widget.showMuteToggle,
+            shouldPlay: _canPlayNow,
           ),
         ),
       );

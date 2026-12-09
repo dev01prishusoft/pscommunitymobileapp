@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,8 +10,10 @@ import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/utils/date_formatter.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
+import 'package:pscommunitymobileapp/core/widgets/youtube_player.dart';
 import 'package:pscommunitymobileapp/features/library/controllers/library_controller.dart';
 import 'package:video_player/video_player.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 class LibraryVideoPlayerPage extends StatefulWidget {
   const LibraryVideoPlayerPage({super.key});
@@ -31,7 +32,6 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
   bool _isLoading = true;
   bool _hasError = false;
   bool _isMuted = false;
-  bool _isLandscape = false;
   bool _showControls = true;
   Timer? _controlsTimer;
 
@@ -48,11 +48,55 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
   List<LibraryItemFile> get _files => _details?.files ?? <LibraryItemFile>[];
   LibraryItemFile? get _currentFile =>
       _files.isNotEmpty && _selectedFileIndex < _files.length
-          ? _files[_selectedFileIndex]
-          : null;
+      ? _files[_selectedFileIndex]
+      : null;
+
+  String get _currentVideoTitle {
+    final file = _currentFile;
+    if (file != null) {
+      if (file.caption?.trim().isNotEmpty == true) {
+        return file.caption!.trim();
+      }
+      if (file.fileName?.trim().isNotEmpty == true) {
+        return file.fileName!.trim();
+      }
+    }
+    return _details?.title ?? item.videoTitle ?? item.title;
+  }
+
+  bool get _isYoutubeFile {
+    final mime = (_currentFile ?? _files.firstOrNull)?.mimeType
+        ?.trim()
+        .toLowerCase();
+    if (mime == 'video/youtube') return true;
+    return _extractYouTubeId(_playableVideoUrl) != null;
+  }
+
+  static String? _extractYouTubeId(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return null;
+    final fromPkg = YoutubePlayerController.convertUrlToId(trimmed);
+    if (fromPkg != null && fromPkg.isNotEmpty) return fromPkg;
+
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null) return null;
+    final host = uri.host.toLowerCase();
+    if (host.contains('youtu.be') && uri.pathSegments.isNotEmpty) {
+      return uri.pathSegments.first;
+    }
+    if (host.contains('youtube.com') &&
+        uri.pathSegments.length >= 2 &&
+        (uri.pathSegments[0] == 'shorts' ||
+            uri.pathSegments[0] == 'embed' ||
+            uri.pathSegments[0] == 'live')) {
+      return uri.pathSegments[1];
+    }
+    return null;
+  }
 
   String get _playableVideoUrl {
-    final raw = _currentFile?.filePath ??
+    final raw =
+        _currentFile?.filePath ??
         _files.firstOrNull?.filePath ??
         item.videoUrl ??
         item.downloadUrl ??
@@ -101,7 +145,19 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
 
         // If the primary file points to a different URL, switch to it
         final newUrl = _playableVideoUrl;
-        if (newUrl.isNotEmpty && newUrl != _currentlyLoadedUrl) {
+        if (_isYoutubeFile) {
+          _currentlyLoadedUrl = newUrl;
+          _videoController?.removeListener(_videoListener);
+          final oldController = _videoController;
+          _videoController = null;
+          oldController?.dispose();
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+              _hasError = false;
+            });
+          }
+        } else if (newUrl.isNotEmpty && newUrl != _currentlyLoadedUrl) {
           _setupController(newUrl);
         }
       }
@@ -111,6 +167,12 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
   void _initVideo() {
     final targetUrl = _playableVideoUrl;
     if (targetUrl.isEmpty || targetUrl == _currentlyLoadedUrl) return;
+    if (_isYoutubeFile) {
+      _currentlyLoadedUrl = targetUrl;
+      _isLoading = false;
+      _hasError = false;
+      return;
+    }
     _setupController(targetUrl);
   }
 
@@ -205,7 +267,17 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
     });
 
     final newUrl = _playableVideoUrl;
-    if (newUrl.isNotEmpty) {
+    if (_isYoutubeFile) {
+      _currentlyLoadedUrl = newUrl;
+      _videoController?.removeListener(_videoListener);
+      final oldController = _videoController;
+      _videoController = null;
+      oldController?.dispose();
+      setState(() {
+        _isLoading = false;
+        _hasError = false;
+      });
+    } else if (newUrl.isNotEmpty) {
       _setupController(newUrl);
     }
   }
@@ -230,53 +302,11 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
     setState(() {});
   }
 
-  void _seekRelative(int seconds) {
-    if (_videoController == null || !_videoController!.value.isInitialized)
-      return;
-    final currentMs = _videoController!.value.position.inMilliseconds;
-    final totalMs = _videoController!.value.duration.inMilliseconds;
-    final targetMs = (currentMs + (seconds * 1000)).clamp(0, totalMs);
-    _videoController!.seekTo(Duration(milliseconds: targetMs));
-    _resetControlsTimer();
-  }
-
   void _toggleMute() {
     setState(() {
       _isMuted = !_isMuted;
     });
     _videoController?.setVolume(_isMuted ? 0.0 : 1.0);
-    _resetControlsTimer();
-  }
-
-  void _cycleSpeed() {
-    _speedIndex = (_speedIndex + 1) % _speeds.length;
-    final speed = _speeds[_speedIndex];
-    _videoController?.setPlaybackSpeed(speed);
-    setState(() {});
-    _resetControlsTimer();
-  }
-
-  void _toggleOrientation() {
-    final isCurrentlyLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape || _isLandscape;
-
-    setState(() {
-      _isLandscape = !isCurrentlyLandscape;
-    });
-
-    if (_isLandscape) {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-    } else {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
-    }
     _resetControlsTimer();
   }
 
@@ -330,73 +360,64 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isLandscapeNow =
-        MediaQuery.of(context).orientation == Orientation.landscape || _isLandscape;
-
     final displayTitle = _details?.title ?? item.videoTitle ?? item.title;
-    final displayDescription = _details?.description ??
+    final displayDescription =
+        _details?.description ??
         _details?.shortDescription ??
         item.about ??
-        (item.description.isNotEmpty ? item.description : LK.library_video_desc_fallback.tr);
+        (item.description.isNotEmpty
+            ? item.description
+            : LK.library_video_desc_fallback.tr);
     final rawDate = _details?.publishedOn ?? item.date;
     final displayDate = formatDateString(rawDate, fallback: '');
 
-    final videoSurface = _buildVideoSurface(isLandscapeNow, displayTitle);
+    final youtubeId = _isYoutubeFile
+        ? _extractYouTubeId(_playableVideoUrl)
+        : null;
+    final videoSurface = (youtubeId != null && youtubeId.isNotEmpty)
+        ? YoutubeScreen(
+            key: ValueKey('yt_$youtubeId'),
+            youtubeVideoID: youtubeId,
+            width: double.infinity,
+            height: 225.h,
+          )
+        : _buildVideoSurface(_currentVideoTitle);
 
-    return PopScope(
-      canPop: !isLandscapeNow,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && isLandscapeNow) {
-          _toggleOrientation();
-        }
-      },
-      child: Scaffold(
-        backgroundColor: isLandscapeNow ? Colors.black : AppColors.sfBackground,
-        appBar: isLandscapeNow
-            ? null
-            : AppBar(
-                title: Text(displayTitle),
+    return Scaffold(
+      backgroundColor: AppColors.sfBackground,
+      appBar: AppBar(title: Text(displayTitle)),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (_isLoadingDetails)
+              LinearProgressIndicator(
+                color: AppColors.primary,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                minHeight: 2.h,
               ),
-        body: isLandscapeNow
-            ? Container(
-                color: Colors.black,
-                width: double.infinity,
-                height: double.infinity,
-                child: videoSurface,
-              )
-            : SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_isLoadingDetails)
-                      LinearProgressIndicator(
-                        color: AppColors.primary,
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-                        minHeight: 2.h,
-                      ),
 
-                    // Video Player Surface
-                    videoSurface,
+            // Video Player Surface
+            videoSurface,
 
-                    // "About this video" Section
-                    _buildAboutSection(displayDescription, displayDate),
+            // "About this video" Section
+            _buildAboutSection(displayDescription, displayDate),
 
-                    // Multiple Video Files / Episodes Section
-                    _buildFilesSection(),
+            // Multiple Video Files / Episodes Section
+            _buildFilesSection(),
 
-                    if (item.relatedVideos.isNotEmpty) ...[
-                      const Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
-                      _buildRelatedSection(),
-                    ],
-                    SizedBox(height: 16.h),
-                  ],
-                ),
-              ),
+            if (item.relatedVideos.isNotEmpty) ...[
+              const Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
+              _buildRelatedSection(),
+            ],
+            SizedBox(height: 16.h),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildVideoSurface(bool isLandscape, [String? title]) {
+  Widget _buildVideoSurface([String? title]) {
     final displayTitle =
         title ?? (_details?.title ?? item.videoTitle ?? item.title);
     final targetUrl = _playableVideoUrl;
@@ -404,7 +425,7 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
     if (targetUrl.isEmpty) {
       return Container(
         width: double.infinity,
-        height: isLandscape ? double.infinity : 225.h,
+        height: 225.h,
         color: Colors.black,
         child: Center(
           child: Column(
@@ -440,8 +461,7 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
 
     return Container(
       width: double.infinity,
-      height: isLandscape ? double.infinity : 225.h,
-      color: Colors.black,
+      height: 225.h,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _toggleControls,
@@ -531,280 +551,147 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
                   ignoring: !_showControls,
                   child: Stack(
                     children: [
-                      // Dark gradient background for readability
-                      Container(color: Colors.black.withValues(alpha: 0.35)),
-
-                      // Top Bar (Back button in landscape + Video title)
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isLandscape ? 20 : 12.w,
-                            vertical: isLandscape ? 12 : 8.h,
-                          ),
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.black87, Colors.transparent],
-                            ),
-                          ),
-                          child: SafeArea(
-                            bottom: false,
-                            child: Row(
-                              children: [
-                                if (isLandscape) ...[
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.arrow_back,
-                                      color: Colors.white,
-                                    ),
-                                    onPressed: _toggleOrientation,
-                                  ),
-                                  const SizedBox(width: 6),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    displayTitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.titleSmall.copyWith(
-                                      color: Colors.white,
-                                      fontSize: isLandscape ? 14.5 : 13.5.sp,
-                                      fontWeight: FontWeight.w700,
-                                      shadows: const [
-                                        Shadow(
-                                          color: Colors.black87,
-                                          blurRadius: 6,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Center Controls: Rewind 10s | Play/Pause/Replay | Forward 10s
+                      // Center Controls: Play/Pause/Replay
                       Center(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // 10s Rewind
-                            IconButton(
-                              iconSize: isLandscape ? 36 : 30.sp,
-                              color: Colors.white,
-                              onPressed: () => _seekRelative(-10),
-                              icon: const Icon(Icons.replay_10_rounded),
-                              tooltip: 'Rewind 10s',
-                            ),
-                            SizedBox(width: isLandscape ? 40 : 28.w),
-
-                            // Play / Pause / Replay Center Button
-                            GestureDetector(
-                              onTap: _togglePlayPause,
-                              child: Container(
-                                width: isLandscape ? 58 : 52.r,
-                                height: isLandscape ? 58 : 52.r,
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.65),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white70,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Icon(
-                                  isEnded
-                                      ? Icons.replay_rounded
-                                      : (isPlaying
-                                            ? Icons.pause_rounded
-                                            : Icons.play_arrow_rounded),
-                                  color: Colors.white,
-                                  size: isLandscape ? 34 : 32.sp,
-                                ),
+                        child: GestureDetector(
+                          onTap: _togglePlayPause,
+                          child: Container(
+                            width: 52.r,
+                            height: 52.r,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.65),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white70,
+                                width: 1.5,
                               ),
                             ),
-                            SizedBox(width: isLandscape ? 40 : 28.w),
-
-                            // 10s Forward
-                            IconButton(
-                              iconSize: isLandscape ? 36 : 30.sp,
+                            child: Icon(
+                              isEnded
+                                  ? Icons.replay_rounded
+                                  : (isPlaying
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded),
                               color: Colors.white,
-                              onPressed: () => _seekRelative(10),
-                              icon: const Icon(Icons.forward_10_rounded),
-                              tooltip: 'Forward 10s',
+                              size: 32.sp,
                             ),
-                          ],
+                          ),
                         ),
                       ),
 
-                      // Bottom Bar: Progress Scrubber, Timestamps, Speed, Mute, Fullscreen
+                      // Bottom Bar: Title + Timer + Mute above Progress Scrubber
                       Positioned(
-                        bottom: 0,
+                        bottom: 20,
                         left: 0,
                         right: 0,
-                        child: Container(
-                          padding: EdgeInsets.fromLTRB(
-                            isLandscape ? 20 : 12.w,
-                            10.h,
-                            isLandscape ? 20 : 12.w,
-                            isLandscape ? 12.h : 6.h,
-                          ),
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [Colors.black87, Colors.transparent],
-                            ),
-                          ),
-                          child: SafeArea(
-                            top: false,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // Slider Track
-                                SliderTheme(
-                                  data: SliderTheme.of(context).copyWith(
-                                    trackHeight: 3.h,
-                                    thumbShape: RoundSliderThumbShape(
-                                      enabledThumbRadius: 6.r,
-                                    ),
-                                    overlayShape: RoundSliderOverlayShape(
-                                      overlayRadius: 14.r,
-                                    ),
-                                    activeTrackColor: AppColors.primary,
-                                    inactiveTrackColor: Colors.white24,
-                                    thumbColor: AppColors.primary,
-                                    overlayColor: AppColors.primary.withValues(
-                                      alpha: 0.2,
+                        child: SafeArea(
+                          top: false,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      displayTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.titleSmall.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 13.5.sp,
+                                        fontWeight: FontWeight.w700,
+                                        shadows: const [
+                                          Shadow(
+                                            color: Colors.black87,
+                                            blurRadius: 6,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  child: Slider(
-                                    min: 0.0,
-                                    max:
-                                        _totalDuration.inMilliseconds
-                                                .toDouble() >
-                                            0
-                                        ? _totalDuration.inMilliseconds
-                                              .toDouble()
-                                        : 1.0,
-                                    value: _isDraggingSeekBar
-                                        ? _dragPositionMs.clamp(
-                                            0.0,
-                                            _totalDuration.inMilliseconds
-                                                .toDouble(),
-                                          )
-                                        : _currentPosition.inMilliseconds
-                                              .toDouble()
-                                              .clamp(
-                                                0.0,
-                                                _totalDuration.inMilliseconds
-                                                    .toDouble(),
-                                              ),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        _isDraggingSeekBar = true;
-                                        _dragPositionMs = val;
-                                        _currentPosition = Duration(
-                                          milliseconds: val.toInt(),
-                                        );
-                                      });
-                                      _controlsTimer?.cancel();
-                                    },
-                                    onChangeEnd: (val) {
-                                      _isDraggingSeekBar = false;
-                                      _videoController?.seekTo(
-                                        Duration(milliseconds: val.toInt()),
+                                  SizedBox(width: 10.w),
+                                  Text(
+                                    '${_formatTime(_currentPosition)} / ${_formatTime(_totalDuration)}',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.5.sp,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  IconButton(
+                                    iconSize: 20.sp,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(
+                                      _isMuted
+                                          ? Icons.volume_off_rounded
+                                          : Icons.volume_up_rounded,
+                                      color: Colors.white,
+                                    ),
+                                    onPressed: _toggleMute,
+                                    tooltip: _isMuted ? 'Unmute' : 'Mute',
+                                  ),
+                                ],
+                              ).paddingSymmetric(horizontal: 20.w),
+                              SliderTheme(
+                                data: SliderTheme.of(context).copyWith(
+                                  trackHeight: 3.h,
+                                  thumbShape: RoundSliderThumbShape(
+                                    enabledThumbRadius: 6.r,
+                                  ),
+                                  overlayShape: RoundSliderOverlayShape(
+                                    overlayRadius: 6.r,
+                                  ),
+                                  activeTrackColor: AppColors.primary,
+                                  inactiveTrackColor: Colors.white24,
+                                  thumbColor: AppColors.primary,
+                                  overlayColor: AppColors.primary.withValues(
+                                    alpha: 0.2,
+                                  ),
+                                ),
+                                child: Slider(
+                                  min: 0.0,
+                                  max:
+                                      _totalDuration.inMilliseconds.toDouble() >
+                                          0
+                                      ? _totalDuration.inMilliseconds.toDouble()
+                                      : 1.0,
+                                  value: _isDraggingSeekBar
+                                      ? _dragPositionMs.clamp(
+                                          0.0,
+                                          _totalDuration.inMilliseconds
+                                              .toDouble(),
+                                        )
+                                      : _currentPosition.inMilliseconds
+                                            .toDouble()
+                                            .clamp(
+                                              0.0,
+                                              _totalDuration.inMilliseconds
+                                                  .toDouble(),
+                                            ),
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _isDraggingSeekBar = true;
+                                      _dragPositionMs = val;
+                                      _currentPosition = Duration(
+                                        milliseconds: val.toInt(),
                                       );
-                                      _resetControlsTimer();
-                                    },
-                                  ),
+                                    });
+                                    _controlsTimer?.cancel();
+                                  },
+                                  onChangeEnd: (val) {
+                                    _isDraggingSeekBar = false;
+                                    _videoController?.seekTo(
+                                      Duration(milliseconds: val.toInt()),
+                                    );
+                                    _resetControlsTimer();
+                                  },
                                 ),
-
-                                // Bottom Row Controls
-                                Row(
-                                  children: [
-                                    // Timestamp: 01:23 / 10:45
-                                    Text(
-                                      '${_formatTime(_currentPosition)} / ${_formatTime(_totalDuration)}',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: isLandscape ? 12.5 : 11.5.sp,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const Spacer(),
-
-                                    // Playback Speed Button (1x, 1.25x, 1.5x...)
-                                    InkWell(
-                                      onTap: _cycleSpeed,
-                                      borderRadius: BorderRadius.circular(6.r),
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 6.w,
-                                          vertical: 2.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.15,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            6.r,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${_speeds[_speedIndex]}x',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 11.sp,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(width: 8.w),
-
-                                    // Mute / Unmute Button
-                                    IconButton(
-                                      iconSize: isLandscape ? 22 : 20.sp,
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      icon: Icon(
-                                        _isMuted
-                                            ? Icons.volume_off_rounded
-                                            : Icons.volume_up_rounded,
-                                        color: Colors.white,
-                                      ),
-                                      onPressed: _toggleMute,
-                                      tooltip: _isMuted ? 'Unmute' : 'Mute',
-                                    ),
-                                    SizedBox(width: 12.w),
-
-                                    // Fullscreen / Exit Fullscreen Button
-                                    IconButton(
-                                      iconSize: isLandscape ? 23 : 21.sp,
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      icon: Icon(
-                                        isLandscape
-                                            ? Icons.fullscreen_exit_rounded
-                                            : Icons.fullscreen_rounded,
-                                        color: Colors.white,
-                                      ),
-                                      onPressed: _toggleOrientation,
-                                      tooltip: isLandscape
-                                          ? 'Exit Fullscreen'
-                                          : 'Fullscreen',
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                              ).paddingSymmetric(horizontal: 10.w),
+                            ],
                           ),
                         ),
                       ),
@@ -857,8 +744,8 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
               final titleText = file.caption?.isNotEmpty == true
                   ? file.caption!
                   : (file.fileName?.isNotEmpty == true
-                      ? file.fileName!
-                      : '${LK.library_video_item_fallback.tr} ${idx + 1}');
+                        ? file.fileName!
+                        : '${LK.library_video_item_fallback.tr} ${idx + 1}');
               final dur = LibraryController.formatDuration(
                 file.durationSeconds,
               );
@@ -898,28 +785,71 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
                       padding: EdgeInsets.all(10.r),
                       child: Row(
                         children: [
-                          Container(
-                            width: 70.w,
-                            height: 48.h,
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : const Color(
-                                      0xFFD4973B,
-                                    ).withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(10.r),
-                            ),
-                            child: Center(
-                              child: Icon(
-                                isSelected
-                                    ? Icons.play_arrow_rounded
-                                    : Icons.smart_display_rounded,
-                                size: 26.sp,
-                                color: isSelected
-                                    ? Colors.white
-                                    : const Color(0xFF8D4708),
-                              ),
-                            ),
+                          Builder(
+                            builder: (context) {
+                              final rawThumb =
+                                  (file.thumbnailPath ?? '').toString().trim();
+                              final thumbUrl = rawThumb.isNotEmpty
+                                  ? LibraryController.resolveMediaUrl(rawThumb)
+                                  : '';
+                              final placeholder = Container(
+                                width: 70.w,
+                                height: 48.h,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : const Color(
+                                          0xFFD4973B,
+                                        ).withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(10.r),
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    isSelected
+                                        ? Icons.play_arrow_rounded
+                                        : Icons.smart_display_rounded,
+                                    size: 26.sp,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : const Color(0xFF8D4708),
+                                  ),
+                                ),
+                              );
+
+                              if (thumbUrl.isEmpty) {
+                                return placeholder;
+                              }
+
+                              return SizedBox(
+                                width: 70.w,
+                                height: 48.h,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      CachedImg(
+                                        url: thumbUrl,
+                                        fit: BoxFit.cover,
+                                        errorWidget: (_, __, ___) =>
+                                            placeholder,
+                                      ),
+                                      if (isSelected)
+                                        Container(
+                                          color: Colors.black38,
+                                          child: Center(
+                                            child: Icon(
+                                              Icons.play_arrow_rounded,
+                                              size: 26.sp,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           SizedBox(width: 14.w),
 
@@ -1144,7 +1074,9 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
                           width: 80.w,
                           height: 54.h,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD4973B).withValues(alpha: 0.2),
+                            color: const Color(
+                              0xFFD4973B,
+                            ).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(10.r),
                           ),
                           child: Center(
