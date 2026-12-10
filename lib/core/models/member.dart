@@ -49,11 +49,17 @@ class Member {
     this.twitterUrl,
     this.profilePhotoFullUrl,
     this.gotraName,
+    this.motherName,
     this.motherFatherName,
     this.motherStateName,
     this.motherDistrictName,
     this.motherTalukaName,
     this.motherAreaName,
+    this.fatherName,
+    this.fatherStateName,
+    this.fatherDistrictName,
+    this.fatherTalukaName,
+    this.fatherAreaName,
     this.occupationTypeName,
     this.occupationName,
     this.otherOccupation,
@@ -91,6 +97,10 @@ class Member {
     this.motherDistrictId,
     this.motherTalukaId,
     this.motherAreaId,
+    this.fatherStateId,
+    this.fatherDistrictId,
+    this.fatherTalukaId,
+    this.fatherAreaId,
     this.signId,
     this.signName,
     this.issameAddressasMyFamilyHeadAddress,
@@ -197,11 +207,17 @@ class Member {
       twitterUrl: getString('twitterUrl'),
       profilePhotoFullUrl: fullProfileUrl,
       gotraName: getString('gotraName', 'gotra', 'gotra_name', 'Gotra'),
+      motherName: getString('motherName', 'MotherName'),
       motherFatherName: getString('motherFatherName', 'MotherFatherName'),
       motherStateName: getString('motherStateName', 'MotherStateName'),
       motherDistrictName: getString('motherDistrictName', 'MotherDistrictName'),
       motherTalukaName: getString('motherTalukaName', 'MotherTalukaName'),
       motherAreaName: getString('motherAreaName', 'MotherAreaName'),
+      fatherName: getString('fatherName', 'FatherName'),
+      fatherStateName: getString('fatherStateName', 'FatherStateName'),
+      fatherDistrictName: getString('fatherDistrictName', 'FatherDistrictName'),
+      fatherTalukaName: getString('fatherTalukaName', 'FatherTalukaName'),
+      fatherAreaName: getString('fatherAreaName', 'FatherAreaName'),
       occupationTypeName: getString('occupationTypeName'),
       occupationName: getString('occupationName', 'occupation'),
       otherOccupation: getString('otherOccupation'),
@@ -252,6 +268,12 @@ class Member {
       motherTalukaId:
           (json['motherTalukaId'] ?? json['MotherTalukaId']) as int?,
       motherAreaId: (json['motherAreaId'] ?? json['MotherAreaId']) as int?,
+      fatherStateId: (json['fatherStateId'] ?? json['FatherStateId']) as int?,
+      fatherDistrictId:
+          (json['fatherDistrictId'] ?? json['FatherDistrictId']) as int?,
+      fatherTalukaId:
+          (json['fatherTalukaId'] ?? json['FatherTalukaId']) as int?,
+      fatherAreaId: (json['fatherAreaId'] ?? json['FatherAreaId']) as int?,
       signId: (json['signId'] ?? json['SignId']) as int?,
       signName: getString('signName', 'SignName'),
       issameAddressasMyFamilyHeadAddress:
@@ -311,11 +333,17 @@ class Member {
   final String? twitterUrl;
   final String? profilePhotoFullUrl;
   final String? gotraName;
+  final String? motherName;
   final String? motherFatherName;
   final String? motherStateName;
   final String? motherDistrictName;
   final String? motherTalukaName;
   final String? motherAreaName;
+  final String? fatherName;
+  final String? fatherStateName;
+  final String? fatherDistrictName;
+  final String? fatherTalukaName;
+  final String? fatherAreaName;
   final String? occupationTypeName;
   final String? occupationName;
   final String? otherOccupation;
@@ -353,6 +381,10 @@ class Member {
   final int? motherDistrictId;
   final int? motherTalukaId;
   final int? motherAreaId;
+  final int? fatherStateId;
+  final int? fatherDistrictId;
+  final int? fatherTalukaId;
+  final int? fatherAreaId;
   final int? signId;
   final String? signName;
   final bool? issameAddressasMyFamilyHeadAddress;
@@ -399,6 +431,20 @@ class Member {
 
   String get name => fullName;
   String get gender => genderName ?? '';
+
+  bool get isMarriedFemale {
+    final g = (genderName ?? '').trim().toLowerCase();
+    final isFemale = g == 'female' || g == 'સ્ત્રી' || g == 'f';
+    if (!isFemale) return false;
+    final m = (maritalStatusName ?? '').trim().toLowerCase();
+    final isUnmarried =
+        m.contains('unmarried') ||
+        m.contains('અપરિણીત') ||
+        m.contains('single') ||
+        m.contains('સિંગલ');
+    if (isUnmarried) return false;
+    return m.contains('married') || m.contains('પરિણીત');
+  }
   String get occupation => occupationName ?? occupationTypeName ?? '';
   String get area => occupationAreaName ?? '';
   String get gotra => gotraName ?? '';
@@ -446,6 +492,17 @@ class Member {
       'isLookingforMarriage': isLookingforMarriage,
       'educationName': educationName,
       'gotraName': gotraName,
+      'motherName': motherName,
+      'motherFatherName': motherFatherName,
+      'fatherName': fatherName,
+      'fatherStateId': fatherStateId,
+      'fatherDistrictId': fatherDistrictId,
+      'fatherTalukaId': fatherTalukaId,
+      'fatherAreaId': fatherAreaId,
+      'fatherStateName': fatherStateName,
+      'fatherDistrictName': fatherDistrictName,
+      'fatherTalukaName': fatherTalukaName,
+      'fatherAreaName': fatherAreaName,
       'jobPositionName': jobPositionName,
       'companyName': companyName,
       'businessName': businessName,

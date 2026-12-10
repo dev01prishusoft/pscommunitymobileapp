@@ -40,6 +40,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
   late final PersonalInfoController personalInfo;
   late final ContactController contactInfo;
   late final WorkInfoController workInfo;
+  bool _isPopulatingMember = false;
 
   @override
   void onInit() {
@@ -51,6 +52,12 @@ class ProfileFormController extends GetxController with FormStateMixin {
     editRequestCommentCtrl.addListener(
       () => editRequestComment.value = editRequestCommentCtrl.text,
     );
+
+    everAll([personalInfo.gender, personalInfo.maritalStatus], (_) {
+      if (!_isPopulatingMember && !isMarriedFemale) {
+        clearFatherDetails();
+      }
+    });
 
     loadAllDropdowns();
   }
@@ -121,6 +128,26 @@ class ProfileFormController extends GetxController with FormStateMixin {
     return s.contains('married') || s.contains('પરિણીત');
   }
 
+  bool get isGenderFemale {
+    final g = gender.value.trim().toLowerCase();
+    return g == 'female' || g == 'સ્ત્રી' || g == 'f';
+  }
+
+  bool get isMarriedFemale {
+    final female = isGenderFemale;
+    final married = isMaritalStatusMarried;
+    return female && married;
+  }
+
+  void clearFatherDetails() {
+    personalInfo.fatherName.value = '';
+    personalInfo.fatherNameCtrl.clear();
+    personalInfo.fatherState.value = '';
+    personalInfo.fatherDistrict.value = '';
+    personalInfo.fatherTaluka.value = '';
+    personalInfo.fatherArea.value = '';
+  }
+
   bool get shouldHideLookingForMarriage {
     if (isMaritalStatusMarried) return true;
     final s = maritalStatus.value.trim().toLowerCase();
@@ -137,7 +164,9 @@ class ProfileFormController extends GetxController with FormStateMixin {
   Rxn<int> get selectedMemberId => personalInfo.selectedFamilyMemberId;
   Rxn<int> get memberId => personalInfo.selectedFamilyMemberId;
   RxBool get isLoadingFamilyMembers => personalInfo.isLoadingFamilyMembers;
+  RxString get motherName => personalInfo.motherName;
   RxString get motherFatherName => personalInfo.motherFatherName;
+  RxString get fatherName => personalInfo.fatherName;
   RxString get gotra => personalInfo.gotra;
   RxString get mothersGotra => personalInfo.mothersGotra;
   RxBool get openToMarriage => personalInfo.openToMarriage;
@@ -151,8 +180,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
   RxDouble get uploadProgress => personalInfo.uploadProgress;
   TextEditingController get memberNoCtrl => personalInfo.memberNoCtrl;
   TextEditingController get tobCtrl => personalInfo.tobCtrl;
+  TextEditingController get motherNameCtrl => personalInfo.motherNameCtrl;
   TextEditingController get motherFatherNameCtrl =>
       personalInfo.motherFatherNameCtrl;
+  TextEditingController get fatherNameCtrl => personalInfo.fatherNameCtrl;
   TextEditingController get firstNameCtrl => personalInfo.firstNameCtrl;
   TextEditingController get middleNameCtrl => personalInfo.middleNameCtrl;
   TextEditingController get lastNameCtrl => personalInfo.lastNameCtrl;
@@ -463,6 +494,34 @@ class ProfileFormController extends GetxController with FormStateMixin {
       m.motherAreaId,
     );
     addDropdown(
+      'FatherStateId',
+      personalInfo.fatherState,
+      workInfo.globalStateIdMap,
+      m.fatherStateName,
+      m.fatherStateId,
+    );
+    addDropdown(
+      'FatherDistrictId',
+      personalInfo.fatherDistrict,
+      workInfo.globalDistrictIdMap,
+      m.fatherDistrictName,
+      m.fatherDistrictId,
+    );
+    addDropdown(
+      'FatherTalukaId',
+      personalInfo.fatherTaluka,
+      workInfo.globalTalukaIdMap,
+      m.fatherTalukaName,
+      m.fatherTalukaId,
+    );
+    addDropdown(
+      'FatherAreaId',
+      personalInfo.fatherArea,
+      workInfo.globalAreaIdMap,
+      m.fatherAreaName,
+      m.fatherAreaId,
+    );
+    addDropdown(
       'signId',
       personalInfo.sign,
       personalInfo.signIdMap,
@@ -484,9 +543,19 @@ class ProfileFormController extends GetxController with FormStateMixin {
     }
 
     addIfChanged(
+      'MotherName',
+      personalInfo.motherName.value.trim(),
+      m.motherName ?? '',
+    );
+    addIfChanged(
       'MotherFatherName',
       personalInfo.motherFatherName.value,
       m.motherFatherName ?? '',
+    );
+    addIfChanged(
+      'FatherName',
+      isMarriedFemale ? personalInfo.fatherName.value.trim() : '',
+      m.fatherName ?? '',
     );
     addIfChanged(
       'IsLookingforMarriage',
@@ -914,6 +983,17 @@ class ProfileFormController extends GetxController with FormStateMixin {
         workInfo.workArea.value != (_currentMember!.occupationAreaName ?? '');
   }
 
+  bool get hasFatherAddressChanged {
+    if (_currentMember == null) return true;
+    return personalInfo.fatherState.value !=
+            (_currentMember!.fatherStateName ?? '') ||
+        personalInfo.fatherDistrict.value !=
+            (_currentMember!.fatherDistrictName ?? '') ||
+        personalInfo.fatherTaluka.value !=
+            (_currentMember!.fatherTalukaName ?? '') ||
+        personalInfo.fatherArea.value != (_currentMember!.fatherAreaName ?? '');
+  }
+
   bool get hasContactAddressChanged {
     final currentAddrJson = jsonEncode(
       contactInfo.addresses.map((e) => e.toJson()).toList(),
@@ -922,13 +1002,18 @@ class ProfileFormController extends GetxController with FormStateMixin {
   }
 
   void loadFromMember(Member m) {
-    _currentMember = m;
-    personalInfo.loadFromMember(m);
-    contactInfo.loadFromMember(m);
-    workInfo.loadFromMember(m);
+    _isPopulatingMember = true;
+    try {
+      _currentMember = m;
+      personalInfo.loadFromMember(m);
+      contactInfo.loadFromMember(m);
+      workInfo.loadFromMember(m);
 
-    isMemberLoaded = true;
-    _checkAndTakeSnapshot();
+      isMemberLoaded = true;
+      _checkAndTakeSnapshot();
+    } finally {
+      _isPopulatingMember = false;
+    }
 
     final headId = (m.isHead == true)
         ? m.memberId
@@ -1772,6 +1857,11 @@ class ProfileFormController extends GetxController with FormStateMixin {
       if (_currentMember!.motherStateId != null) {
         await _resolveMotherLocations(_currentMember!);
       }
+      if (_currentMember!.fatherStateId != null && isMarriedFemale) {
+        await _resolveFatherLocations(_currentMember!);
+      } else if (!isMarriedFemale) {
+        clearFatherDetails();
+      }
       if (_currentMember!.signId != null) {
         final id = _currentMember!.signId;
         for (final entry in personalInfo.signIdMap.entries) {
@@ -1945,32 +2035,79 @@ class ProfileFormController extends GetxController with FormStateMixin {
   }
 
   Future<void> _resolveMotherLocations(Member m) async {
+    await _resolveParentLocationChain(
+      stateId: m.motherStateId,
+      districtId: m.motherDistrictId,
+      talukaId: m.motherTalukaId,
+      areaId: m.motherAreaId,
+      stateTarget: personalInfo.motherState,
+      districtTarget: personalInfo.motherDistrict,
+      talukaTarget: personalInfo.motherTaluka,
+      areaTarget: personalInfo.motherArea,
+      stateKey: 'MotherStateId',
+      districtKey: 'MotherDistrictId',
+      talukaKey: 'MotherTalukaId',
+      areaKey: 'MotherAreaId',
+    );
+  }
+
+  Future<void> _resolveFatherLocations(Member m) async {
+    await _resolveParentLocationChain(
+      stateId: m.fatherStateId,
+      districtId: m.fatherDistrictId,
+      talukaId: m.fatherTalukaId,
+      areaId: m.fatherAreaId,
+      stateTarget: personalInfo.fatherState,
+      districtTarget: personalInfo.fatherDistrict,
+      talukaTarget: personalInfo.fatherTaluka,
+      areaTarget: personalInfo.fatherArea,
+      stateKey: 'FatherStateId',
+      districtKey: 'FatherDistrictId',
+      talukaKey: 'FatherTalukaId',
+      areaKey: 'FatherAreaId',
+    );
+  }
+
+  Future<void> _resolveParentLocationChain({
+    required int? stateId,
+    required int? districtId,
+    required int? talukaId,
+    required int? areaId,
+    required RxString stateTarget,
+    required RxString districtTarget,
+    required RxString talukaTarget,
+    required RxString areaTarget,
+    required String stateKey,
+    required String districtKey,
+    required String talukaKey,
+    required String areaKey,
+  }) async {
     try {
-      if (m.motherStateId != null) {
+      if (stateId != null) {
         String? stateName;
         for (final entry in workInfo.globalStateIdMap.entries) {
-          if (entry.value == m.motherStateId) {
+          if (entry.value == stateId) {
             stateName = entry.key;
             break;
           }
         }
         if (stateName == null) {
           for (final entry in workInfo.workStateIdMap.entries) {
-            if (entry.value == m.motherStateId) {
+            if (entry.value == stateId) {
               stateName = entry.key;
               break;
             }
           }
         }
-        if (stateName != null) personalInfo.motherState.value = stateName;
+        if (stateName != null) stateTarget.value = stateName;
       }
 
-      if (personalInfo.motherState.value.isEmpty) return;
+      if (stateTarget.value.isEmpty) return;
 
-      if (m.motherDistrictId != null) {
+      if (districtId != null) {
         final list = <String>[].obs;
         await workInfo.fetchDropdown(
-          '/district/dropdown?stateId=${m.motherStateId}',
+          '/district/dropdown?stateId=$stateId',
           list,
           [],
           idMap: workInfo.globalDistrictIdMap,
@@ -1978,32 +2115,32 @@ class ProfileFormController extends GetxController with FormStateMixin {
         );
         String? districtName;
         for (final entry in workInfo.globalDistrictIdMap.entries) {
-          if (entry.value == m.motherDistrictId) {
+          if (entry.value == districtId) {
             districtName = entry.key;
             break;
           }
         }
         if (districtName != null) {
-          personalInfo.motherDistrict.value = districtName;
+          districtTarget.value = districtName;
           workInfo.addressDistrictCache.putIfAbsent(
-            personalInfo.motherState.value,
+            stateTarget.value,
             () => <String>[].obs,
           );
-          if (!workInfo.addressDistrictCache[personalInfo.motherState.value]!
+          if (!workInfo.addressDistrictCache[stateTarget.value]!
               .contains(districtName)) {
-            workInfo.addressDistrictCache[personalInfo.motherState.value]!.add(
+            workInfo.addressDistrictCache[stateTarget.value]!.add(
               districtName,
             );
           }
         }
       }
 
-      if (personalInfo.motherDistrict.value.isEmpty) return;
+      if (districtTarget.value.isEmpty) return;
 
-      if (m.motherTalukaId != null) {
+      if (talukaId != null) {
         final list = <String>[].obs;
         await workInfo.fetchDropdown(
-          '/taluka/dropdown?districtId=${m.motherDistrictId}',
+          '/taluka/dropdown?districtId=$districtId',
           list,
           [],
           idMap: workInfo.globalTalukaIdMap,
@@ -2011,32 +2148,32 @@ class ProfileFormController extends GetxController with FormStateMixin {
         );
         String? talukaName;
         for (final entry in workInfo.globalTalukaIdMap.entries) {
-          if (entry.value == m.motherTalukaId) {
+          if (entry.value == talukaId) {
             talukaName = entry.key;
             break;
           }
         }
         if (talukaName != null) {
-          personalInfo.motherTaluka.value = talukaName;
+          talukaTarget.value = talukaName;
           workInfo.addressTalukaCache.putIfAbsent(
-            personalInfo.motherDistrict.value,
+            districtTarget.value,
             () => <String>[].obs,
           );
-          if (!workInfo.addressTalukaCache[personalInfo.motherDistrict.value]!
+          if (!workInfo.addressTalukaCache[districtTarget.value]!
               .contains(talukaName)) {
-            workInfo.addressTalukaCache[personalInfo.motherDistrict.value]!.add(
+            workInfo.addressTalukaCache[districtTarget.value]!.add(
               talukaName,
             );
           }
         }
       }
 
-      if (personalInfo.motherTaluka.value.isEmpty) return;
+      if (talukaTarget.value.isEmpty) return;
 
-      if (m.motherAreaId != null) {
+      if (areaId != null) {
         final list = <String>[].obs;
         await workInfo.fetchDropdown(
-          '/Area/dropdown?talukaId=${m.motherTalukaId}',
+          '/Area/dropdown?talukaId=$talukaId',
           list,
           [],
           idMap: workInfo.globalAreaIdMap,
@@ -2044,20 +2181,20 @@ class ProfileFormController extends GetxController with FormStateMixin {
         );
         String? areaName;
         for (final entry in workInfo.globalAreaIdMap.entries) {
-          if (entry.value == m.motherAreaId) {
+          if (entry.value == areaId) {
             areaName = entry.key;
             break;
           }
         }
         if (areaName != null) {
-          personalInfo.motherArea.value = areaName;
+          areaTarget.value = areaName;
           workInfo.addressAreaCache.putIfAbsent(
-            personalInfo.motherTaluka.value,
+            talukaTarget.value,
             () => <String>[].obs,
           );
-          if (!workInfo.addressAreaCache[personalInfo.motherTaluka.value]!
+          if (!workInfo.addressAreaCache[talukaTarget.value]!
               .contains(areaName)) {
-            workInfo.addressAreaCache[personalInfo.motherTaluka.value]!.add(
+            workInfo.addressAreaCache[talukaTarget.value]!.add(
               areaName,
             );
           }
@@ -2067,15 +2204,13 @@ class ProfileFormController extends GetxController with FormStateMixin {
       CrashReporter.recordError(
         e,
         stack,
-        reason: 'ProfileFormController._loadMotherLocationDropdowns failed',
+        reason: 'ProfileFormController._resolveParentLocationChain failed',
       );
     } finally {
-      _initialDropdownValues['MotherStateId'] = personalInfo.motherState.value;
-      _initialDropdownValues['MotherDistrictId'] =
-          personalInfo.motherDistrict.value;
-      _initialDropdownValues['MotherTalukaId'] =
-          personalInfo.motherTaluka.value;
-      _initialDropdownValues['MotherAreaId'] = personalInfo.motherArea.value;
+      _initialDropdownValues[stateKey] = stateTarget.value;
+      _initialDropdownValues[districtKey] = districtTarget.value;
+      _initialDropdownValues[talukaKey] = talukaTarget.value;
+      _initialDropdownValues[areaKey] = areaTarget.value;
     }
   }
 
@@ -2300,8 +2435,29 @@ class ProfileFormController extends GetxController with FormStateMixin {
               personalInfo.motherArea.value,
               workInfo.globalAreaIdMap,
             );
+            formDataMap['MotherName'] = personalInfo.motherNameCtrl.text.trim();
             formDataMap['MotherFatherName'] =
                 personalInfo.motherFatherNameCtrl.text;
+            if (isMarriedFemale) {
+              formDataMap['FatherName'] = personalInfo.fatherNameCtrl.text
+                  .trim();
+              formDataMap['FatherStateId'] = getId(
+                personalInfo.fatherState.value,
+                workInfo.globalStateIdMap,
+              );
+              formDataMap['FatherDistrictId'] = getId(
+                personalInfo.fatherDistrict.value,
+                workInfo.globalDistrictIdMap,
+              );
+              formDataMap['FatherTalukaId'] = getId(
+                personalInfo.fatherTaluka.value,
+                workInfo.globalTalukaIdMap,
+              );
+              formDataMap['FatherAreaId'] = getId(
+                personalInfo.fatherArea.value,
+                workInfo.globalAreaIdMap,
+              );
+            }
             formDataMap['signId'] = getId(
               personalInfo.sign.value,
               personalInfo.signIdMap,

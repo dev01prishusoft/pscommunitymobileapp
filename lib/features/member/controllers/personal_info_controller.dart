@@ -138,6 +138,7 @@ class PersonalInfoController extends GetxController {
   final isActive = true.obs;
   final isFamilyHead = false.obs;
   final relation = ''.obs;
+  final motherName = ''.obs;
   final motherFatherName = ''.obs;
   final gotra = ''.obs;
   final mothersGotra = ''.obs;
@@ -145,6 +146,11 @@ class PersonalInfoController extends GetxController {
   final motherDistrict = ''.obs;
   final motherTaluka = ''.obs;
   final motherArea = ''.obs;
+  final fatherName = ''.obs;
+  final fatherState = ''.obs;
+  final fatherDistrict = ''.obs;
+  final fatherTaluka = ''.obs;
+  final fatherArea = ''.obs;
   final openToMarriage = false.obs;
   final relatedToMemberName = ''.obs;
   final ownLand = false.obs;
@@ -159,7 +165,9 @@ class PersonalInfoController extends GetxController {
 
   late final TextEditingController memberNoCtrl;
   late final TextEditingController tobCtrl;
+  late final TextEditingController motherNameCtrl;
   late final TextEditingController motherFatherNameCtrl;
+  late final TextEditingController fatherNameCtrl;
   late final TextEditingController firstNameCtrl;
   late final TextEditingController middleNameCtrl;
   late final TextEditingController lastNameCtrl;
@@ -179,7 +187,9 @@ class PersonalInfoController extends GetxController {
     super.onInit();
     memberNoCtrl = TextEditingController();
     tobCtrl = TextEditingController();
+    motherNameCtrl = TextEditingController();
     motherFatherNameCtrl = TextEditingController();
+    fatherNameCtrl = TextEditingController();
     firstNameCtrl = TextEditingController();
     middleNameCtrl = TextEditingController();
     lastNameCtrl = TextEditingController();
@@ -196,8 +206,14 @@ class PersonalInfoController extends GetxController {
 
     memberNoCtrl.addListener(() => memberNo.value = memberNoCtrl.text);
     tobCtrl.addListener(_onTobChanged);
+    motherNameCtrl.addListener(
+      () => motherName.value = motherNameCtrl.text,
+    );
     motherFatherNameCtrl.addListener(
       () => motherFatherName.value = motherFatherNameCtrl.text,
+    );
+    fatherNameCtrl.addListener(
+      () => fatherName.value = fatherNameCtrl.text,
     );
     firstNameCtrl.addListener(() => firstName.value = firstNameCtrl.text);
     middleNameCtrl.addListener(() => middleName.value = middleNameCtrl.text);
@@ -227,7 +243,9 @@ class PersonalInfoController extends GetxController {
   void onClose() {
     memberNoCtrl.dispose();
     tobCtrl.dispose();
+    motherNameCtrl.dispose();
     motherFatherNameCtrl.dispose();
+    fatherNameCtrl.dispose();
     firstNameCtrl.dispose();
     middleNameCtrl.dispose();
     lastNameCtrl.dispose();
@@ -275,12 +293,18 @@ class PersonalInfoController extends GetxController {
       maritalStatus.value = m.maritalStatusName ?? '';
       bloodGroup.value = m.bloodGroupName ?? '';
       sign.value = m.signName ?? '';
+      motherName.value = m.motherName ?? '';
       motherFatherName.value = m.motherFatherName ?? '';
       gotra.value = m.gotraName ?? '';
       motherState.value = m.motherStateName ?? '';
       motherDistrict.value = m.motherDistrictName ?? '';
       motherTaluka.value = m.motherTalukaName ?? '';
       motherArea.value = m.motherAreaName ?? '';
+      fatherName.value = m.fatherName ?? '';
+      fatherState.value = m.fatherStateName ?? '';
+      fatherDistrict.value = m.fatherDistrictName ?? '';
+      fatherTaluka.value = m.fatherTalukaName ?? '';
+      fatherArea.value = m.fatherAreaName ?? '';
       openToMarriage.value = m.isLookingforMarriage ?? false;
       ownLand.value = m.isOwnLand ?? false;
       ownHouse.value = m.isOwnHouse ?? false;
@@ -298,7 +322,9 @@ class PersonalInfoController extends GetxController {
 
       memberNoCtrl.text = memberNo.value;
       tobCtrl.text = tob.value;
+      motherNameCtrl.text = motherName.value;
       motherFatherNameCtrl.text = motherFatherName.value;
+      fatherNameCtrl.text = fatherName.value;
       firstNameCtrl.text = firstName.value;
       middleNameCtrl.text = middleName.value;
       lastNameCtrl.text = lastName.value;

@@ -501,6 +501,30 @@ class _MemberDetailsSection extends StatelessWidget {
             controller.formatMotherFather(member),
             isExpandable: true,
           ),
+          if (member.isMarriedFemale) ...[
+            SizedBox(height: 16.h),
+            _buildDetailRow(
+              _buildGridItem(
+                Icons.person_outline,
+                LK.fatherName.tr,
+                (member.fatherName != null &&
+                        member.fatherName!.trim().isNotEmpty)
+                    ? member.fatherName!.trim()
+                    : LK.na.tr,
+                isExpandable: true,
+              ),
+              _buildGridItem(
+                Iconsax.location_copy,
+                LK.fathersArea.tr,
+                (member.fatherAreaName != null &&
+                        member.fatherAreaName!.trim().isNotEmpty)
+                    ? member.fatherAreaName!.trim()
+                    : LK.na.tr,
+                isExpandable: true,
+              ),
+              isLast: true,
+            ),
+          ],
         ],
       ),
     );

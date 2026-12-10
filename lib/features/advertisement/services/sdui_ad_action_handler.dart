@@ -20,7 +20,6 @@ class SduiAdActionHandler {
     String source = 'card',
   }) async {
     if (!action.isExecutable) return;
-    print(action.type);
     if (action.type == SduiActionType.inAppDetail) {
       final hasTitle = action.title?.trim().isNotEmpty ?? false;
       final hasMessage = action.message?.trim().isNotEmpty ?? false;

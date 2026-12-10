@@ -396,6 +396,11 @@ class LK {
   static const String mothersDistrict = "Mother's District";
   static const String mothersTaluka = "Mother's Taluka";
   static const String mothersArea = "Mother's Area";
+  static const String fatherName = "Father's Name";
+  static const String fathersState = "Father's State";
+  static const String fathersDistrict = "Father's District";
+  static const String fathersTaluka = "Father's Taluka";
+  static const String fathersArea = "Father's Area";
   static const String occupationArea = 'Occupation Area';
   static const String ownHouse = 'Own House';
   static const String ownLand = 'Own Land';

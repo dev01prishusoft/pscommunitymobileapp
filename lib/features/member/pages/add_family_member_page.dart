@@ -162,6 +162,9 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
         navigateBack: false,
       );
       if (!success || !mounted) return;
+      if (_currentStep == 0 && controller.editingMemberId != null) {
+        await controller.loadMemberForEdit(controller.editingMemberId!);
+      }
     }
 
     if (!isLastStep) {
@@ -1397,6 +1400,181 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                   'MotherAreaId',
                   idMap: controller.workInfo.globalAreaIdMap,
                 ),
+              );
+            }),
+            Obx(() {
+              if (!controller.isMarriedFemale) {
+                return const SizedBox.shrink();
+              }
+              final stateList = controller.workStateList;
+              final fatherStateVal = controller.personalInfo.fatherState.value;
+              final displayStateList =
+                  (fatherStateVal.isNotEmpty &&
+                      !stateList.contains(fatherStateVal))
+                  ? [fatherStateVal, ...stateList]
+                  : stateList;
+              final districtList = controller.getAddressDistricts(
+                fatherStateVal,
+              );
+              final fatherDistrictVal =
+                  controller.personalInfo.fatherDistrict.value;
+              final displayDistrictList =
+                  (fatherDistrictVal.isNotEmpty &&
+                      !districtList.contains(fatherDistrictVal))
+                  ? [fatherDistrictVal, ...districtList]
+                  : districtList;
+              final talukaList = controller.getAddressTalukas(
+                fatherDistrictVal,
+              );
+              final fatherTalukaVal =
+                  controller.personalInfo.fatherTaluka.value;
+              final displayTalukaList =
+                  (fatherTalukaVal.isNotEmpty &&
+                      !talukaList.contains(fatherTalukaVal))
+                  ? [fatherTalukaVal, ...talukaList]
+                  : talukaList;
+              final areaList = controller.getAddressAreas(fatherTalukaVal);
+              final fatherAreaVal = controller.personalInfo.fatherArea.value;
+              final displayAreaList =
+                  (fatherAreaVal.isNotEmpty &&
+                      !areaList.contains(fatherAreaVal))
+                  ? [fatherAreaVal, ...areaList]
+                  : areaList;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppSpacing.vM,
+                  AppFormTextField(
+                    controller: controller.fatherNameCtrl,
+                    label: LK.fatherName.tr,
+                    prefixIcon: const Icon(Icons.person_outline),
+                    maxLength: 100,
+                    updateStatus: controller.getUpdateStatus('FatherName'),
+                  ),
+                  AppSpacing.vM,
+                  AppFormDropdown<String>(
+                    value: fatherStateVal.isNotEmpty ? fatherStateVal : null,
+                    isRequired: false,
+                    items: displayStateList
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e,
+                            child: Text(
+                              e,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        controller.personalInfo.fatherState.value = v;
+                        controller.personalInfo.fatherDistrict.value = '';
+                        controller.personalInfo.fatherTaluka.value = '';
+                        controller.personalInfo.fatherArea.value = '';
+                        controller.getAddressDistricts(v);
+                      }
+                    },
+                    label: LK.fathersState.tr,
+                    updateStatus: controller.getUpdateStatus(
+                      'FatherStateId',
+                      idMap: controller.workInfo.globalStateIdMap,
+                    ),
+                  ),
+                  AppSpacing.vM,
+                  AppFormDropdown<String>(
+                    value: displayDistrictList.contains(fatherDistrictVal)
+                        ? fatherDistrictVal
+                        : null,
+                    isRequired: fatherStateVal.isNotEmpty,
+                    requiredErrorMessage: "Please select Father's District",
+                    items: displayDistrictList
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e,
+                            child: Text(
+                              e,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        controller.personalInfo.fatherDistrict.value = v;
+                        controller.personalInfo.fatherTaluka.value = '';
+                        controller.personalInfo.fatherArea.value = '';
+                        controller.getAddressTalukas(v);
+                      }
+                    },
+                    label: LK.fathersDistrict.tr,
+                    updateStatus: controller.getUpdateStatus(
+                      'FatherDistrictId',
+                      idMap: controller.workInfo.globalDistrictIdMap,
+                    ),
+                  ),
+                  AppSpacing.vM,
+                  AppFormDropdown<String>(
+                    value: fatherTalukaVal.isNotEmpty ? fatherTalukaVal : null,
+                    isRequired: fatherStateVal.isNotEmpty,
+                    requiredErrorMessage: "Please select Father's Taluka",
+                    items: displayTalukaList
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e,
+                            child: Text(
+                              e,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        controller.personalInfo.fatherTaluka.value = v;
+                        controller.personalInfo.fatherArea.value = '';
+                        controller.getAddressAreas(v);
+                      }
+                    },
+                    label: LK.fathersTaluka.tr,
+                    updateStatus: controller.getUpdateStatus(
+                      'FatherTalukaId',
+                      idMap: controller.workInfo.globalTalukaIdMap,
+                    ),
+                  ),
+                  AppSpacing.vM,
+                  AppFormDropdown<String>(
+                    value: fatherAreaVal.isNotEmpty ? fatherAreaVal : null,
+                    isRequired: fatherStateVal.isNotEmpty,
+                    requiredErrorMessage: "Please select Father's Area",
+                    items: displayAreaList
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e,
+                            child: Text(
+                              e,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        controller.personalInfo.fatherArea.value = v;
+                      }
+                    },
+                    label: LK.fathersArea.tr,
+                    updateStatus: controller.getUpdateStatus(
+                      'FatherAreaId',
+                      idMap: controller.workInfo.globalAreaIdMap,
+                    ),
+                  ),
+                ],
               );
             }),
             AppSpacing.vM,
