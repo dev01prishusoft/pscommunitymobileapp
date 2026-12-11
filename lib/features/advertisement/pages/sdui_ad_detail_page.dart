@@ -96,7 +96,7 @@ class _SduiAdDetailPageState extends State<SduiAdDetailPage> {
     }
     return CachedImg(
       url: item.src,
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
       width: double.infinity,
     );
   }

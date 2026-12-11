@@ -1467,7 +1467,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     label: LK.fathersState.tr,
                     updateStatus: controller.getUpdateStatus(
                       'FatherStateId',
-                      idMap: controller.workInfo.globalStateIdMap,
+                      idMap: controller.workInfo.workStateIdMap,
                     ),
                   ),
                   AppSpacing.vM,

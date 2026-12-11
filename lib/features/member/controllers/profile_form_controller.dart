@@ -420,6 +420,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
       Map<String, int> idMap,
       String? originalName, [
       int? originalId,
+      Map<String, int>? fallbackIdMap,
     ]) {
       final currentStr = rxStr.value;
 
@@ -431,9 +432,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
         final currentId = getId(
           currentStr,
           idMap,
-          key.toLowerCase().contains('sign')
-              ? PersonalInfoController.defaultSignIdMap
-              : null,
+          fallbackIdMap ??
+              (key.toLowerCase().contains('sign')
+                  ? PersonalInfoController.defaultSignIdMap
+                  : null),
         );
         if (currentId != null) {
           formDataMap[key] = currentId;
@@ -496,9 +498,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
     addDropdown(
       'FatherStateId',
       personalInfo.fatherState,
-      workInfo.globalStateIdMap,
+      workInfo.workStateIdMap,
       m.fatherStateName,
       m.fatherStateId,
+      workInfo.globalStateIdMap,
     );
     addDropdown(
       'FatherDistrictId',
@@ -506,6 +509,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
       workInfo.globalDistrictIdMap,
       m.fatherDistrictName,
       m.fatherDistrictId,
+      workInfo.workDistrictIdMap,
     );
     addDropdown(
       'FatherTalukaId',
@@ -513,6 +517,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
       workInfo.globalTalukaIdMap,
       m.fatherTalukaName,
       m.fatherTalukaId,
+      workInfo.workTalukaIdMap,
     );
     addDropdown(
       'FatherAreaId',
@@ -520,6 +525,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
       workInfo.globalAreaIdMap,
       m.fatherAreaName,
       m.fatherAreaId,
+      workInfo.workAreaIdMap,
     );
     addDropdown(
       'signId',
@@ -2003,6 +2009,11 @@ class ProfileFormController extends GetxController with FormStateMixin {
         personalInfo.motherDistrict.value;
     _initialDropdownValues['MotherTalukaId'] = personalInfo.motherTaluka.value;
     _initialDropdownValues['MotherAreaId'] = personalInfo.motherArea.value;
+    _initialDropdownValues['FatherStateId'] = personalInfo.fatherState.value;
+    _initialDropdownValues['FatherDistrictId'] =
+        personalInfo.fatherDistrict.value;
+    _initialDropdownValues['FatherTalukaId'] = personalInfo.fatherTaluka.value;
+    _initialDropdownValues['FatherAreaId'] = personalInfo.fatherArea.value;
     _initialDropdownValues['signId'] = personalInfo.sign.value;
     _initialDropdownValues['RelationTypeId'] = personalInfo.relation.value;
     _initialDropdownValues['OccupationTypeId'] = workInfo.occupationType.value;
@@ -2421,19 +2432,23 @@ class ProfileFormController extends GetxController with FormStateMixin {
             );
             formDataMap['MotherStateId'] = getId(
               personalInfo.motherState.value,
+              workInfo.workStateIdMap,
               workInfo.globalStateIdMap,
             );
             formDataMap['MotherDistrictId'] = getId(
               personalInfo.motherDistrict.value,
               workInfo.globalDistrictIdMap,
+              workInfo.workDistrictIdMap,
             );
             formDataMap['MotherTalukaId'] = getId(
               personalInfo.motherTaluka.value,
               workInfo.globalTalukaIdMap,
+              workInfo.workTalukaIdMap,
             );
             formDataMap['MotherAreaId'] = getId(
               personalInfo.motherArea.value,
               workInfo.globalAreaIdMap,
+              workInfo.workAreaIdMap,
             );
             formDataMap['MotherName'] = personalInfo.motherNameCtrl.text.trim();
             formDataMap['MotherFatherName'] =
@@ -2443,19 +2458,23 @@ class ProfileFormController extends GetxController with FormStateMixin {
                   .trim();
               formDataMap['FatherStateId'] = getId(
                 personalInfo.fatherState.value,
+                workInfo.workStateIdMap,
                 workInfo.globalStateIdMap,
               );
               formDataMap['FatherDistrictId'] = getId(
                 personalInfo.fatherDistrict.value,
                 workInfo.globalDistrictIdMap,
+                workInfo.workDistrictIdMap,
               );
               formDataMap['FatherTalukaId'] = getId(
                 personalInfo.fatherTaluka.value,
                 workInfo.globalTalukaIdMap,
+                workInfo.workTalukaIdMap,
               );
               formDataMap['FatherAreaId'] = getId(
                 personalInfo.fatherArea.value,
                 workInfo.globalAreaIdMap,
+                workInfo.workAreaIdMap,
               );
             }
             formDataMap['signId'] = getId(

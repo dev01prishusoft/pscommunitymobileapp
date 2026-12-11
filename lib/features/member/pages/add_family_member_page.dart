@@ -1487,7 +1487,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     label: LK.fathersState.tr,
                     updateStatus: controller.getUpdateStatus(
                       'FatherStateId',
-                      idMap: controller.workInfo.globalStateIdMap,
+                      idMap: controller.workInfo.workStateIdMap,
                     ),
                   ),
                   AppSpacing.vM,
