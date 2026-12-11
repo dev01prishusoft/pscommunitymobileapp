@@ -401,6 +401,13 @@ class LK {
   static const String fathersDistrict = "Father's District";
   static const String fathersTaluka = "Father's Taluka";
   static const String fathersArea = "Father's Area";
+  static const String mothersDistrictRequired = "Mother's District is required";
+  static const String mothersTalukaRequired = "Mother's Taluka is required";
+  static const String mothersAreaRequiredWhenStateSelected =
+      "Mother's Area is required when Mother's State is selected";
+  static const String selectFathersDistrict = "Please select Father's District";
+  static const String selectFathersTaluka = "Please select Father's Taluka";
+  static const String selectFathersArea = "Please select Father's Area";
   static const String occupationArea = 'Occupation Area';
   static const String ownHouse = 'Own House';
   static const String ownLand = 'Own Land';

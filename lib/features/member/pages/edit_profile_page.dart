@@ -122,7 +122,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<void> _saveAndContinue(bool hasChanges) async {
     if (_isFinishing) return;
-    if (_currentStep == 2 && controller.isMarriedFemale) {
+    if (_currentStep == 2 &&
+        (controller.isMarriedFemale ||
+            controller.personalInfo.motherState.value.isNotEmpty)) {
       final valid = controller.formKey.currentState?.validate() ?? true;
       if (!valid) return;
     }
@@ -1274,6 +1276,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     )
                     ? controller.personalInfo.motherDistrict.value
                     : null,
+                isRequired: controller.personalInfo.motherState.value.isNotEmpty,
+                requiredErrorMessage: LK.mothersDistrictRequired.tr,
                 items: districtList
                     .map(
                       (e) => DropdownMenuItem(
@@ -1316,9 +1320,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 value:
                     motherTalukaVal.isNotEmpty ? motherTalukaVal
                     : null,
-                isRequired:
-                    controller.hasMotherAddressChanged &&
-                    controller.personalInfo.motherDistrict.value.isNotEmpty,
+                isRequired: controller.personalInfo.motherState.value.isNotEmpty,
+                requiredErrorMessage: LK.mothersTalukaRequired.tr,
                 items: displayTalukaList
                     .map(
                       (e) => DropdownMenuItem(
@@ -1359,9 +1362,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 value:
                     motherAreaVal.isNotEmpty ? motherAreaVal
                     : null,
-                isRequired:
-                    controller.hasMotherAddressChanged &&
-                    controller.personalInfo.motherTaluka.value.isNotEmpty,
+                isRequired: controller.personalInfo.motherState.value.isNotEmpty,
+                requiredErrorMessage:
+                    LK.mothersAreaRequiredWhenStateSelected.tr,
                 items: displayAreaList
                     .map(
                       (e) => DropdownMenuItem(
@@ -1473,7 +1476,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         ? fatherDistrictVal
                         : null,
                     isRequired: fatherStateVal.isNotEmpty,
-                    requiredErrorMessage: "Please select Father's District",
+                    requiredErrorMessage: LK.selectFathersDistrict.tr,
                     items: displayDistrictList
                         .map(
                           (e) => DropdownMenuItem(
@@ -1504,7 +1507,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   AppFormDropdown<String>(
                     value: fatherTalukaVal.isNotEmpty ? fatherTalukaVal : null,
                     isRequired: fatherStateVal.isNotEmpty,
-                    requiredErrorMessage: "Please select Father's Taluka",
+                    requiredErrorMessage: LK.selectFathersTaluka.tr,
                     items: displayTalukaList
                         .map(
                           (e) => DropdownMenuItem(
@@ -1534,7 +1537,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   AppFormDropdown<String>(
                     value: fatherAreaVal.isNotEmpty ? fatherAreaVal : null,
                     isRequired: fatherStateVal.isNotEmpty,
-                    requiredErrorMessage: "Please select Father's Area",
+                    requiredErrorMessage: LK.selectFathersArea.tr,
                     items: displayAreaList
                         .map(
                           (e) => DropdownMenuItem(

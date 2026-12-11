@@ -1296,6 +1296,8 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     )
                     ? controller.personalInfo.motherDistrict.value
                     : null,
+                isRequired: controller.personalInfo.motherState.value.isNotEmpty,
+                requiredErrorMessage: LK.mothersDistrictRequired.tr,
                 items: districtList
                     .map(
                       (e) => DropdownMenuItem(
@@ -1338,6 +1340,8 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                 value:
                     motherTalukaVal.isNotEmpty ? motherTalukaVal
                     : null,
+                isRequired: controller.personalInfo.motherState.value.isNotEmpty,
+                requiredErrorMessage: LK.mothersTalukaRequired.tr,
                 items: displayTalukaList
                     .map(
                       (e) => DropdownMenuItem(
@@ -1378,6 +1382,9 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                 value:
                     motherAreaVal.isNotEmpty ? motherAreaVal
                     : null,
+                isRequired: controller.personalInfo.motherState.value.isNotEmpty,
+                requiredErrorMessage:
+                    LK.mothersAreaRequiredWhenStateSelected.tr,
                 items: displayAreaList
                     .map(
                       (e) => DropdownMenuItem(
@@ -1489,7 +1496,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                         ? fatherDistrictVal
                         : null,
                     isRequired: fatherStateVal.isNotEmpty,
-                    requiredErrorMessage: "Please select Father's District",
+                    requiredErrorMessage: LK.selectFathersDistrict.tr,
                     items: displayDistrictList
                         .map(
                           (e) => DropdownMenuItem(
@@ -1520,7 +1527,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                   AppFormDropdown<String>(
                     value: fatherTalukaVal.isNotEmpty ? fatherTalukaVal : null,
                     isRequired: fatherStateVal.isNotEmpty,
-                    requiredErrorMessage: "Please select Father's Taluka",
+                    requiredErrorMessage: LK.selectFathersTaluka.tr,
                     items: displayTalukaList
                         .map(
                           (e) => DropdownMenuItem(
@@ -1550,7 +1557,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                   AppFormDropdown<String>(
                     value: fatherAreaVal.isNotEmpty ? fatherAreaVal : null,
                     isRequired: fatherStateVal.isNotEmpty,
-                    requiredErrorMessage: "Please select Father's Area",
+                    requiredErrorMessage: LK.selectFathersArea.tr,
                     items: displayAreaList
                         .map(
                           (e) => DropdownMenuItem(
