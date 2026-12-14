@@ -7,7 +7,6 @@ import 'package:pscommunitymobileapp/features/auth/pages/reset_password_page.dar
 import 'package:pscommunitymobileapp/features/committee/pages/committee_details_page.dart';
 import 'package:pscommunitymobileapp/features/committee/pages/committee_members_page.dart';
 import 'package:pscommunitymobileapp/features/committee/pages/committees_page.dart';
-import 'package:pscommunitymobileapp/features/committee/pages/frompage_committee.dart';
 import 'package:pscommunitymobileapp/features/events/pages/events_page.dart';
 import 'package:pscommunitymobileapp/features/events/pages/event_details_page.dart';
 import 'package:pscommunitymobileapp/features/events/pages/event_registration_page.dart';
@@ -86,7 +85,6 @@ class AppRouter {
   static String samajSansthas = '/samaj-sansthas';
   static String notifications = '/notifications';
   static String frompageOccupation = '/frompageOccupation';
-  static String frompageCommittee = '/frompageCommittee';
   static String events = '/events';
   static String eventDetails = '/event-details';
   static String eventRegistration = '/event-registration';
@@ -261,11 +259,6 @@ class AppRouter {
       name: frompageOccupation,
       page: () => FromPageOccupation(),
       middlewares: [AuthGuard(), ModuleGuard(AppModule.occupation)],
-    ),
-    GetPage<void>(
-      name: frompageCommittee,
-      page: () => FromPageCommittee(),
-      middlewares: [AuthGuard()],
     ),
     GetPage<void>(
       name: events,

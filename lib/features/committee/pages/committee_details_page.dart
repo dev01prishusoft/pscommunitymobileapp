@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -11,9 +12,11 @@ import 'package:pscommunitymobileapp/core/theme/app_spacing.dart';
 import 'package:pscommunitymobileapp/core/utils/date_formatter.dart';
 import 'package:pscommunitymobileapp/core/utils/safe_launcher.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_state_view.dart';
+import 'package:pscommunitymobileapp/core/widgets/full_screen_image_viewer.dart';
 import 'package:pscommunitymobileapp/core/widgets/member_avatar.dart';
 import 'package:pscommunitymobileapp/core/models/committee_detail.dart';
 import 'package:pscommunitymobileapp/core/models/committee_node.dart';
+import 'package:pscommunitymobileapp/core/widgets/responsive_containers.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_scaffold.dart';
 import 'package:pscommunitymobileapp/features/committee/controllers/committee_controller.dart';
 
@@ -198,7 +201,7 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
                           : member.roleName;
                       return _buildMemberTile(
                         context,
-                        member.memberId,
+                        member,
                         member.name,
                         formatDateString(member.startDate, fallback: '-'),
                         formatDateString(member.endDate, fallback: '-'),
@@ -396,7 +399,7 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
 
   Widget _buildMemberTile(
     BuildContext context,
-    int memberId,
+    CommitteeMember member,
     String name,
     String since,
     String endDate,
@@ -418,12 +421,7 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
         border: Border.all(color: AppColors.grey.withValues(alpha: 0.08)),
       ),
       child: InkWell(
-        onTap: () {
-          Get.toNamed<void>(
-            AppRouter.frompageCommittee,
-            arguments: {'memberId': memberId},
-          );
-        },
+        onTap: () => _showMemberDetails(member),
         borderRadius: BorderRadius.circular(12.r),
         child: Padding(
           padding: EdgeInsets.all(12.r),
@@ -522,6 +520,302 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showMemberDetails(CommitteeMember member) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    AdaptiveBottomSheet.show<void>(
+      context: context,
+      isScrollControlled: true,
+      safeKeyboardInset: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SizedBox(width: 40),
+                  Text(
+                    LK.memberDetails.tr,
+                    style: AppTextStyles.titleLarge.copyWith(
+                      color: AppColors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Container(
+                      padding: EdgeInsets.all(4.r),
+                      decoration: BoxDecoration(
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close_rounded,
+                        color: AppColors.black,
+                        size: 18.r,
+                      ),
+                    ),
+                    onPressed: () => Get.back<void>(),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16.h),
+              GestureDetector(
+                onTap: () {
+                  if (member.imageUrl != null && member.imageUrl!.isNotEmpty) {
+                    Get.to(
+                      () => FullScreenImageViewer(
+                        imageUrl: member.imageUrl!,
+                        heroTag: 'committee_member_${member.hashCode}',
+                      ),
+                    );
+                  }
+                },
+                child: Hero(
+                  tag: 'committee_member_${member.hashCode}',
+                  child: MemberAvatar(
+                    imageUrl: member.imageUrl,
+                    fallbackName: member.name,
+                    radius: 44.r,
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                member.name,
+                style: AppTextStyles.headlineLarge.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 6.h),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Text(
+                  member.roleTypeName.trim().isEmpty
+                      ? member.roleName
+                      : '${member.roleName} (${member.roleTypeName})',
+                  style: AppTextStyles.titleSmall.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.grey.withValues(alpha: 0.02),
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(
+                    color: AppColors.grey.withValues(alpha: 0.08),
+                  ),
+                ),
+                padding: EdgeInsets.all(16.r),
+                child: Column(
+                  children: [
+                    _buildDetailsItem(
+                      Icons.account_balance_rounded,
+                      LK.committeeInfo.tr,
+                      node.name,
+                    ),
+                    Divider(
+                      height: 24.h,
+                      thickness: 0.5,
+                      color: AppColors.grey.withValues(alpha: 0.1),
+                    ),
+                    _buildDetailsItem(
+                      Icons.assignment_ind_rounded,
+                      LK.role.tr,
+                      member.roleName,
+                    ),
+                    if (member.nativePlace != null &&
+                        member.nativePlace!.trim().isNotEmpty) ...[
+                      Divider(
+                        height: 24.h,
+                        thickness: 0.5,
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                      ),
+                      _buildDetailsItem(
+                        Iconsax.location_copy,
+                        LK.Native_Place.tr,
+                        member.nativePlace!.trim(),
+                      ),
+                    ],
+                    if (member.mobileNumber != null &&
+                        member.mobileNumber!.trim().isNotEmpty) ...[
+                      Divider(
+                        height: 24.h,
+                        thickness: 0.5,
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                      ),
+                      _buildDetailsItem(
+                        Icons.phone_rounded,
+                        LK.mobileNoLabel.tr,
+                        member.mobileNumber!.trim(),
+                        onTap: () => SafeLauncher.open(
+                          'tel:${member.mobileNumber!.trim()}',
+                        ),
+                      ),
+                    ],
+                    if (member.emailAddress != null &&
+                        member.emailAddress!.trim().isNotEmpty) ...[
+                      Divider(
+                        height: 24.h,
+                        thickness: 0.5,
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                      ),
+                      _buildDetailsItem(
+                        Icons.email_rounded,
+                        LK.email.tr,
+                        member.emailAddress!.trim(),
+                        onTap: () => SafeLauncher.open(
+                          'mailto:${member.emailAddress!.trim()}',
+                        ),
+                      ),
+                    ],
+                    if (member.reportsToName != null &&
+                        member.reportsToName!.isNotEmpty) ...[
+                      Divider(
+                        height: 24.h,
+                        thickness: 0.5,
+                        color: AppColors.grey.withValues(alpha: 0.1),
+                      ),
+                      _buildDetailsItem(
+                        Icons.supervisor_account_rounded,
+                        LK.reportsToColon.tr.replaceAll(':', '').trim(),
+                        member.reportsToName!,
+                      ),
+                    ],
+                    Divider(
+                      height: 24.h,
+                      thickness: 0.5,
+                      color: AppColors.grey.withValues(alpha: 0.1),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildDetailsItem(
+                            Icons.calendar_today_rounded,
+                            LK.startDateLabel.tr,
+                            formatDateString(member.startDate, fallback: '-'),
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: _buildDetailsItem(
+                            Icons.event_busy_rounded,
+                            LK.endDateLabel.tr,
+                            formatDateString(member.endDate, fallback: '-'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 24.h),
+              ElevatedButton(
+                onPressed: () {
+                  Get.back<void>();
+                  Get.toNamed<void>(
+                    AppRouter.memberProfile,
+                    arguments: {'memberId': member.memberId},
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  minimumSize: Size(double.infinity, 50.h),
+                  backgroundColor: AppColors.primary,
+                  elevation: 2,
+                  shadowColor: AppColors.primary.withValues(alpha: 0.3),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.account_circle_outlined,
+                      color: AppColors.white,
+                      size: 22.r,
+                    ),
+                    SizedBox(width: 10.w),
+                    Text(
+                      LK.viewProfile.tr,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailsItem(
+    IconData icon,
+    String title,
+    String value, {
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: EdgeInsets.all(6.r),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.06),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 16.r),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.grey,
+                    fontSize: 10,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  value,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: onTap != null ? AppColors.blue : AppColors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

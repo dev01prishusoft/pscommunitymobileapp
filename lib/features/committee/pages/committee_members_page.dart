@@ -486,7 +486,7 @@ class _CommitteeMembersPageState extends State<CommitteeMembersPage> {
                 onPressed: () {
                   Get.back<void>();
                   Get.toNamed<void>(
-                    AppRouter.frompageCommittee,
+                    AppRouter.memberProfile,
                     arguments: {'memberId': member.memberId},
                   );
                 },
