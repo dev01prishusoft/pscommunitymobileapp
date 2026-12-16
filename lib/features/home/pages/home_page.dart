@@ -1328,7 +1328,6 @@ class _NotificationMenu extends StatelessWidget {
         return const SizedBox.shrink();
       }
       return IconButton(
-        tooltip: 'Community Notice Channel',
         icon: Icon(
           Iconsax.notification_copy,
           color: AppColors.primary,

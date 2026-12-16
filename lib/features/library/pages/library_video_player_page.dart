@@ -632,7 +632,6 @@ class _LibraryVideoPlayerPageState extends State<LibraryVideoPlayerPage> {
                                       color: Colors.white,
                                     ),
                                     onPressed: _toggleMute,
-                                    tooltip: _isMuted ? 'Unmute' : 'Mute',
                                   ),
                                 ],
                               ).paddingSymmetric(horizontal: 20.w),

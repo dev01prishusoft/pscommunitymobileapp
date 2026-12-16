@@ -148,7 +148,6 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
         actions: [
           Obx(
             () => IconButton(
-              tooltip: 'Filter & Search',
               onPressed: _openFilterDialog,
               icon: Stack(
                 clipBehavior: Clip.none,

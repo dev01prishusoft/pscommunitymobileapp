@@ -88,7 +88,6 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
         actions: [
           IconButton(
             icon: const Icon(Iconsax.notification_copy),
-            tooltip: 'Notice Channel View',
             onPressed: () {
               Get.to<void>(() => const NoticeChannelPage());
             },
@@ -509,7 +508,6 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                       size: 18.sp,
                                       color: AppColors.neutral,
                                     ),
-                                    tooltip: 'Edit Scheduled Notice',
                                     visualDensity: VisualDensity.compact,
                                   ),
                                   IconButton(
@@ -519,7 +517,6 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                       size: 18.sp,
                                       color: AppColors.error,
                                     ),
-                                    tooltip: 'Delete Notice',
                                     visualDensity: VisualDensity.compact,
                                   ),
                                 ],
