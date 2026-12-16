@@ -4,16 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
-import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import 'package:pscommunitymobileapp/core/localization/localization_service.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
-import 'package:pscommunitymobileapp/core/network/api_client.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/utils/secure_storage_service.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
 import 'package:pscommunitymobileapp/features/home/controllers/share_controller.dart';
 import 'package:pscommunitymobileapp/core/models/app_link_model.dart';
-import 'package:pscommunitymobileapp/core/models/member_notification.dart';
 import 'package:pscommunitymobileapp/core/module_permission/module_permission.dart';
 import 'package:pscommunitymobileapp/core/services/push_notification_service.dart';
 import 'package:pscommunitymobileapp/core/services/check_updated_version.dart';
@@ -109,7 +106,6 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   }
 
   String version = '';
-  final RxInt unreadNotificationCount = 0.obs;
 
   @override
   void onInit() {
@@ -120,7 +116,6 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     if (Get.isRegistered<ModulePermissionService>()) {
       Get.find<ModulePermissionService>().fetchMyModules();
     }
-    fetchUnreadNotificationCount();
 
     if (Get.isRegistered<PushNotificationService>()) {
       Get.find<PushNotificationService>().requestNotificationPermissions();
@@ -144,38 +139,6 @@ class HomeController extends GetxController with WidgetsBindingObserver {
       if (Get.isRegistered<ModulePermissionService>()) {
         await Get.find<ModulePermissionService>().fetchMyModules();
       }
-      await fetchUnreadNotificationCount();
-    }
-  }
-
-  Future<void> fetchUnreadNotificationCount() async {
-    try {
-      if (Get.isRegistered<ModulePermissionService>()) {
-        if (!ModulePermissionService.to.isAccessible(
-          AppModule.dailyNotification,
-        )) {
-          unreadNotificationCount.value = 0;
-          return;
-        }
-      }
-      final apiClient = Get.find<ApiClient>();
-      final result = await apiClient.getPaginated<MemberNotification>(
-        ApiEndpoints.notifications,
-        queryParameters: {'Page': 1, 'PageSize': 1},
-        listKey: 'data',
-        fromJsonT: (json) =>
-            MemberNotification.fromJson(json as Map<String, dynamic>),
-      );
-
-      if (result.isSuccess) {
-        unreadNotificationCount.value = result.dataOrNull?.unreadCount ?? 0;
-      }
-    } catch (e, stack) {
-      CrashReporter.recordError(
-        e,
-        stack,
-        reason: 'HomeController.fetchUnreadNotificationsCount failed',
-      );
     }
   }
 

@@ -38,10 +38,6 @@ import 'package:pscommunitymobileapp/features/support/pages/support_page.dart';
 import 'package:pscommunitymobileapp/features/samaj/controllers/samaj_sanstha_controller.dart';
 import 'package:pscommunitymobileapp/features/samaj/repositories/samaj_repository_impl.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
-import 'package:pscommunitymobileapp/features/notification/pages/notifications_page.dart';
-import 'package:pscommunitymobileapp/features/notification/controllers/notification_controller.dart';
-import 'package:pscommunitymobileapp/features/notification/repositories/notification_repository_impl.dart';
-import 'package:pscommunitymobileapp/core/services/notification_navigation_service.dart';
 import 'package:pscommunitymobileapp/core/widgets/network_error_page.dart';
 import 'package:pscommunitymobileapp/features/advertisement/pages/sdui_ad_preview_page.dart';
 import 'package:pscommunitymobileapp/features/library/pages/library_categories_page.dart';
@@ -83,7 +79,6 @@ class AppRouter {
   static String addFamilyMember = '/add-family-member';
   static String addedMembers = '/added-members';
   static String samajSansthas = '/samaj-sansthas';
-  static String notifications = '/notifications';
   static String frompageOccupation = '/frompageOccupation';
   static String events = '/events';
   static String eventDetails = '/event-details';
@@ -238,22 +233,6 @@ class AppRouter {
         );
       }),
       middlewares: [AuthGuard()],
-    ),
-    GetPage<void>(
-      name: notifications,
-      page: () => NotificationsPage(),
-      binding: BindingsBuilder<dynamic>(() {
-        Get.lazyPut<NotificationNavigationService>(
-          () => NotificationNavigationService(),
-        );
-        Get.lazyPut<NotificationController>(
-          () => NotificationController(
-            NotificationRepositoryImpl(Get.find<ApiClient>()),
-            Get.find<NotificationNavigationService>(),
-          ),
-        );
-      }),
-      middlewares: [AuthGuard(), ModuleGuard(AppModule.dailyNotification)],
     ),
     GetPage<void>(
       name: frompageOccupation,

@@ -13,6 +13,7 @@ class TokenPair {
     this.isDefaultPassword = false,
     this.primaryColor,
     this.secondaryColor,
+    this.isSamajAdmin = false,
   });
   final String? accessToken;
   final String? refreshToken;
@@ -20,6 +21,7 @@ class TokenPair {
   final bool isDefaultPassword;
   final String? primaryColor;
   final String? secondaryColor;
+  final bool isSamajAdmin;
 }
 
 class TokenManager {
@@ -37,6 +39,7 @@ class TokenManager {
   static final _mobileKey = 'user_mobile';
   static final _primaryColorKey = 'primary_color';
   static final _secondaryColorKey = 'secondary_color';
+  static final _isSamajAdminKey = 'is_samaj_admin';
 
   Future<void> bootstrap() async {
     try {
@@ -48,6 +51,7 @@ class TokenManager {
         _storage.read(_deviceUniqueKey),
         _storage.read(_primaryColorKey),
         _storage.read(_secondaryColorKey),
+        _storage.read(_isSamajAdminKey),
       ]);
       authState.value = TokenPair(
         accessToken: results[0],
@@ -56,6 +60,7 @@ class TokenManager {
         deviceUniqueId: results[4],
         primaryColor: results[5],
         secondaryColor: results[6],
+        isSamajAdmin: results[7] == 'true',
       );
     } catch (e, stack) {
       CrashReporter.recordError(
@@ -75,6 +80,7 @@ class TokenManager {
     String? deviceUniqueId,
     String? primaryColor,
     String? secondaryColor,
+    bool? isSamajAdmin,
   }) async {
     try {
       final futures = <Future<void>>[
@@ -95,6 +101,9 @@ class TokenManager {
       if (secondaryColor != null) {
         futures.add(_storage.write(_secondaryColorKey, secondaryColor));
       }
+      if (isSamajAdmin != null) {
+        futures.add(_storage.write(_isSamajAdminKey, isSamajAdmin.toString()));
+      }
       await Future.wait(futures);
 
       authState.value = TokenPair(
@@ -104,6 +113,7 @@ class TokenManager {
         deviceUniqueId: deviceUniqueId ?? authState.value.deviceUniqueId,
         primaryColor: primaryColor ?? authState.value.primaryColor,
         secondaryColor: secondaryColor ?? authState.value.secondaryColor,
+        isSamajAdmin: isSamajAdmin ?? authState.value.isSamajAdmin,
       );
     } catch (_) {
       rethrow;
@@ -137,10 +147,13 @@ class TokenManager {
       deviceUniqueId: authState.value.deviceUniqueId,
       primaryColor: authState.value.primaryColor,
       secondaryColor: authState.value.secondaryColor,
+      isSamajAdmin: authState.value.isSamajAdmin,
     );
   }
 
   bool get isDefaultPassword => authState.value.isDefaultPassword;
+
+  bool get isSamajAdmin => authState.value.isSamajAdmin;
 
   String? get accessToken => authState.value.accessToken;
   String? get refreshToken => authState.value.refreshToken;

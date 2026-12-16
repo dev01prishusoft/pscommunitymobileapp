@@ -52,6 +52,9 @@ import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_ser
 import 'package:pscommunitymobileapp/features/library/controllers/library_controller.dart';
 import 'package:pscommunitymobileapp/features/library/repositories/library_repository.dart';
 import 'package:pscommunitymobileapp/features/library/repositories/library_repository_impl.dart';
+import 'package:pscommunitymobileapp/features/notice_board/controllers/notice_board_controller.dart';
+import 'package:pscommunitymobileapp/features/notice_board/repositories/notice_board_repository.dart';
+import 'package:pscommunitymobileapp/features/notice_board/repositories/notice_board_repository_impl.dart';
 
 class DI {
   static Future<void> bootstrap() async {
@@ -185,6 +188,13 @@ class DI {
         final libraryRepository = LibraryRepositoryImpl(apiClient);
         Get.lazyPut<LibraryRepository>(() => libraryRepository, fenix: true);
         Get.lazyPut(() => LibraryController(libraryRepository), fenix: true);
+
+        final noticeBoardRepository = NoticeBoardRepositoryImpl(apiClient);
+        Get.lazyPut<NoticeBoardRepository>(
+          () => noticeBoardRepository,
+          fenix: true,
+        );
+        Get.lazyPut(() => NoticeBoardController(noticeBoardRepository), fenix: true);
 
         if (authState.isAuthenticated.value) {
           unawaited(samajController.fetchAll());

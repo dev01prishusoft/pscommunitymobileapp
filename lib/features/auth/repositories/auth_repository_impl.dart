@@ -55,6 +55,7 @@ class AuthRepositoryImpl implements AuthRepository {
           deviceUniqueId: tokens.deviceUniqueId,
           primaryColor: tokens.primaryColor,
           secondaryColor: tokens.secondaryColor,
+          isSamajAdmin: tokens.isSamajAdmin,
         );
         return Success(tokens);
       } catch (e) {
@@ -115,6 +116,7 @@ class AuthRepositoryImpl implements AuthRepository {
           deviceUniqueId: tokens.deviceUniqueId,
           primaryColor: tokens.primaryColor,
           secondaryColor: tokens.secondaryColor,
+          isSamajAdmin: tokens.isSamajAdmin,
         );
         return Success(tokens);
       } catch (e) {
@@ -208,6 +210,11 @@ class AuthRepositoryImpl implements AuthRepository {
         .map((item) => ModulePermissionModel.fromJson(Map<String, dynamic>.from(item as Map)))
         .toList();
 
+    final rawIsSamajAdmin =
+        authData['isSamajAdmin'] ?? authData['user']?['isSamajAdmin'];
+    final isSamajAdmin = rawIsSamajAdmin == true ||
+        rawIsSamajAdmin?.toString().toLowerCase() == 'true';
+
     return AuthTokens(
       accessToken: accessToken,
       refreshToken: refreshToken,
@@ -223,6 +230,7 @@ class AuthRepositoryImpl implements AuthRepository {
       primaryColor: authData['primaryColor']?.toString(),
       secondaryColor: authData['secondaryColor']?.toString(),
       modules: parsedModules,
+      isSamajAdmin: isSamajAdmin,
     );
   }
 }

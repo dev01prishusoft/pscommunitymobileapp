@@ -20,6 +20,7 @@ class AuthTokens {
     this.primaryColor,
     this.secondaryColor,
     this.modules,
+    this.isSamajAdmin = false,
   });
   final String accessToken;
   final String refreshToken;
@@ -35,4 +36,5 @@ class AuthTokens {
   final String? primaryColor;
   final String? secondaryColor;
   final List<ModulePermissionModel>? modules;
+  final bool isSamajAdmin;
 }

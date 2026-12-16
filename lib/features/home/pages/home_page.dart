@@ -13,11 +13,14 @@ import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/module_permission/module_permission.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
+import 'package:pscommunitymobileapp/core/utils/token_manager.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_drawer.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_primary_button.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_webview_page.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
+import 'package:pscommunitymobileapp/features/notice_board/pages/notice_board_page.dart';
+import 'package:pscommunitymobileapp/features/notice_board/pages/notice_channel_page.dart';
 
 import 'package:pscommunitymobileapp/features/advertisement/services/sdui_ad_service.dart';
 import 'package:pscommunitymobileapp/features/advertisement/widgets/sdui_ad_slot.dart';
@@ -95,9 +98,6 @@ class _HomePageState extends State<HomePage> with RouteAware {
     _drawerUserController.fetchUser();
     if (Get.isRegistered<ModulePermissionService>()) {
       Get.find<ModulePermissionService>().fetchMyModules();
-    }
-    if (Get.isRegistered<HomeController>()) {
-      Get.find<HomeController>().fetchUnreadNotificationCount();
     }
     if (Get.isRegistered<SduiAdService>()) {
       Get.find<SduiAdService>().fetchAdsForPlacement(
@@ -456,57 +456,71 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
             SizedBox(height: 16.h),
 
-            _buildSettingsGroup(
-              items: [
-                _SettingsTile(
-                  icon: Iconsax.people_copy,
-                  title: LK.addedMembers.tr,
-                  onTap: () => _onBottomNavTapped(1),
-                ),
-                _SettingsTile(
-                  icon: Iconsax.user_add_copy,
-                  title: LK.addFamilyMember.tr,
-                  onTap: () => Get.toNamed<void>(AppRouter.addFamilyMember),
-                ),
-                _SettingsTile(
-                  icon: Iconsax.search_normal_copy,
-                  title: LK.findMember.tr,
-                  onTap: () => Get.toNamed<void>(AppRouter.findMember),
-                ),
-                if (!Get.isRegistered<ModulePermissionService>() ||
-                    ModulePermissionService.to.isAccessible(
-                      AppModule.matrimonial,
-                    ))
+            Obx(() {
+              final isSamajAdmin =
+                  Get.isRegistered<TokenManager>() &&
+                  Get.find<TokenManager>().authState.value.isSamajAdmin;
+              return _buildSettingsGroup(
+                items: [
                   _SettingsTile(
-                    icon: Icons.wc_rounded,
-                    title: LK.marriage.tr,
-                    onTap: () => Get.toNamed<void>(AppRouter.marriage),
+                    icon: Iconsax.people_copy,
+                    title: LK.addedMembers.tr,
+                    onTap: () => _onBottomNavTapped(1),
                   ),
-                _SettingsTile(
-                  icon: Iconsax.calendar_copy,
-                  title: LK.events_title.tr,
-                  onTap: () => _onBottomNavTapped(2),
-                ),
-                if (!Get.isRegistered<ModulePermissionService>() ||
-                    ModulePermissionService.to.isAccessible(AppModule.library))
                   _SettingsTile(
-                    icon: Icons.menu_book_rounded,
-                    title: LK.library_categories_title.tr,
-                    onTap: () => Get.toNamed<void>(AppRouter.libraryCategories),
+                    icon: Iconsax.user_add_copy,
+                    title: LK.addFamilyMember.tr,
+                    onTap: () => Get.toNamed<void>(AppRouter.addFamilyMember),
                   ),
+                  _SettingsTile(
+                    icon: Iconsax.search_normal_copy,
+                    title: LK.findMember.tr,
+                    onTap: () => Get.toNamed<void>(AppRouter.findMember),
+                  ),
+                  if (!Get.isRegistered<ModulePermissionService>() ||
+                      ModulePermissionService.to.isAccessible(
+                        AppModule.matrimonial,
+                      ))
+                    _SettingsTile(
+                      icon: Icons.wc_rounded,
+                      title: LK.marriage.tr,
+                      onTap: () => Get.toNamed<void>(AppRouter.marriage),
+                    ),
+                  _SettingsTile(
+                    icon: Iconsax.calendar_copy,
+                    title: LK.events_title.tr,
+                    onTap: () => _onBottomNavTapped(2),
+                  ),
+                  if (!Get.isRegistered<ModulePermissionService>() ||
+                      ModulePermissionService.to.isAccessible(
+                        AppModule.library,
+                      ))
+                    _SettingsTile(
+                      icon: Icons.menu_book_rounded,
+                      title: LK.library_categories_title.tr,
+                      onTap: () =>
+                          Get.toNamed<void>(AppRouter.libraryCategories),
+                    ),
 
-                _SettingsTile(
-                  icon: Iconsax.buildings_copy,
-                  title: LK.samajSansthas.tr,
-                  onTap: () => Get.toNamed<void>(AppRouter.samajSansthas),
-                ),
-                _SettingsTile(
-                  icon: Icons.celebration_outlined,
-                  title: LK.advertisements.tr,
-                  onTap: () => Get.toNamed<void>(AppRouter.advertisementList),
-                ),
-              ],
-            ),
+                  _SettingsTile(
+                    icon: Iconsax.buildings_copy,
+                    title: LK.samajSansthas.tr,
+                    onTap: () => Get.toNamed<void>(AppRouter.samajSansthas),
+                  ),
+                  _SettingsTile(
+                    icon: Icons.celebration_outlined,
+                    title: LK.advertisements.tr,
+                    onTap: () => Get.toNamed<void>(AppRouter.advertisementList),
+                  ),
+                  if (isSamajAdmin)
+                    _SettingsTile(
+                      icon: Iconsax.clipboard_text_copy,
+                      title: 'Notice Board',
+                      onTap: () => Get.to<void>(() => const NoticeBoardPage()),
+                    ),
+                ],
+              );
+            }),
 
             SizedBox(height: 14.h),
 
@@ -646,7 +660,6 @@ class _HomePageState extends State<HomePage> with RouteAware {
           Get.find<SamajController>().fetchAll(),
           if (Get.isRegistered<ModulePermissionService>())
             Get.find<ModulePermissionService>().fetchMyModules(),
-          Get.find<HomeController>().fetchUnreadNotificationCount(),
           if (Get.isRegistered<SduiAdService>())
             SduiAdService.refreshRouteIfRegistered(
               AppRouter.home,
@@ -1297,64 +1310,21 @@ class _LanguageDropdown extends GetView<LocalizationService> {
   }
 }
 
-class _NotificationMenu extends GetView<HomeController> {
+class _NotificationMenu extends StatelessWidget {
   const _NotificationMenu();
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      if (Get.isRegistered<ModulePermissionService>()) {
-        final hasAccess = ModulePermissionService.to.isAccessible(
-          AppModule.dailyNotification,
-        );
-        if (!hasAccess) {
-          return const SizedBox.shrink();
-        }
-      }
-
-      final count = controller.unreadNotificationCount.value;
-      return IconButton(
-        icon: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Icon(
-              Iconsax.notification_bing_copy,
-              color: AppColors.primary,
-              size: 23.sp,
-            ),
-            if (count > 0) ...[
-              Positioned(
-                right: -2,
-                top: -2,
-                child: Container(
-                  padding: EdgeInsets.all(count > 9 ? 2.5.r : 3.5.r),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  constraints: BoxConstraints(minWidth: 14.r, minHeight: 14.r),
-                  child: Center(
-                    child: Text(
-                      count > 99 ? '99+' : count.toString(),
-                      style: TextStyle(
-                        fontSize: 8.5.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        height: 1,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        onPressed: () {
-          Get.toNamed<void>(AppRouter.notifications)?.then((_) {
-            controller.fetchUnreadNotificationCount();
-          });
-        },
-      );
-    });
+    return IconButton(
+      tooltip: 'Community Notice Channel',
+      icon: Icon(
+        Iconsax.messages_3_copy,
+        color: AppColors.primary,
+        size: 23.sp,
+      ),
+      onPressed: () {
+        Get.to<void>(() => const NoticeChannelPage());
+      },
+    );
   }
 }

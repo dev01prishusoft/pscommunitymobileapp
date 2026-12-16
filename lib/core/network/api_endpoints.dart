@@ -90,4 +90,19 @@ class ApiEndpoints {
   static String GetFamilyByNativeplace =
       "/api/v1/family/GetFamilyByNativeplace";
   static String TabManagement = "/api/v1/TabManagement";
+
+  // Community Notice Board Endpoints
+  static String notificationTypeDropdown = '/api/v1/NotificationType/dropdown';
+  static String notificationGroupDropdown =
+      '/api/v1/NotificationGroup/dropdown';
+  static String pageSourcesDropdown =
+      '/api/v1/daily-notification/dropdown/page-sources';
+  static String communityNoticeList = '/api/v1/community-notice/list';
+  static String communityNoticeMobileList =
+      '/api/v1/community-notice/mobile/list';
+  static String communityNoticeDetail(int id) => '/api/v1/community-notice/$id';
+  static String communityNoticeUpsert = '/api/v1/community-notice/upsert';
+  static String communityNoticeSendNow(int id) =>
+      '/api/v1/community-notice/$id/send-now';
+  static String communityNoticeDelete(int id) => '/api/v1/community-notice/$id';
 }
