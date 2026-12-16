@@ -9,6 +9,7 @@ import 'package:pscommunitymobileapp/core/models/profile_update_status.dart';
 import 'package:pscommunitymobileapp/core/theme/app_spacing.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
+import 'package:pscommunitymobileapp/core/utils/app_validators.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_form_dropdown.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_form_text_field.dart';
@@ -243,6 +244,11 @@ class ProfileEducationStepSection extends StatelessWidget {
                     maxLength: 4,
                     validator: (v) {
                       if (v == null || v.isEmpty) return null;
+                      final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                        v,
+                        fieldName: 'Passing Year',
+                      );
+                      if (gtZeroErr != null) return gtZeroErr;
                       if (v.length != 4) {
                         return 'Passing Year must be exactly 4 digits';
                       }
@@ -316,6 +322,11 @@ class ProfileEducationStepSection extends StatelessWidget {
                     ],
                     maxLength: 6,
                     validator: (v) {
+                      final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                        v,
+                        fieldName: 'Percentage',
+                      );
+                      if (gtZeroErr != null) return gtZeroErr;
                       if (v != null && v.isNotEmpty) {
                         final numVal = double.tryParse(v);
                         if (numVal != null && numVal > 100) {

@@ -7,6 +7,7 @@ import 'package:pscommunitymobileapp/core/models/profile_update_status.dart';
 import 'package:pscommunitymobileapp/core/theme/app_spacing.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
+import 'package:pscommunitymobileapp/core/utils/app_validators.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_form_dropdown.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_form_text_field.dart';
 import 'package:pscommunitymobileapp/features/member/controllers/profile_form_controller.dart';
@@ -134,6 +135,10 @@ class ProfileWorkStepSection extends StatelessWidget {
             prefixIcon: const Icon(Icons.currency_rupee),
             keyboardType: TextInputType.numberWithOptions(decimal: true),
             maxLength: 13,
+            validator: (val) => AppValidators.optionalGreaterThanZero(
+              val,
+              fieldName: 'Monthly Income',
+            ),
             updateStatus: _status('MonthlyIncome'),
           );
         }),

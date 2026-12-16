@@ -2400,8 +2400,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
             formDataMap['BornPlace'] = personalInfo.bornPlaceCtrl.text;
             formDataMap['Latitude'] = personalInfo.bornPlaceLat.value;
             formDataMap['Longitude'] = personalInfo.bornPlaceLng.value;
-            formDataMap['Weight'] = personalInfo.weightCtrl.text;
-            formDataMap['Height'] = personalInfo.heightCtrl.text;
+            final weightText = personalInfo.weightCtrl.text.trim();
+            final heightText = personalInfo.heightCtrl.text.trim();
+            formDataMap['Weight'] = weightText.isEmpty ? 0 : weightText;
+            formDataMap['Height'] = heightText.isEmpty ? 0 : heightText;
             formDataMap['GenderId'] = getId(
               personalInfo.gender.value,
               personalInfo.genderIdMap,

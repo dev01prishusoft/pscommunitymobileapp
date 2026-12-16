@@ -813,6 +813,11 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                       prefixIcon: const Icon(Icons.monitor_weight_outlined),
                       maxLength: 6,
                       validator: (val) {
+                        final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                          val,
+                          fieldName: 'Weight',
+                        );
+                        if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
                             return 'Max 5 digits allowed';
@@ -834,6 +839,11 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                       prefixIcon: const Icon(Icons.height),
                       maxLength: 6,
                       validator: (val) {
+                        final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                          val,
+                          fieldName: 'Height',
+                        );
+                        if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
                             return 'Max 5 digits allowed';
@@ -2311,6 +2321,11 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     maxLength: 4,
                     validator: (v) {
                       if (v == null || v.isEmpty) return null;
+                      final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                        v,
+                        fieldName: 'Passing Year',
+                      );
+                      if (gtZeroErr != null) return gtZeroErr;
                       if (v.length != 4) {
                         return 'Passing Year must be exactly 4 digits';
                       }
@@ -2382,6 +2397,11 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     ],
                     maxLength: 6,
                     validator: (v) {
+                      final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                        v,
+                        fieldName: 'Percentage',
+                      );
+                      if (gtZeroErr != null) return gtZeroErr;
                       if (v != null && v.isNotEmpty) {
                         final numVal = double.tryParse(v);
                         if (numVal != null && numVal > 100) {
@@ -2649,6 +2669,10 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     prefixIcon: const Icon(Icons.currency_rupee),
                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                     maxLength: 13,
+                    validator: (val) => AppValidators.optionalGreaterThanZero(
+                      val,
+                      fieldName: 'Monthly Income',
+                    ),
                     updateStatus: controller.getUpdateStatus('MonthlyIncome'),
                   ),
                 ),

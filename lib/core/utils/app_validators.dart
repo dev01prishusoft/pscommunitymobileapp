@@ -116,4 +116,16 @@ class AppValidators {
     }
     return null;
   }
+
+  /// Allows empty/null values, but requires a valid number strictly greater than 0 when provided.
+  static String? optionalGreaterThanZero(String? value, {String? fieldName}) {
+    if (value == null || value.trim().isEmpty) return null;
+    final numVal = double.tryParse(value.trim());
+    if (numVal == null || numVal <= 0) {
+      return fieldName != null
+          ? '$fieldName must be greater than 0'
+          : 'Value must be greater than 0';
+    }
+    return null;
+  }
 }

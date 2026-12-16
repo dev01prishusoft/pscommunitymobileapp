@@ -460,6 +460,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
               final isSamajAdmin =
                   Get.isRegistered<TokenManager>() &&
                   Get.find<TokenManager>().authState.value.isSamajAdmin;
+              final hasDailyNotificationPermission =
+                  !Get.isRegistered<ModulePermissionService>() ||
+                  ModulePermissionService.to.isAccessible(
+                    AppModule.dailyNotification,
+                  );
               return _buildSettingsGroup(
                 items: [
                   _SettingsTile(
@@ -512,7 +517,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     title: LK.advertisements.tr,
                     onTap: () => Get.toNamed<void>(AppRouter.advertisementList),
                   ),
-                  if (isSamajAdmin)
+                  if (isSamajAdmin && hasDailyNotificationPermission)
                     _SettingsTile(
                       icon: Iconsax.clipboard_text_copy,
                       title: 'Notice Board',
@@ -1315,16 +1320,24 @@ class _NotificationMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: 'Community Notice Channel',
-      icon: Icon(
-        Iconsax.messages_3_copy,
-        color: AppColors.primary,
-        size: 23.sp,
-      ),
-      onPressed: () {
-        Get.to<void>(() => const NoticeChannelPage());
-      },
-    );
+    return Obx(() {
+      final hasDailyNotificationPermission =
+          !Get.isRegistered<ModulePermissionService>() ||
+          ModulePermissionService.to.isAccessible(AppModule.dailyNotification);
+      if (!hasDailyNotificationPermission) {
+        return const SizedBox.shrink();
+      }
+      return IconButton(
+        tooltip: 'Community Notice Channel',
+        icon: Icon(
+          Iconsax.notification_copy,
+          color: AppColors.primary,
+          size: 23.sp,
+        ),
+        onPressed: () {
+          Get.to<void>(() => const NoticeChannelPage());
+        },
+      );
+    });
   }
 }

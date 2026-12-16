@@ -12,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
     as list_model;
+import 'package:pscommunitymobileapp/core/services/push_notification_service.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_empty_state.dart';
@@ -220,74 +221,74 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
                   return false;
                 },
                 child: ListView.builder(
-                    reverse: true,
-                    controller: _scrollCtrl,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 16.h),
-                    itemCount: items.length + (showBottomItem ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= items.length) {
-                        if (_controller.isChannelLoadingMore.value) {
-                          return Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.h),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
+                  reverse: true,
+                  controller: _scrollCtrl,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 16.h),
+                  itemCount: items.length + (showBottomItem ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= items.length) {
+                      if (_controller.isChannelLoadingMore.value) {
                         return Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          padding: EdgeInsets.symmetric(vertical: 16.h),
                           child: Center(
-                            child: InkWell(
-                              onTap: _controller.loadMoreChannelNotices,
-                              borderRadius: BorderRadius.circular(16.r),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 14.w,
-                                  vertical: 6.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.white,
-                                  borderRadius: BorderRadius.circular(16.r),
-                                  border: Border.all(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  'Load more notices',
-                                  style: AppTextStyles.labelSmall.copyWith(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                            child: CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.primary,
                               ),
                             ),
                           ),
                         );
                       }
-                      final notice = items[index];
-                      final pillDate =
-                          notice.sentDateTime ?? notice.displayDate;
-                      final nextDate = index < items.length - 1
-                          ? (items[index + 1].sentDateTime ??
-                              items[index + 1].displayDate)
-                          : null;
-                      final showDateHeader = index == items.length - 1 ||
-                          !_isSameDay(nextDate!, pillDate);
-                      return Column(
-                        children: [
-                          if (showDateHeader) _buildDatePill(pillDate),
-                          _buildChatBubble(notice),
-                        ],
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        child: Center(
+                          child: InkWell(
+                            onTap: _controller.loadMoreChannelNotices,
+                            borderRadius: BorderRadius.circular(16.r),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14.w,
+                                vertical: 6.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(16.r),
+                                border: Border.all(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                'Load more notices',
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       );
-                    },
-                  ),
+                    }
+                    final notice = items[index];
+                    final pillDate = notice.sentDateTime ?? notice.displayDate;
+                    final nextDate = index < items.length - 1
+                        ? (items[index + 1].sentDateTime ??
+                              items[index + 1].displayDate)
+                        : null;
+                    final showDateHeader =
+                        index == items.length - 1 ||
+                        !_isSameDay(nextDate!, pillDate);
+                    return Column(
+                      children: [
+                        if (showDateHeader) _buildDatePill(pillDate),
+                        _buildChatBubble(notice),
+                      ],
+                    );
+                  },
+                ),
               );
             }),
           ),
@@ -416,19 +417,21 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
                               ),
                             ),
                           ),
-                          ...types.where((t) => t.id != null).map(
-                            (t) => DropdownMenuItem<int>(
-                              value: t.id!,
-                              child: Text(
-                                t.name ?? '',
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.titleSmall.copyWith(
-                                  color: AppColors.black,
-                                  fontWeight: FontWeight.w500,
+                          ...types
+                              .where((t) => t.id != null)
+                              .map(
+                                (t) => DropdownMenuItem<int>(
+                                  value: t.id!,
+                                  child: Text(
+                                    t.name ?? '',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.titleSmall.copyWith(
+                                      color: AppColors.black,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
                         ],
                         onChanged: (val) {
                           if (val != null) {
@@ -547,172 +550,190 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
     final typeColor = notice.typeColor;
     final timeStr = DateFormat('dd/mm/yyy hh:mm a').format(notice.displayDate);
     final images = notice.safeImagePaths;
+    final pageSourceVal = notice.pageSource?.toString().trim();
+    final pageSourceTextVal = notice.pageSourceText?.toString().trim();
+    final rawPageSource =
+        (pageSourceVal != null &&
+            pageSourceVal.isNotEmpty &&
+            PushNotificationService.canNavigateByPageSource(pageSourceVal))
+        ? pageSourceVal
+        : pageSourceTextVal;
+    final canNavigate = PushNotificationService.canNavigateByPageSource(
+      rawPageSource,
+    );
 
     return Align(
       alignment: Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(maxWidth: 0.88.sw),
-        margin: EdgeInsets.only(bottom: 10.h),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(4.r),
-            topRight: Radius.circular(16.r),
-            bottomLeft: Radius.circular(16.r),
-            bottomRight: Radius.circular(16.r),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: canNavigate
+            ? () => PushNotificationService.navigateByPageSource(rawPageSource)
+            : null,
+        child: Container(
+          constraints: BoxConstraints(maxWidth: 0.88.sw),
+          margin: EdgeInsets.only(bottom: 10.h),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(4.r),
+              topRight: Radius.circular(16.r),
+              bottomLeft: Radius.circular(16.r),
+              bottomRight: Radius.circular(16.r),
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(4.r),
-            topRight: Radius.circular(16.r),
-            bottomLeft: Radius.circular(16.r),
-            bottomRight: Radius.circular(16.r),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 3.5.h,
-                width: double.infinity,
-                color: typeColor,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 2.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: typeColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(999.r),
-                          ),
-                          child: Text(
-                            notice.typeName,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: typeColor,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10.5.sp,
-                            ),
-                          ),
-                        ),
-                        20.horizontalSpace,
-                        InkWell(
-                          onTap: _sharingNoticeId == notice.id
-                              ? null
-                              : () => _shareNotice(notice),
-                          borderRadius: BorderRadius.circular(8.r),
-                          child: Padding(
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(4.r),
+              topRight: Radius.circular(16.r),
+              bottomLeft: Radius.circular(16.r),
+              bottomRight: Radius.circular(16.r),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 3.5.h,
+                  width: double.infinity,
+                  color: typeColor,
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
                             padding: EdgeInsets.symmetric(
-                              horizontal: 4.w,
+                              horizontal: 8.w,
                               vertical: 2.h,
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (_sharingNoticeId == notice.id)
-                                  SizedBox(
-                                    width: 14.r,
-                                    height: 14.r,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        AppColors.primary,
+                            decoration: BoxDecoration(
+                              color: typeColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(999.r),
+                            ),
+                            child: Text(
+                              notice.typeName,
+                              style: AppTextStyles.labelSmall.copyWith(
+                                color: typeColor,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 10.5.sp,
+                              ),
+                            ),
+                          ),
+                          20.horizontalSpace,
+                          InkWell(
+                            onTap: _sharingNoticeId == notice.id
+                                ? null
+                                : () => _shareNotice(notice),
+                            borderRadius: BorderRadius.circular(8.r),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 4.w,
+                                vertical: 2.h,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (_sharingNoticeId == notice.id)
+                                    SizedBox(
+                                      width: 14.r,
+                                      height: 14.r,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              AppColors.primary,
+                                            ),
                                       ),
+                                    )
+                                  else
+                                    Icon(
+                                      Icons.share_outlined,
+                                      size: 15.sp,
+                                      color: AppColors.primary,
                                     ),
-                                  )
-                                else
-                                  Icon(
-                                    Icons.share_outlined,
-                                    size: 15.sp,
-                                    color: AppColors.primary,
+                                  SizedBox(width: 4.w),
+                                  Text(
+                                    'Share',
+                                    style: AppTextStyles.labelSmall.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 11.sp,
+                                    ),
                                   ),
-                                SizedBox(width: 4.w),
-                                Text(
-                                  'Share',
-                                  style: AppTextStyles.labelSmall.copyWith(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 11.sp,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (images.isNotEmpty) ...[
-                      SizedBox(height: 10.h),
-                      if (images.length == 1)
-                        Center(
-                          child: GestureDetector(
-                            onTap: () => _openFullImagePreview(images, 0),
-                            child: _buildNoticeImageBox(images.first),
-                          ),
-                        )
-                      else
-                        _ManualNoticeCarousel(
-                          images: images,
-                          imageBuilder: _buildNoticeImageBox,
-                          onImageTap: (idx) =>
-                              _openFullImagePreview(images, idx),
-                        ),
-                    ],
-                    SizedBox(height: 8.h),
-                    Text(
-                      notice.safeTitle,
-                      style: AppTextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.black,
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    _ExpandableNoticeDescription(
-                      key: ValueKey('desc_${notice.id}'),
-                      htmlContent: notice.safeDescription,
-                      plainText: notice.plainDescription,
-                    ),
-                    SizedBox(height: 8.h),
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            timeStr,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.neutral,
-                              fontSize: 10.5.sp,
-                            ),
-                          ),
-                          SizedBox(width: 4.w),
-                          Icon(
-                            Icons.done_all_rounded,
-                            size: 14.sp,
-                            color: AppColors.primary,
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      if (images.isNotEmpty) ...[
+                        SizedBox(height: 10.h),
+                        if (images.length == 1)
+                          Center(
+                            child: GestureDetector(
+                              onTap: () => _openFullImagePreview(images, 0),
+                              child: _buildNoticeImageBox(images.first),
+                            ),
+                          )
+                        else
+                          _ManualNoticeCarousel(
+                            images: images,
+                            imageBuilder: _buildNoticeImageBox,
+                            onImageTap: (idx) =>
+                                _openFullImagePreview(images, idx),
+                          ),
+                      ],
+                      SizedBox(height: 8.h),
+                      Text(
+                        notice.safeTitle,
+                        style: AppTextStyles.titleSmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.black,
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                      _ExpandableNoticeDescription(
+                        key: ValueKey('desc_${notice.id}'),
+                        htmlContent: notice.safeDescription,
+                        plainText: notice.plainDescription,
+                      ),
+                      SizedBox(height: 8.h),
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              timeStr,
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.neutral,
+                                fontSize: 10.5.sp,
+                              ),
+                            ),
+                            SizedBox(width: 4.w),
+                            Icon(
+                              Icons.done_all_rounded,
+                              size: 14.sp,
+                              color: AppColors.primary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -724,16 +745,12 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
     setState(() => _sharingNoticeId = notice.id);
 
     try {
-      final dateStr = DateFormat(
-        'dd MMM yyyy, hh:mm a',
-      ).format(notice.displayDate);
       final parts = <String>[
         if (notice.typeName.trim().isNotEmpty) notice.typeName.trim(),
         notice.safeTitle.trim(),
         if (notice.plainDescription.isNotEmpty) '',
         if (notice.plainDescription.isNotEmpty) notice.plainDescription,
         '',
-        'Date: $dateStr',
       ];
       final shareText = parts.join('\n');
       final xFiles = await _resolveShareImages(

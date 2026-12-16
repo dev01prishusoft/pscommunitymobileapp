@@ -259,54 +259,119 @@ class PushNotificationService {
       }
     }
 
-    String? targetRoute;
-    switch (pageText) {
+    navigateByPageSource(pageText, fallbackToHome: true);
+  }
+
+  static String _normalizePageKey(String? rawPageSource) {
+    return (rawPageSource ?? '')
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\s_-]+'), '');
+  }
+
+  /// Returns the [AppRouter] route name for a given notification/notice
+  /// `pageSource` / `pageText`, or `null` if it maps to a custom page or none.
+  static String? resolveRouteByPageSource(String? rawPageSource) {
+    switch (_normalizePageKey(rawPageSource)) {
       case 'family':
-        targetRoute = AppRouter.familyAreas;
-        break;
-      case 'find member':
-        targetRoute = AppRouter.findMember;
-        break;
+      case 'familyareas':
+        return AppRouter.familyAreas;
+      case 'familytree':
+        return AppRouter.familyTree;
+      case 'familymembers':
+        return AppRouter.familyMembers;
+      case 'findmember':
+        return AppRouter.findMember;
       case 'committee':
-        targetRoute = AppRouter.committees;
-        break;
+      case 'committees':
+        return AppRouter.committees;
       case 'payment':
-        targetRoute = AppRouter.payments;
-        break;
-      case 'occupation directory':
-        targetRoute = AppRouter.occupationDirectory;
-        break;
+      case 'payments':
+        return AppRouter.payments;
+      case 'paymenthistory':
+        return AppRouter.paymentHistory;
+      case 'makepayment':
+        return AppRouter.makePayment;
+      case 'occupationdirectory':
+      case 'occupation':
+        return AppRouter.occupationDirectory;
       case 'matrimonial':
-        targetRoute = AppRouter.marriage;
-        break;
-      case 'share app':
-        targetRoute = AppRouter.shareApp;
-        break;
+      case 'marriage':
+        return AppRouter.marriage;
+      case 'shareapp':
+      case 'share':
+        return AppRouter.shareApp;
       case 'samaj':
-      case 'samaj profile':
-      case 'samaj info':
-        targetRoute = AppRouter.bankDetails;
-        break;
+      case 'samajprofile':
+      case 'samajinfo':
+      case 'bankdetails':
+        return AppRouter.bankDetails;
       case 'support':
-        targetRoute = AppRouter.customerSupport;
-        break;
-      case 'notification':
-      case 'notifications':
-      case 'notificatiion':
-      case 'notice_channel':
-        Get.to<void>(() => const NoticeChannelPage());
-        return;
+      case 'customersupport':
+        return AppRouter.customerSupport;
+      case 'event':
+      case 'events':
+        return AppRouter.events;
+      case 'myevent':
+      case 'myevents':
+        return AppRouter.myEvents;
+      case 'library':
+      case 'librarycategories':
+        return AppRouter.libraryCategories;
+      case 'advertisement':
+      case 'advertisements':
+        return AppRouter.advertisementList;
+      case 'samajsanstha':
+      case 'samajsansthas':
+        return AppRouter.samajSansthas;
+      case 'editprofile':
+      case 'profile':
+        return AppRouter.editProfile;
+      case 'addfamilymember':
+      case 'addmember':
+        return AppRouter.addFamilyMember;
+      case 'addedmembers':
+        return AppRouter.addedMembers;
+      case 'home':
+        return AppRouter.home;
       default:
-        targetRoute = null;
-        break;
+        return null;
+    }
+  }
+
+  static bool _isNoticeChannelSource(String? rawPageSource) {
+    final key = _normalizePageKey(rawPageSource);
+    return key == 'notification' ||
+        key == 'notifications' ||
+        key == 'notificatiion' ||
+        key == 'noticechannel';
+  }
+
+  /// Whether [rawPageSource] resolves to a valid in-app navigation target.
+  static bool canNavigateByPageSource(String? rawPageSource) {
+    if (_isNoticeChannelSource(rawPageSource)) return true;
+    return resolveRouteByPageSource(rawPageSource) != null;
+  }
+
+  /// Navigates to the screen corresponding to [rawPageSource].
+  static void navigateByPageSource(
+    String? rawPageSource, {
+    bool fallbackToHome = false,
+  }) {
+    if (_isNoticeChannelSource(rawPageSource)) {
+      if (fallbackToHome) {
+        Get.to<void>(() => const NoticeChannelPage());
+      }
+      return;
     }
 
+    final targetRoute = resolveRouteByPageSource(rawPageSource);
     if (targetRoute != null) {
       if (Get.currentRoute == targetRoute) {
         return;
       }
       Get.toNamed<void>(targetRoute);
-    } else {
+    } else if (fallbackToHome) {
       if (Get.currentRoute != AppRouter.home) {
         Get.offAllNamed<void>(AppRouter.home);
       }

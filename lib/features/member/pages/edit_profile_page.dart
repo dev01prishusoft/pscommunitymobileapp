@@ -760,6 +760,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       prefixIcon: const Icon(Icons.monitor_weight_outlined),
                       maxLength: 6,
                       validator: (val) {
+                        final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                          val,
+                          fieldName: 'Weight',
+                        );
+                        if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
                             return 'Max 5 digits allowed';
@@ -781,6 +786,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       prefixIcon: const Icon(Icons.height),
                       maxLength: 6,
                       validator: (val) {
+                        final gtZeroErr = AppValidators.optionalGreaterThanZero(
+                          val,
+                          fieldName: 'Height',
+                        );
+                        if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
                             return 'Max 5 digits allowed';

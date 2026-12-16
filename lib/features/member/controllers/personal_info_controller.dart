@@ -287,8 +287,12 @@ class PersonalInfoController extends GetxController {
       dob.value = formatDob(m.dateOfBirth);
       bornPlace.value = m.bornPlaceName ?? '';
       tob.value = m.dateOfBirthTime ?? '';
-      weight.value = m.weight?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
-      height.value = m.height?.toString().replaceAll(RegExp(r'\.0$'), '') ?? '';
+      weight.value = (m.weight != null && m.weight! > 0)
+          ? m.weight!.toString().replaceAll(RegExp(r'\.0$'), '')
+          : '';
+      height.value = (m.height != null && m.height! > 0)
+          ? m.height!.toString().replaceAll(RegExp(r'\.0$'), '')
+          : '';
       gender.value = m.genderName ?? '';
       maritalStatus.value = m.maritalStatusName ?? '';
       bloodGroup.value = m.bloodGroupName ?? '';

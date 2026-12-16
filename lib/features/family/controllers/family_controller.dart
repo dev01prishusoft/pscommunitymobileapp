@@ -482,8 +482,17 @@ class FamilyController extends GetxController {
 
   String formatGender(Member member) => (member.genderName ?? LK.na).tr;
   String formatBloodGroup(Member member) => member.bloodGroupName ?? LK.na;
-  String formatHeight(Member member) => '${_formatDouble(member.height)} cm';
-  String formatWeight(Member member) => '${_formatDouble(member.weight)} kg';
+  String formatHeight(Member member) {
+    final h = member.height;
+    if (h == null || h <= 0) return LK.na.tr;
+    return '${_formatDouble(h)} cm';
+  }
+
+  String formatWeight(Member member) {
+    final w = member.weight;
+    if (w == null || w <= 0) return LK.na.tr;
+    return '${_formatDouble(w)} kg';
+  }
   String formatMotherFather(Member member) => member.motherFatherName ?? LK.na;
   String formatOccupation(Member member) =>
       member.occupationName ?? member.occupationTypeName ?? LK.na;
