@@ -18,6 +18,7 @@ import 'package:pscommunitymobileapp/core/widgets/app_primary_button.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:pscommunitymobileapp/core/widgets/cupertino_searchbar.dart';
 import 'package:pscommunitymobileapp/core/widgets/custom_dropdown.dart';
+import 'package:pscommunitymobileapp/features/home/controllers/home_controller.dart';
 import 'package:pscommunitymobileapp/features/notice_board/controllers/notice_board_controller.dart';
 import 'package:pscommunitymobileapp/features/notice_board/pages/create_notice_page.dart';
 import 'package:pscommunitymobileapp/features/notice_board/pages/notice_channel_page.dart';
@@ -86,12 +87,53 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
               )
             : const Text('Notice Board'),
         actions: [
-          IconButton(
-            icon: const Icon(Iconsax.notification_copy),
-            onPressed: () {
-              Get.to<void>(() => const NoticeChannelPage());
-            },
-          ),
+          Obx(() {
+            final count = Get.isRegistered<HomeController>()
+                ? Get.find<HomeController>().unreadNotificationCount.value
+                : 0;
+            return IconButton(
+              icon: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(Iconsax.notification_copy),
+                  if (count > 0)
+                    Positioned(
+                      right: -4,
+                      top: -4,
+                      child: Container(
+                        padding: EdgeInsets.all(count > 9 ? 2.5.r : 3.5.r),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: BoxConstraints(
+                          minWidth: 15.r,
+                          minHeight: 15.r,
+                        ),
+                        child: Center(
+                          child: Text(
+                            count > 99 ? '99+' : count.toString(),
+                            style: TextStyle(
+                              fontSize: 8.5.sp,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              height: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              onPressed: () {
+                Get.to<void>(() => const NoticeChannelPage())?.then((_) {
+                  if (Get.isRegistered<HomeController>()) {
+                    Get.find<HomeController>().fetchUnreadNotificationCount();
+                  }
+                });
+              },
+            );
+          }),
           if (!_isSearchVisible)
             IconButton(
               icon: const Icon(Iconsax.search_normal_copy),

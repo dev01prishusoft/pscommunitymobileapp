@@ -665,6 +665,8 @@ class _HomePageState extends State<HomePage> with RouteAware {
           Get.find<SamajController>().fetchAll(),
           if (Get.isRegistered<ModulePermissionService>())
             Get.find<ModulePermissionService>().fetchMyModules(),
+          if (Get.isRegistered<HomeController>())
+            Get.find<HomeController>().fetchUnreadNotificationCount(),
           if (Get.isRegistered<SduiAdService>())
             SduiAdService.refreshRouteIfRegistered(
               AppRouter.home,
@@ -1315,7 +1317,7 @@ class _LanguageDropdown extends GetView<LocalizationService> {
   }
 }
 
-class _NotificationMenu extends StatelessWidget {
+class _NotificationMenu extends GetView<HomeController> {
   const _NotificationMenu();
 
   @override
@@ -1327,14 +1329,47 @@ class _NotificationMenu extends StatelessWidget {
       if (!hasDailyNotificationPermission) {
         return const SizedBox.shrink();
       }
+
+      final count = controller.unreadNotificationCount.value;
       return IconButton(
-        icon: Icon(
-          Iconsax.notification_copy,
-          color: AppColors.primary,
-          size: 23.sp,
+        icon: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Icon(
+              Iconsax.notification_copy,
+              color: AppColors.primary,
+              size: 23.sp,
+            ),
+            if (count > 0)
+              Positioned(
+                right: -2,
+                top: -2,
+                child: Container(
+                  padding: EdgeInsets.all(count > 9 ? 2.5.r : 3.5.r),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  constraints: BoxConstraints(minWidth: 14.r, minHeight: 14.r),
+                  child: Center(
+                    child: Text(
+                      count > 99 ? '99+' : count.toString(),
+                      style: TextStyle(
+                        fontSize: 8.5.sp,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
         onPressed: () {
-          Get.to<void>(() => const NoticeChannelPage());
+          Get.to<void>(
+            () => const NoticeChannelPage(),
+          )?.then((_) => controller.fetchUnreadNotificationCount());
         },
       );
     });

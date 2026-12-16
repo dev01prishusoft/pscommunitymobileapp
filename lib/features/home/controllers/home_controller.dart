@@ -6,6 +6,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/localization/localization_service.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
+import 'package:pscommunitymobileapp/core/network/api_client.dart';
+import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/utils/secure_storage_service.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
@@ -106,6 +108,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   }
 
   String version = '';
+  final RxInt unreadNotificationCount = 0.obs;
 
   @override
   void onInit() {
@@ -116,6 +119,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     if (Get.isRegistered<ModulePermissionService>()) {
       Get.find<ModulePermissionService>().fetchMyModules();
     }
+    fetchUnreadNotificationCount();
 
     if (Get.isRegistered<PushNotificationService>()) {
       Get.find<PushNotificationService>().requestNotificationPermissions();
@@ -139,6 +143,37 @@ class HomeController extends GetxController with WidgetsBindingObserver {
       if (Get.isRegistered<ModulePermissionService>()) {
         await Get.find<ModulePermissionService>().fetchMyModules();
       }
+      await fetchUnreadNotificationCount();
+    }
+  }
+
+  Future<void> fetchUnreadNotificationCount() async {
+    try {
+      if (Get.isRegistered<ModulePermissionService>()) {
+        if (!ModulePermissionService.to.isAccessible(
+          AppModule.dailyNotification,
+        )) {
+          unreadNotificationCount.value = 0;
+          return;
+        }
+      }
+      final apiClient = Get.find<ApiClient>();
+      final result = await apiClient.getPaginated<dynamic>(
+        ApiEndpoints.notifications,
+        queryParameters: {'Page': 1, 'PageSize': 1},
+        listKey: 'data',
+        fromJsonT: (json) => json,
+      );
+
+      if (result.isSuccess) {
+        unreadNotificationCount.value = result.dataOrNull?.unreadCount ?? 0;
+      }
+    } catch (e, stack) {
+      CrashReporter.recordError(
+        e,
+        stack,
+        reason: 'HomeController.fetchUnreadNotificationCount failed',
+      );
     }
   }
 
