@@ -14,6 +14,7 @@ import 'package:pscommunitymobileapp/core/models/notification_type_model.dart'
     as type_model;
 import 'package:pscommunitymobileapp/core/services/push_notification_service.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
+import 'package:pscommunitymobileapp/features/home/controllers/home_controller.dart';
 import 'package:pscommunitymobileapp/features/notice_board/repositories/notice_board_repository.dart';
 
 class NoticeBoardController extends GetxController {
@@ -22,6 +23,9 @@ class NoticeBoardController extends GetxController {
   final NoticeBoardRepository _repository;
 
   static const int defaultPageSize = 10;
+
+  bool isChannelScreenOpen = false;
+  final Set<int> _markedReadIds = <int>{};
 
   // Dropdown master data
   final RxList<type_model.Data> notificationTypes = <type_model.Data>[].obs;
@@ -234,6 +238,15 @@ class NoticeBoardController extends GetxController {
           channelTotalCount.value =
               data.pagination?.totalCount ?? items.length;
           channelErrorMessage.value = '';
+          if (isChannelScreenOpen) {
+            final idsToMark = items
+                .map((e) => e.id)
+                .where((id) => id > 0 && !_markedReadIds.contains(id))
+                .toList();
+            if (idsToMark.isNotEmpty) {
+              unawaited(_markChannelNoticesRead(idsToMark));
+            }
+          }
         case Error(:final failure):
           if (!refresh && channelPage.value > 1) {
             channelPage.value = channelPage.value - 1;
@@ -247,6 +260,22 @@ class NoticeBoardController extends GetxController {
   }
 
   Future<void> loadMoreChannelNotices() => fetchChannelNotices(refresh: false);
+
+  Future<void> _markChannelNoticesRead(List<int> ids) async {
+    _markedReadIds.addAll(ids);
+    final result = await _repository.markChannelNoticesRead(ids);
+    if (result is Success<bool>) {
+      if (Get.isRegistered<HomeController>()) {
+        unawaited(Get.find<HomeController>().fetchUnreadNotificationCount());
+      }
+    } else {
+      _markedReadIds.removeAll(ids);
+    }
+  }
+
+  void resetChannelReadTracking() {
+    _markedReadIds.clear();
+  }
 
   void applyChannelFilters({int? typeId, String? search}) {
     channelTypeFilterId.value = typeId;

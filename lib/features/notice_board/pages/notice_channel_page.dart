@@ -43,6 +43,8 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
   void initState() {
     super.initState();
     _controller = Get.find<NoticeBoardController>();
+    _controller.isChannelScreenOpen = true;
+    _controller.resetChannelReadTracking();
     _scrollCtrl.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _controller.fetchChannelNotices(refresh: true);
@@ -60,6 +62,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
 
   @override
   void dispose() {
+    _controller.isChannelScreenOpen = false;
     _scrollCtrl.removeListener(_onScroll);
     _searchCtrl.dispose();
     _scrollCtrl.dispose();

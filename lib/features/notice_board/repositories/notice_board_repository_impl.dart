@@ -263,4 +263,35 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
       return Error(NetworkExceptionMapper.map(e));
     }
   }
+
+  @override
+  Future<Result<bool>> markChannelNoticesRead(
+    List<int> noticeIds, {
+    CancelToken? cancelToken,
+  }) async {
+    final ids = noticeIds.where((id) => id > 0).toSet().toList();
+    if (ids.isEmpty) return const Success(true);
+
+    final url = ApiEndpoints.communityNoticeMemberRead;
+    final body = <String, dynamic>{'notificationId': ids.join(',')};
+
+    try {
+      final response = await _apiClient.post(
+        url,
+        data: body,
+        cancelToken: cancelToken,
+      );
+      final resBody = response.data;
+      if (resBody is Map<String, dynamic> && resBody['succeeded'] == false) {
+        return Error(
+          ServerFailure(
+            resBody['message']?.toString() ?? 'Failed to mark notices as read',
+          ),
+        );
+      }
+      return const Success(true);
+    } catch (e) {
+      return Error(NetworkExceptionMapper.map(e));
+    }
+  }
 }
