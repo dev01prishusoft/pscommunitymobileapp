@@ -294,4 +294,28 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
       return Error(NetworkExceptionMapper.map(e));
     }
   }
+
+  @override
+  Future<Result<bool>> deleteChannelNotice(
+    int id, {
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final response = await _apiClient.delete(
+        '${ApiEndpoints.communityNoticeMemberDelete}?id=$id',
+        cancelToken: cancelToken,
+      );
+      final body = response.data;
+      if (body is Map<String, dynamic> && body['succeeded'] != true) {
+        return Error(
+          ServerFailure(
+            body['message']?.toString() ?? 'Failed to delete notice',
+          ),
+        );
+      }
+      return const Success(true);
+    } catch (e) {
+      return Error(NetworkExceptionMapper.map(e));
+    }
+  }
 }

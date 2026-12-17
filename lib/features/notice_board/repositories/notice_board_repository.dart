@@ -69,4 +69,9 @@ abstract class NoticeBoardRepository {
     List<int> noticeIds, {
     CancelToken? cancelToken,
   });
+
+  Future<Result<bool>> deleteChannelNotice(
+    int id, {
+    CancelToken? cancelToken,
+  });
 }

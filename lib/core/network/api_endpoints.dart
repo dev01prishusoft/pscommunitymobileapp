@@ -107,4 +107,6 @@ class ApiEndpoints {
   static String communityNoticeDelete(int id) => '/api/v1/community-notice/$id';
   static String communityNoticeMemberRead =
       '/api/v1/community-notice/member/read';
+  static String communityNoticeMemberDelete =
+      '/api/v1/community-notice/member';
 }

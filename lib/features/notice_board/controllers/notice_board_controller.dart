@@ -391,4 +391,21 @@ class NoticeBoardController extends GetxController {
         return false;
     }
   }
+
+  Future<bool> deleteChannelNotice(int id) async {
+    final result = await _repository.deleteChannelNotice(id);
+    switch (result) {
+      case Success():
+        channelNotices.removeWhere((n) => n.id == id);
+        if (channelTotalCount.value > 0) channelTotalCount.value--;
+        if (Get.isRegistered<HomeController>()) {
+          unawaited(Get.find<HomeController>().fetchUnreadNotificationCount());
+        }
+        _showToast('Notice deleted successfully.');
+        return true;
+      case Error(:final failure):
+        _showToast(failure.message, isError: true);
+        return false;
+    }
+  }
 }

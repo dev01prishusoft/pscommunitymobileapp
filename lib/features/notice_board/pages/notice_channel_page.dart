@@ -18,6 +18,7 @@ import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_empty_state.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_error_state.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_form_text_field.dart';
+import 'package:pscommunitymobileapp/core/widgets/app_primary_button.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:pscommunitymobileapp/core/widgets/custom_dropdown.dart';
 import 'package:pscommunitymobileapp/features/notice_board/controllers/notice_board_controller.dart';
@@ -570,9 +571,40 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
       rawPageSource,
     );
 
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
+    return Dismissible(
+      key: ValueKey('channel_notice_${notice.id}'),
+      direction: DismissDirection.startToEnd,
+      background: Container(
+        margin: EdgeInsets.only(bottom: 10.h),
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        decoration: BoxDecoration(
+          color: AppColors.error.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: AppColors.error.withValues(alpha: 0.35)),
+        ),
+        alignment: Alignment.centerLeft,
+        child: Row(
+          children: [
+            Icon(Iconsax.trash_copy, color: AppColors.error, size: 20.sp),
+            SizedBox(width: 8.w),
+            Text(
+              'Delete',
+              style: AppTextStyles.labelMedium.copyWith(
+                color: AppColors.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+      confirmDismiss: (_) async {
+        final confirmed = await _confirmDeleteChannelNotice(notice);
+        if (!confirmed) return false;
+        return _controller.deleteChannelNotice(notice.id);
+      },
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: canNavigate
             ? () => PushNotificationService.navigateByPageSource(rawPageSource)
@@ -745,7 +777,95 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
           ),
         ),
       ),
+    ),
     );
+  }
+
+  Future<bool> _confirmDeleteChannelNotice(list_model.Data notice) async {
+    final confirmed = await Get.dialog<bool>(
+      Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24.r),
+        ),
+        elevation: 6,
+        backgroundColor: AppColors.white,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: AppColors.red.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.delete_forever_rounded,
+                  color: AppColors.red,
+                  size: 36.sp,
+                ),
+              ),
+              SizedBox(height: 20.h),
+              Text(
+                'Delete Notice',
+                style: AppTextStyles.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: AppColors.black,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 10.h),
+              Text(
+                'Are you sure you want to delete "${notice.safeTitle}"?',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.grey,
+                  height: 1.4,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 24.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Get.back<bool>(result: false),
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        side: BorderSide(
+                          color: AppColors.grey.withValues(alpha: 0.3),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: AppTextStyles.labelLarge.copyWith(
+                          color: AppColors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: AppPrimaryButton(
+                      text: 'Delete',
+                      height: 48.h,
+                      color: AppColors.red,
+                      onPressed: () => Get.back<bool>(result: true),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return confirmed ?? false;
   }
 
   Future<void> _shareNotice(list_model.Data notice) async {
