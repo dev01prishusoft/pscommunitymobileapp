@@ -6,7 +6,6 @@ import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/models/notification_group_model.dart'
     as group_model;
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
@@ -575,9 +574,10 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                     child: Text(
                       _scheduleAt == null
                           ? 'Select date & time...'
-                          : DateFormat(
-                              'dd/MM/yyyy hh:mm a',
-                            ).format(_scheduleAt!),
+                          : NoticeBoardController.formatDateTime(
+                              context,
+                              _scheduleAt!,
+                            ),
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: _scheduleAt == null
                             ? AppColors.neutral

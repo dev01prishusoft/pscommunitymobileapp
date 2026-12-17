@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
     as list_model;
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -63,7 +62,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
   }
 
   String _formatDateTime(DateTime dt) {
-    return DateFormat('dd/MM/yyyy hh:mm a').format(dt);
+    return NoticeBoardController.formatDateTime(context, dt);
   }
 
   @override
@@ -456,6 +455,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                             ),
                           ],
                         ),
+                        5.verticalSpace,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/constants/failures.dart';
 import 'package:pscommunitymobileapp/core/models/notification_group_model.dart'
     as group_model;
@@ -23,6 +24,14 @@ class NoticeBoardController extends GetxController {
   final NoticeBoardRepository _repository;
 
   static const int defaultPageSize = 10;
+
+  /// Formats [dt] using the device's 24-hour or 12-hour clock setting
+  /// consistently across Notice Board, Create/Edit Notice, Preview, and Channel.
+  static String formatDateTime(BuildContext context, DateTime dt) {
+    final use24Hour = MediaQuery.alwaysUse24HourFormatOf(context);
+    final pattern = use24Hour ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy hh:mm a';
+    return DateFormat(pattern).format(dt);
+  }
 
   bool isChannelScreenOpen = false;
   final Set<int> _markedReadIds = <int>{};

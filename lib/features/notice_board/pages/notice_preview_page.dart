@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/theme/app_spacing.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
@@ -139,8 +138,10 @@ class _NoticePreviewPageState extends State<NoticePreviewPage> {
                       ),
                       SizedBox(height: 8.h),
                       Text(
-                        DateFormat('dd/MM/yyyy hh:mm a')
-                            .format(widget.publishAt),
+                        NoticeBoardController.formatDateTime(
+                          context,
+                          widget.publishAt,
+                        ),
                         style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.neutral,
                         ),

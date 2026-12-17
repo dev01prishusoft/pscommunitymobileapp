@@ -85,7 +85,10 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEFEAE2),
+      backgroundColor: Color.alphaBlend(
+        AppColors.primary.withValues(alpha: 0.08),
+        Colors.white,
+      ),
       appBar: AppBar(
         titleSpacing: 0,
         title: Obx(() {
@@ -177,6 +180,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
       ),
       body: Column(
         children: [
+          _buildChannelFooter(),
           Expanded(
             child: Obx(() {
               if (_controller.isChannelLoading.value &&
@@ -294,7 +298,6 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
               );
             }),
           ),
-          _buildChannelFooter(),
         ],
       ),
     );
@@ -550,7 +553,10 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
 
   Widget _buildChatBubble(list_model.Data notice) {
     final typeColor = notice.typeColor;
-    final timeStr = DateFormat('dd/mm/yyy hh:mm a').format(notice.displayDate);
+    final timeStr = NoticeBoardController.formatDateTime(
+      context,
+      notice.displayDate,
+    );
     final images = notice.safeImagePaths;
     final pageSourceVal = notice.pageSource?.toString().trim();
     final pageSourceTextVal = notice.pageSourceText?.toString().trim();
@@ -866,35 +872,32 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
   }
 
   Widget _buildChannelFooter() {
-    return SafeArea(
-      top: false,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF7F8FA),
-          border: Border(
-            top: BorderSide(color: AppColors.grey.withValues(alpha: 0.2)),
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F8FA),
+        border: Border(
+          bottom: BorderSide(color: AppColors.grey.withValues(alpha: 0.2)),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.lock_outline_rounded,
+            size: 15.sp,
+            color: AppColors.neutral,
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.lock_outline_rounded,
-              size: 15.sp,
+          SizedBox(width: 6.w),
+          Text(
+            'Only Community Admins can broadcast notices in this channel',
+            style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.neutral,
+              fontSize: 11.5.sp,
             ),
-            SizedBox(width: 6.w),
-            Text(
-              'Only Community Admins can broadcast notices in this channel',
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.neutral,
-                fontSize: 11.5.sp,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
