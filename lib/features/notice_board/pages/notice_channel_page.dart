@@ -10,9 +10,9 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
+import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
     as list_model;
-import 'package:pscommunitymobileapp/core/services/push_notification_service.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_empty_state.dart';
@@ -30,7 +30,8 @@ class NoticeChannelPage extends StatefulWidget {
   State<NoticeChannelPage> createState() => _NoticeChannelPageState();
 }
 
-class _NoticeChannelPageState extends State<NoticeChannelPage> {
+class _NoticeChannelPageState extends State<NoticeChannelPage>
+    with WidgetsBindingObserver {
   late final NoticeBoardController _controller;
   final TextEditingController _searchCtrl = TextEditingController();
   final ScrollController _scrollCtrl = ScrollController();
@@ -43,6 +44,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = Get.find<NoticeBoardController>();
     _controller.isChannelScreenOpen = true;
     _controller.resetChannelReadTracking();
@@ -62,7 +64,15 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _controller.fetchChannelNotices(refresh: true);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.isChannelScreenOpen = false;
     _scrollCtrl.removeListener(_onScroll);
     _searchCtrl.dispose();
@@ -552,8 +562,11 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
     );
   }
 
-  Widget _buildChatBubble(list_model.Data notice) {
+  Widget _buildChatBubble(list_model.Notifications notice) {
     final typeColor = notice.typeColor;
+    final showTypeAndShare =
+        (notice.communityNoticeId ?? 0) != 0 &&
+        (notice.notificationTypeId ?? 0) != 0;
     final timeStr = NoticeBoardController.formatDateTime(
       context,
       notice.displayDate,
@@ -564,15 +577,14 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
     final rawPageSource =
         (pageSourceVal != null &&
             pageSourceVal.isNotEmpty &&
-            PushNotificationService.canNavigateByPageSource(pageSourceVal))
+            _canNavigateByPageSource(pageSourceVal))
         ? pageSourceVal
         : pageSourceTextVal;
-    final canNavigate = PushNotificationService.canNavigateByPageSource(
-      rawPageSource,
-    );
+    final canNavigate = _canNavigateByPageSource(rawPageSource);
+    final deleteId = notice.memberNotificationId ?? 0;
 
     return Dismissible(
-      key: ValueKey('channel_notice_${notice.id}'),
+      key: ValueKey('channel_notice_${notice.memberNotificationId ?? notice.id}'),
       direction: DismissDirection.startToEnd,
       background: Container(
         margin: EdgeInsets.only(bottom: 10.h),
@@ -598,16 +610,17 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
         ),
       ),
       confirmDismiss: (_) async {
+        if (deleteId <= 0) return false;
         final confirmed = await _confirmDeleteChannelNotice(notice);
         if (!confirmed) return false;
-        return _controller.deleteChannelNotice(notice.id);
+        return _controller.deleteChannelNotice(deleteId);
       },
       child: Align(
         alignment: Alignment.centerLeft,
         child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: canNavigate
-            ? () => PushNotificationService.navigateByPageSource(rawPageSource)
+            ? () => _navigateByPageSource(rawPageSource)
             : null,
         child: Container(
           constraints: BoxConstraints(maxWidth: 0.88.sw),
@@ -648,9 +661,10 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
+                      if (showTypeAndShare)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
                           Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 8.w,
@@ -781,7 +795,98 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
     );
   }
 
-  Future<bool> _confirmDeleteChannelNotice(list_model.Data notice) async {
+  String _normalizePageKey(String? rawPageSource) {
+    return (rawPageSource ?? '')
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\s_-]+'), '');
+  }
+
+  String? _resolveRouteByPageSource(String? rawPageSource) {
+    switch (_normalizePageKey(rawPageSource)) {
+      case 'family':
+      case 'familyareas':
+        return AppRouter.familyAreas;
+      case 'familytree':
+        return AppRouter.familyTree;
+      case 'familymembers':
+        return AppRouter.familyMembers;
+      case 'findmember':
+        return AppRouter.findMember;
+      case 'committee':
+      case 'committees':
+        return AppRouter.committees;
+      case 'payment':
+      case 'payments':
+        return AppRouter.payments;
+      case 'paymenthistory':
+        return AppRouter.paymentHistory;
+      case 'makepayment':
+        return AppRouter.makePayment;
+      case 'occupationdirectory':
+      case 'occupation':
+        return AppRouter.occupationDirectory;
+      case 'matrimonial':
+      case 'marriage':
+        return AppRouter.marriage;
+      case 'shareapp':
+      case 'share':
+        return AppRouter.shareApp;
+      case 'samaj':
+      case 'samajprofile':
+      case 'samajinfo':
+      case 'bankdetails':
+        return AppRouter.bankDetails;
+      case 'support':
+      case 'customersupport':
+        return AppRouter.customerSupport;
+      case 'event':
+      case 'events':
+        return AppRouter.events;
+      case 'myevent':
+      case 'myevents':
+        return AppRouter.myEvents;
+      case 'library':
+      case 'librarycategories':
+        return AppRouter.libraryCategories;
+      case 'advertisement':
+      case 'advertisements':
+        return AppRouter.advertisementList;
+      case 'samajsanstha':
+      case 'samajsansthas':
+        return AppRouter.samajSansthas;
+      case 'editprofile':
+      case 'profile':
+        return AppRouter.editProfile;
+      case 'addfamilymember':
+      case 'addmember':
+        return AppRouter.addFamilyMember;
+      case 'addedmembers':
+        return AppRouter.addedMembers;
+      case 'home':
+        return AppRouter.home;
+      default:
+        return null;
+    }
+  }
+
+  bool _canNavigateByPageSource(String? rawPageSource) {
+    return _resolveRouteByPageSource(rawPageSource) != null;
+  }
+
+  void _navigateByPageSource(String? rawPageSource) {
+    final targetRoute = _resolveRouteByPageSource(rawPageSource);
+    if (targetRoute != null) {
+      if (Get.currentRoute == targetRoute) {
+        return;
+      }
+      Get.toNamed<void>(targetRoute);
+    }
+  }
+
+  Future<bool> _confirmDeleteChannelNotice(
+    list_model.Notifications notice,
+  ) async {
     final confirmed = await Get.dialog<bool>(
       Dialog(
         shape: RoundedRectangleBorder(
@@ -868,7 +973,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage> {
     return confirmed ?? false;
   }
 
-  Future<void> _shareNotice(list_model.Data notice) async {
+  Future<void> _shareNotice(list_model.Notifications notice) async {
     if (_sharingNoticeId != null) return;
     setState(() => _sharingNoticeId = notice.id);
 

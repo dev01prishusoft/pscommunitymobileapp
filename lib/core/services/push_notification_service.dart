@@ -1,17 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
+import 'package:pscommunitymobileapp/features/home/controllers/home_controller.dart';
+import 'package:pscommunitymobileapp/features/notice_board/controllers/notice_board_controller.dart';
 import 'package:pscommunitymobileapp/features/notice_board/pages/notice_channel_page.dart';
 
 @pragma('vm:entry-point')
@@ -83,6 +85,15 @@ class PushNotificationService {
         sound: true,
       );
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        if (Get.isRegistered<NoticeBoardController>()) {
+          final noticeCtrl = Get.find<NoticeBoardController>();
+          if (noticeCtrl.isChannelScreenOpen) {
+            unawaited(noticeCtrl.fetchChannelNotices(refresh: true));
+          }
+        }
+        if (Get.isRegistered<HomeController>()) {
+          unawaited(Get.find<HomeController>().fetchUnreadNotificationCount());
+        }
         // Show local foreground notification on Android only.
         // On iOS, setForegroundNotificationPresentationOptions already presents the banner natively.
         if (Platform.isAndroid) {
@@ -167,7 +178,6 @@ class PushNotificationService {
         ? await _resolveNotificationImage(
             id: notifId,
             imagePathOrUrl: imageUrl,
-            useAssetFallback: false,
           )
         : null;
 
@@ -230,10 +240,6 @@ class PushNotificationService {
   }
 
   void _handleMessageTap(RemoteMessage message) async {
-    final pageText = (message.data['pageText'] ?? '')
-        .toString()
-        .trim()
-        .toLowerCase();
     final String memberNotificationId =
         message.data['memberNotificationId']?.toString() ?? '';
 
@@ -259,212 +265,14 @@ class PushNotificationService {
       }
     }
 
-    navigateByPageSource(pageText, fallbackToHome: true);
-  }
-
-  static String _normalizePageKey(String? rawPageSource) {
-    return (rawPageSource ?? '')
-        .trim()
-        .toLowerCase()
-        .replaceAll(RegExp(r'[\s_-]+'), '');
-  }
-
-  /// Returns the [AppRouter] route name for a given notification/notice
-  /// `pageSource` / `pageText`, or `null` if it maps to a custom page or none.
-  static String? resolveRouteByPageSource(String? rawPageSource) {
-    switch (_normalizePageKey(rawPageSource)) {
-      case 'family':
-      case 'familyareas':
-        return AppRouter.familyAreas;
-      case 'familytree':
-        return AppRouter.familyTree;
-      case 'familymembers':
-        return AppRouter.familyMembers;
-      case 'findmember':
-        return AppRouter.findMember;
-      case 'committee':
-      case 'committees':
-        return AppRouter.committees;
-      case 'payment':
-      case 'payments':
-        return AppRouter.payments;
-      case 'paymenthistory':
-        return AppRouter.paymentHistory;
-      case 'makepayment':
-        return AppRouter.makePayment;
-      case 'occupationdirectory':
-      case 'occupation':
-        return AppRouter.occupationDirectory;
-      case 'matrimonial':
-      case 'marriage':
-        return AppRouter.marriage;
-      case 'shareapp':
-      case 'share':
-        return AppRouter.shareApp;
-      case 'samaj':
-      case 'samajprofile':
-      case 'samajinfo':
-      case 'bankdetails':
-        return AppRouter.bankDetails;
-      case 'support':
-      case 'customersupport':
-        return AppRouter.customerSupport;
-      case 'event':
-      case 'events':
-        return AppRouter.events;
-      case 'myevent':
-      case 'myevents':
-        return AppRouter.myEvents;
-      case 'library':
-      case 'librarycategories':
-        return AppRouter.libraryCategories;
-      case 'advertisement':
-      case 'advertisements':
-        return AppRouter.advertisementList;
-      case 'samajsanstha':
-      case 'samajsansthas':
-        return AppRouter.samajSansthas;
-      case 'editprofile':
-      case 'profile':
-        return AppRouter.editProfile;
-      case 'addfamilymember':
-      case 'addmember':
-        return AppRouter.addFamilyMember;
-      case 'addedmembers':
-        return AppRouter.addedMembers;
-      case 'home':
-        return AppRouter.home;
-      default:
-        return null;
-    }
-  }
-
-  static bool _isNoticeChannelSource(String? rawPageSource) {
-    final key = _normalizePageKey(rawPageSource);
-    return key == 'notification' ||
-        key == 'notifications' ||
-        key == 'notificatiion' ||
-        key == 'noticechannel';
-  }
-
-  /// Whether [rawPageSource] resolves to a valid in-app navigation target.
-  static bool canNavigateByPageSource(String? rawPageSource) {
-    if (_isNoticeChannelSource(rawPageSource)) return true;
-    return resolveRouteByPageSource(rawPageSource) != null;
-  }
-
-  /// Navigates to the screen corresponding to [rawPageSource].
-  static void navigateByPageSource(
-    String? rawPageSource, {
-    bool fallbackToHome = false,
-  }) {
-    if (_isNoticeChannelSource(rawPageSource)) {
-      if (fallbackToHome) {
-        Get.to<void>(() => const NoticeChannelPage());
-      }
-      return;
-    }
-
-    final targetRoute = resolveRouteByPageSource(rawPageSource);
-    if (targetRoute != null) {
-      if (Get.currentRoute == targetRoute) {
-        return;
-      }
-      Get.toNamed<void>(targetRoute);
-    } else if (fallbackToHome) {
-      if (Get.currentRoute != AppRouter.home) {
-        Get.offAllNamed<void>(AppRouter.home);
-      }
-    }
-  }
-
-  /// Shows an immediate local device notification for a Notice Board item
-  /// with title, description, and optional image (local file, network URL,
-  /// or bundled banner fallback).
-  Future<void> showNoticeNotification({
-    required int id,
-    required String title,
-    required String body,
-    String? imagePathOrUrl,
-  }) async {
-    try {
-      if (!_isInitialized) {
-        await init();
-      }
-
-      if (Platform.isAndroid) {
-        await _localNotifications
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >()
-            ?.requestNotificationsPermission();
-      }
-
-      final resolvedImage = await _resolveNotificationImage(
-        id: id,
-        imagePathOrUrl: imagePathOrUrl,
-      );
-
-      final androidBitmap = resolvedImage != null
-          ? ByteArrayAndroidBitmap(resolvedImage.bytes)
-          : null;
-
-      final AndroidNotificationDetails androidDetails =
-          AndroidNotificationDetails(
-            'high_importance_channel',
-            'High Importance Notifications',
-            channelDescription:
-                'This channel is used for important notifications.',
-            icon: '@mipmap/ic_launcher',
-            importance: Importance.max,
-            priority: Priority.high,
-            largeIcon: androidBitmap,
-            styleInformation: androidBitmap != null
-                ? BigPictureStyleInformation(
-                    androidBitmap,
-                    largeIcon: androidBitmap,
-                    hideExpandedLargeIcon: true,
-                    contentTitle: title,
-                    summaryText: body,
-                  )
-                : BigTextStyleInformation(body, contentTitle: title),
-          );
-
-      final DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: true,
-        attachments: resolvedImage != null
-            ? [DarwinNotificationAttachment(resolvedImage.filePath)]
-            : null,
-      );
-
-      // Android NotificationManager requires a 32-bit signed int ID.
-      final safeId = id & 0x7FFFFFFF;
-
-      await _localNotifications.show(
-        id: safeId,
-        title: title,
-        body: body,
-        notificationDetails: NotificationDetails(
-          android: androidDetails,
-          iOS: iosDetails,
-        ),
-        payload: jsonEncode({'pageText': 'notice_channel'}),
-      );
-    } catch (e, stack) {
-      CrashReporter.recordError(
-        e,
-        stack,
-        reason: 'PushNotificationService.showNoticeNotification failed',
-      );
+    if (Get.currentRoute != '/NoticeChannelPage') {
+      Get.to<void>(() => const NoticeChannelPage());
     }
   }
 
   Future<({Uint8List bytes, String filePath})?> _resolveNotificationImage({
     required int id,
     String? imagePathOrUrl,
-    bool useAssetFallback = true,
   }) async {
     Uint8List? bytes;
     final src = (imagePathOrUrl ?? '').trim();
@@ -499,17 +307,8 @@ class PushNotificationService {
       }
     }
 
-    // Fallback to bundled banner asset only when explicitly requested.
     if (bytes == null || bytes.isEmpty) {
-      if (!useAssetFallback) return null;
-      try {
-        final assetData = await rootBundle.load(
-          'assets/images/banner_logo.png',
-        );
-        bytes = assetData.buffer.asUint8List();
-      } catch (_) {
-        return null;
-      }
+      return null;
     }
 
     try {

@@ -27,7 +27,7 @@ import 'package:pscommunitymobileapp/features/notice_board/pages/notice_preview_
 class CreateNoticePage extends StatefulWidget {
   const CreateNoticePage({super.key, this.editingNotice});
 
-  final list_model.Data? editingNotice;
+  final list_model.Notifications? editingNotice;
 
   @override
   State<CreateNoticePage> createState() => _CreateNoticePageState();

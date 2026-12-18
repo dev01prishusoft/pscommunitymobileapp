@@ -13,7 +13,6 @@ import 'package:pscommunitymobileapp/core/models/notification_pagesource_model.d
     as pagesource_model;
 import 'package:pscommunitymobileapp/core/models/notification_type_model.dart'
     as type_model;
-import 'package:pscommunitymobileapp/core/services/push_notification_service.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
 import 'package:pscommunitymobileapp/features/home/controllers/home_controller.dart';
 import 'package:pscommunitymobileapp/features/notice_board/repositories/notice_board_repository.dart';
@@ -44,7 +43,8 @@ class NoticeBoardController extends GetxController {
   final RxBool isDropdownsLoading = false.obs;
 
   // Notice Board (all / published / scheduled) state + pagination
-  final RxList<list_model.Data> notices = <list_model.Data>[].obs;
+  final RxList<list_model.Notifications> notices =
+      <list_model.Notifications>[].obs;
   final RxInt currentPage = 1.obs;
   final RxBool hasNextPage = false.obs;
   final RxInt totalCount = 0.obs;
@@ -57,7 +57,8 @@ class NoticeBoardController extends GetxController {
   final RxString searchQuery = ''.obs;
 
   // Community Notice Channel (published only) state + pagination
-  final RxList<list_model.Data> channelNotices = <list_model.Data>[].obs;
+  final RxList<list_model.Notifications> channelNotices =
+      <list_model.Notifications>[].obs;
   final RxInt channelPage = 1.obs;
   final RxBool channelHasNextPage = false.obs;
   final RxInt channelTotalCount = 0.obs;
@@ -160,15 +161,19 @@ class NoticeBoardController extends GetxController {
 
       switch (result) {
         case Success(:final data):
-          final items = data.data ?? <list_model.Data>[];
+          final items =
+              data.data?.notifications ?? <list_model.Notifications>[];
           if (refresh) {
             notices.assignAll(items);
           } else {
             final existingIds = notices.map((e) => e.id).toSet();
             notices.addAll(items.where((e) => !existingIds.contains(e.id)));
           }
-          hasNextPage.value = data.pagination?.canLoadMore ?? false;
-          totalCount.value = data.pagination?.totalCount ?? items.length;
+          hasNextPage.value = data.data?.pagination?.canLoadMore ?? false;
+          totalCount.value =
+              data.data?.totalCount ??
+              data.data?.pagination?.totalCount ??
+              items.length;
           errorMessage.value = '';
         case Error(:final failure):
           if (!refresh && currentPage.value > 1) {
@@ -234,22 +239,30 @@ class NoticeBoardController extends GetxController {
 
       switch (result) {
         case Success(:final data):
-          final items = data.data ?? <list_model.Data>[];
+          final items =
+              data.data?.notifications ?? <list_model.Notifications>[];
           if (refresh) {
             channelNotices.assignAll(items);
           } else {
-            final existingIds = channelNotices.map((e) => e.id).toSet();
+            final existingIds = channelNotices
+                .map((e) => e.memberNotificationId ?? e.id)
+                .toSet();
             channelNotices.addAll(
-              items.where((e) => !existingIds.contains(e.id)),
+              items.where(
+                (e) => !existingIds.contains(e.memberNotificationId ?? e.id),
+              ),
             );
           }
-          channelHasNextPage.value = data.pagination?.canLoadMore ?? false;
+          channelHasNextPage.value =
+              data.data?.pagination?.canLoadMore ?? false;
           channelTotalCount.value =
-              data.pagination?.totalCount ?? items.length;
+              data.data?.totalCount ??
+              data.data?.pagination?.totalCount ??
+              items.length;
           channelErrorMessage.value = '';
           if (isChannelScreenOpen) {
             final idsToMark = items
-                .map((e) => e.id)
+                .map((e) => e.memberNotificationId ?? 0)
                 .where((id) => id > 0 && !_markedReadIds.contains(id))
                 .toList();
             if (idsToMark.isNotEmpty) {
@@ -298,7 +311,7 @@ class NoticeBoardController extends GetxController {
     ).show();
   }
 
-  Future<list_model.Data?> getNoticeDetails(int id) async {
+  Future<list_model.Notifications?> getNoticeDetails(int id) async {
     final result = await _repository.getNoticeById(id);
     return switch (result) {
       Success(:final data) => data,
@@ -350,23 +363,11 @@ class NoticeBoardController extends GetxController {
     }
   }
 
-  Future<bool> sendNoticeNow(list_model.Data notice) async {
+  Future<bool> sendNoticeNow(list_model.Notifications notice) async {
     final result = await _repository.sendNoticeNow(notice.id);
     switch (result) {
       case Success():
         _showToast('Community notice published successfully.');
-        if (Get.isRegistered<PushNotificationService>()) {
-          unawaited(
-            Get.find<PushNotificationService>().showNoticeNotification(
-              id: notice.id,
-              title: notice.safeTitle,
-              body: notice.plainDescription,
-              imagePathOrUrl: notice.safeImagePaths.isNotEmpty
-                  ? notice.safeImagePaths.first
-                  : null,
-            ),
-          );
-        }
         unawaited(fetchNotices(refresh: true));
         unawaited(fetchChannelNotices(refresh: true));
         return true;
@@ -392,11 +393,14 @@ class NoticeBoardController extends GetxController {
     }
   }
 
-  Future<bool> deleteChannelNotice(int id) async {
-    final result = await _repository.deleteChannelNotice(id);
+  Future<bool> deleteChannelNotice(int memberNotificationId) async {
+    if (memberNotificationId <= 0) return false;
+    final result = await _repository.deleteChannelNotice(memberNotificationId);
     switch (result) {
       case Success():
-        channelNotices.removeWhere((n) => n.id == id);
+        channelNotices.removeWhere(
+          (n) => (n.memberNotificationId ?? n.id) == memberNotificationId,
+        );
         if (channelTotalCount.value > 0) channelTotalCount.value--;
         if (Get.isRegistered<HomeController>()) {
           unawaited(Get.find<HomeController>().fetchUnreadNotificationCount());

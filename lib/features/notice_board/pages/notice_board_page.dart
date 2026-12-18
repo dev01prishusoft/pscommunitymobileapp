@@ -338,7 +338,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
     );
   }
 
-  Widget _buildNoticeCard(list_model.Data notice) {
+  Widget _buildNoticeCard(list_model.Notifications notice) {
     final typeColor = notice.typeColor;
     final isPublished = notice.isPublished;
     final statusColor = isPublished ? AppColors.success : AppColors.warning;
@@ -601,7 +601,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
     );
   }
 
-  void _showNoticeDetails(list_model.Data notice) {
+  void _showNoticeDetails(list_model.Notifications notice) {
     final typeColor = notice.typeColor;
     final isPublished = notice.isPublished;
     final images = notice.safeImagePaths;
@@ -1046,7 +1046,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
     );
   }
 
-  void _confirmDelete(list_model.Data notice) {
+  void _confirmDelete(list_model.Notifications notice) {
     Get.dialog<void>(
       Dialog(
         shape: RoundedRectangleBorder(

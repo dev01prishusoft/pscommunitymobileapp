@@ -36,7 +36,7 @@ abstract class NoticeBoardRepository {
     CancelToken? cancelToken,
   });
 
-  Future<Result<list_model.Data?>> getNoticeById(
+  Future<Result<list_model.Notifications?>> getNoticeById(
     int id, {
     CancelToken? cancelToken,
   });

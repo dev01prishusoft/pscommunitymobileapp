@@ -1,34 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:pscommunitymobileapp/core/models/notification_type_model.dart'
-    show parseNoticeColor;
+    as type_model;
 
 class NotificationMobileListModel {
   int? statusCode;
   bool? succeeded;
   String? message;
-  List<Data>? data;
-  Pagination? pagination;
+  Data? data;
 
-  NotificationMobileListModel(
-      {this.statusCode,
-      this.succeeded,
-      this.message,
-      this.data,
-      this.pagination});
+  NotificationMobileListModel({
+    this.statusCode,
+    this.succeeded,
+    this.message,
+    this.data,
+  });
 
   NotificationMobileListModel.fromJson(Map<String, dynamic> json) {
     statusCode = json['statusCode'];
     succeeded = json['succeeded'];
     message = json['message'];
-    if (json['data'] != null) {
-      data = <Data>[];
-      json['data'].forEach((v) {
-        data!.add(new Data.fromJson(v));
-      });
-    }
-    pagination = json['pagination'] != null
-        ? new Pagination.fromJson(json['pagination'])
-        : null;
+    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -37,7 +28,50 @@ class NotificationMobileListModel {
     data['succeeded'] = this.succeeded;
     data['message'] = this.message;
     if (this.data != null) {
-      data['data'] = this.data!.map((v) => v.toJson()).toList();
+      data['data'] = this.data!.toJson();
+    }
+    return data;
+  }
+}
+
+class Data {
+  int? totalCount;
+  int? unreadCount;
+  List<Notifications>? notifications;
+  Pagination? pagination;
+
+  Data({
+    this.totalCount,
+    this.unreadCount,
+    this.notifications,
+    this.pagination,
+  });
+
+  Data.fromJson(Map<String, dynamic> json) {
+    totalCount = json['totalCount'];
+    unreadCount = json['unreadCount'];
+    final rawList = json['notifications'] ?? json['data'];
+    if (rawList is List) {
+      notifications = <Notifications>[];
+      for (final v in rawList) {
+        if (v is Map<String, dynamic>) {
+          notifications!.add(Notifications.fromJson(v));
+        }
+      }
+    }
+    pagination = json['pagination'] != null
+        ? Pagination.fromJson(json['pagination'])
+        : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['totalCount'] = this.totalCount;
+    data['unreadCount'] = this.unreadCount;
+    if (this.notifications != null) {
+      data['notifications'] = this.notifications!
+          .map((v) => v.toJson())
+          .toList();
     }
     if (this.pagination != null) {
       data['pagination'] = this.pagination!.toJson();
@@ -46,101 +80,185 @@ class NotificationMobileListModel {
   }
 }
 
-class Data {
+class Notifications {
+  int? memberNotificationId;
+  int? memberId;
   int? communityNoticeId;
-  int? samajId;
   int? notificationTypeId;
   String? notificationTypeName;
   String? notificationTypeColor;
+  String? title;
+  List<String>? imagePaths;
+  String? description;
+  String? message;
+  String? sendTime;
   dynamic pageSource;
-  dynamic pageSourceText;
+  dynamic pageText;
+  bool? isRead;
+  String? createdAt;
   int? notificationGroupId;
   String? notificationGroupName;
   bool? isImmediate;
   String? scheduleDateTime;
-  String? title;
-  List<String>? imagePaths;
-  String? description;
   bool? isSent;
   String? sentAt;
-  String? createdAt;
-  int? createdBy;
-  String? updatedAt;
-  int? updatedBy;
 
-  Data(
-      {this.communityNoticeId,
-      this.samajId,
-      this.notificationTypeId,
-      this.notificationTypeName,
-      this.notificationTypeColor,
-      this.pageSource,
-      this.pageSourceText,
-      this.notificationGroupId,
-      this.notificationGroupName,
-      this.isImmediate,
-      this.scheduleDateTime,
-      this.title,
-      this.imagePaths,
-      this.description,
-      this.isSent,
-      this.sentAt,
-      this.createdAt,
-      this.createdBy,
-      this.updatedAt,
-      this.updatedBy});
+  Notifications({
+    this.memberNotificationId,
+    this.memberId,
+    this.communityNoticeId,
+    this.notificationTypeId,
+    this.notificationTypeName,
+    this.notificationTypeColor,
+    this.title,
+    this.imagePaths,
+    this.description,
+    this.message,
+    this.sendTime,
+    this.pageSource,
+    this.pageText,
+    this.isRead,
+    this.createdAt,
+    this.notificationGroupId,
+    this.notificationGroupName,
+    this.isImmediate,
+    this.scheduleDateTime,
+    this.isSent,
+    this.sentAt,
+  });
 
-  Data.fromJson(Map<String, dynamic> json) {
+  Notifications.fromJson(Map<String, dynamic> json) {
+    memberNotificationId = json['memberNotificationId'];
+    memberId = json['memberId'];
     communityNoticeId = json['communityNoticeId'];
-    samajId = json['samajId'];
     notificationTypeId = json['notificationTypeId'];
     notificationTypeName = json['notificationTypeName'];
     notificationTypeColor = json['notificationTypeColor'];
-    pageSource = json['pageSource'];
-    pageSourceText = json['pageSourceText'];
-    notificationGroupId = json['notificationGroupId'];
-    notificationGroupName = json['notificationGroupName'];
-    isImmediate = json['isImmediate'];
-    scheduleDateTime = json['scheduleDateTime'];
     title = json['title'];
-    imagePaths = (json['imagePaths'] as List?)
+    imagePaths =
+        (json['imagePaths'] as List?)
             ?.map((e) => e.toString())
             .where((e) => e.trim().isNotEmpty)
             .toList() ??
         <String>[];
     description = json['description'];
+    message = json['message'];
+    sendTime = json['sendTime'];
+    pageSource = json['pageSource'];
+    pageText = json['pageText'] ?? json['pageSourceText'];
+    isRead = json['isRead'];
+    createdAt = json['createdAt'];
+    notificationGroupId = json['notificationGroupId'];
+    notificationGroupName = json['notificationGroupName'];
+    isImmediate = json['isImmediate'];
+    scheduleDateTime = json['scheduleDateTime'];
     isSent = json['isSent'];
     sentAt = json['sentAt'];
-    createdAt = json['createdAt'];
-    createdBy = json['createdBy'];
-    updatedAt = json['updatedAt'];
-    updatedBy = json['updatedBy'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['memberNotificationId'] = this.memberNotificationId;
+    data['memberId'] = this.memberId;
     data['communityNoticeId'] = this.communityNoticeId;
-    data['samajId'] = this.samajId;
     data['notificationTypeId'] = this.notificationTypeId;
     data['notificationTypeName'] = this.notificationTypeName;
     data['notificationTypeColor'] = this.notificationTypeColor;
+    data['title'] = this.title;
+    data['imagePaths'] = this.imagePaths;
+    data['description'] = this.description;
+    data['message'] = this.message;
+    data['sendTime'] = this.sendTime;
     data['pageSource'] = this.pageSource;
-    data['pageSourceText'] = this.pageSourceText;
+    data['pageText'] = this.pageText;
+    data['isRead'] = this.isRead;
+    data['createdAt'] = this.createdAt;
     data['notificationGroupId'] = this.notificationGroupId;
     data['notificationGroupName'] = this.notificationGroupName;
     data['isImmediate'] = this.isImmediate;
     data['scheduleDateTime'] = this.scheduleDateTime;
-    data['title'] = this.title;
-    data['imagePaths'] = this.imagePaths;
-    data['description'] = this.description;
     data['isSent'] = this.isSent;
     data['sentAt'] = this.sentAt;
-    data['createdAt'] = this.createdAt;
-    data['createdBy'] = this.createdBy;
-    data['updatedAt'] = this.updatedAt;
-    data['updatedBy'] = this.updatedBy;
     return data;
   }
+
+  int get id => communityNoticeId ?? memberNotificationId ?? 0;
+
+  int get typeId => notificationTypeId ?? 0;
+
+  String get typeName =>
+      (notificationTypeName ?? '').trim().isNotEmpty
+          ? notificationTypeName!.trim()
+          : 'Notice';
+
+  Color get typeColor => type_model.parseNoticeColor(notificationTypeColor);
+
+  String get safeTitle => title ?? '';
+
+  String get safeDescription {
+    final desc = (description ?? '').trim();
+    if (desc.isNotEmpty) return description!;
+    return message ?? '';
+  }
+
+  String get plainDescription {
+    final raw = safeDescription;
+    if (raw.isEmpty) return '';
+    return raw
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'</(p|div|li|h[1-6])>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<[^>]+>'), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+  }
+
+  List<String> get safeImagePaths => imagePaths ?? const <String>[];
+
+  dynamic get pageSourceText => pageText;
+
+  String get groupName =>
+      (notificationGroupName ?? '').trim().isNotEmpty
+          ? notificationGroupName!.trim()
+          : 'All Community Members';
+
+  DateTime? get scheduleDateTimeParsed =>
+      scheduleDateTime != null ? DateTime.tryParse(scheduleDateTime!) : null;
+
+  DateTime? get sentDateTime {
+    final candidates = [sendTime, sentAt, createdAt];
+    for (final c in candidates) {
+      if (c != null && c.trim().isNotEmpty) {
+        final parsed = DateTime.tryParse(c.trim());
+        if (parsed != null) return parsed;
+      }
+    }
+    return null;
+  }
+
+  DateTime get displayDate {
+    final candidates = [sendTime, sentAt, scheduleDateTime, createdAt];
+    for (final c in candidates) {
+      if (c != null && c.trim().isNotEmpty) {
+        final parsed = DateTime.tryParse(c.trim());
+        if (parsed != null) return parsed;
+      }
+    }
+    return DateTime.now();
+  }
+
+  bool get isScheduled {
+    if (isSent == true) return false;
+    if (isImmediate == true) return false;
+    return scheduleDateTime != null && scheduleDateTime!.trim().isNotEmpty;
+  }
+
+  bool get isPublished => !isScheduled;
 }
 
 class Pagination {
@@ -151,13 +269,14 @@ class Pagination {
   bool? hasPreviousPage;
   bool? hasNextPage;
 
-  Pagination(
-      {this.currentPage,
-      this.pageSize,
-      this.totalCount,
-      this.totalPages,
-      this.hasPreviousPage,
-      this.hasNextPage});
+  Pagination({
+    this.currentPage,
+    this.pageSize,
+    this.totalCount,
+    this.totalPages,
+    this.hasPreviousPage,
+    this.hasNextPage,
+  });
 
   Pagination.fromJson(Map<String, dynamic> json) {
     currentPage = json['currentPage'];
@@ -178,63 +297,8 @@ class Pagination {
     data['hasNextPage'] = this.hasNextPage;
     return data;
   }
-}
 
-extension NotificationNoticeItemX on Data {
-  int get id => communityNoticeId ?? 0;
-  int get typeId => notificationTypeId ?? 0;
-  String get typeName => notificationTypeName ?? '';
-  String get groupName => notificationGroupName ?? 'All Community Members';
-  String get safeTitle => title ?? '';
-  String get safeDescription => description ?? '';
-  List<String> get safeImagePaths => imagePaths ?? const [];
-
-  bool get isPublished => (isSent ?? false) || (isImmediate ?? false);
-  bool get isScheduled => !isPublished;
-
-  DateTime? get sentDateTime =>
-      sentAt != null ? DateTime.tryParse(sentAt!)?.toLocal() : null;
-  DateTime? get createdDateTime =>
-      createdAt != null ? DateTime.tryParse(createdAt!)?.toLocal() : null;
-  DateTime? get updatedDateTime =>
-      updatedAt != null ? DateTime.tryParse(updatedAt!)?.toLocal() : null;
-  DateTime? get scheduleDateTimeParsed {
-    final raw = scheduleDateTime?.trim();
-    if (raw == null || raw.isEmpty) return null;
-    final iso = DateTime.tryParse(raw);
-    if (iso != null) return iso.toLocal();
-    final match = RegExp(
-      r'^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$',
-    ).firstMatch(raw);
-    if (match != null) {
-      return DateTime(
-        int.parse(match.group(3)!),
-        int.parse(match.group(2)!),
-        int.parse(match.group(1)!),
-        int.parse(match.group(4)!),
-        int.parse(match.group(5)!),
-        int.parse(match.group(6)!),
-      );
-    }
-    return null;
-  }
-
-  DateTime get displayDate =>
-      sentDateTime ??
-      createdDateTime ??
-      updatedDateTime ??
-      scheduleDateTimeParsed ??
-      DateTime.now();
-
-  Color get typeColor => parseNoticeColor(notificationTypeColor);
-
-  String get plainDescription => safeDescription
-      .replaceAll(RegExp(r'<[^>]*>'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
-}
-
-extension NotificationPaginationX on Pagination {
   bool get canLoadMore =>
-      (hasNextPage ?? false) || ((currentPage ?? 1) < (totalPages ?? 1));
+      hasNextPage == true ||
+      ((currentPage ?? 1) < (totalPages ?? 1));
 }

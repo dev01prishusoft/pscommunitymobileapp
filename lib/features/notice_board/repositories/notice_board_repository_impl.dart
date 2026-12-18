@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/constants/failures.dart';
 import 'package:pscommunitymobileapp/core/models/notification_group_model.dart'
@@ -120,12 +121,21 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
     }
 
     try {
+      if (isMobileChannel) {
+        debugPrint('[NoticeChannel] URL: $endpoint');
+        debugPrint('[NoticeChannel] Request Params: $query');
+      }
       final response = await _apiClient.get(
         endpoint,
         queryParameters: query,
         cancelToken: cancelToken,
       );
       final raw = response.data;
+      if (isMobileChannel) {
+        debugPrint(
+          '[NoticeChannel] Response (${response.statusCode}): ${raw is Map || raw is List ? jsonEncode(raw) : raw}',
+        );
+      }
 
       if (raw is! Map<String, dynamic>) {
         return Error(ServerFailure('Invalid response format'));
@@ -135,28 +145,32 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
         return Error(ServerFailure(msg));
       }
 
-      final payload = raw['data'] is Map<String, dynamic>
-          ? raw['data'] as Map<String, dynamic>
-          : raw;
-      final model = list_model.NotificationMobileListModel.fromJson(payload);
+      final model = raw['data'] is Map<String, dynamic>
+          ? list_model.NotificationMobileListModel.fromJson(raw)
+          : list_model.NotificationMobileListModel(
+              data: list_model.Data.fromJson(raw),
+            );
 
       return Success(model);
     } catch (e) {
+      if (isMobileChannel) {
+        debugPrint('[NoticeChannel] Error: $e');
+      }
       return Error(NetworkExceptionMapper.map(e));
     }
   }
 
   @override
-  Future<Result<list_model.Data?>> getNoticeById(
+  Future<Result<list_model.Notifications?>> getNoticeById(
     int id, {
     CancelToken? cancelToken,
   }) async {
-    final result = await _apiClient.getParsed<list_model.Data>(
+    final result = await _apiClient.getParsed<list_model.Notifications>(
       ApiEndpoints.communityNoticeDetail(id),
       cancelToken: cancelToken,
       fromJsonT: (json) {
         if (json is Map<String, dynamic>) {
-          return list_model.Data.fromJson(json);
+          return list_model.Notifications.fromJson(json);
         }
         throw ServerFailure('Invalid notice detail response');
       },
