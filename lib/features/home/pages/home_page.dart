@@ -520,7 +520,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                   if (isSamajAdmin && hasDailyNotificationPermission)
                     _SettingsTile(
                       icon: Iconsax.clipboard_text_copy,
-                      title: 'Notice Board',
+                      title: LK.notice_board.tr,
                       onTap: () => Get.to<void>(() => const NoticeBoardPage()),
                     ),
                 ],

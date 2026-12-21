@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
     as list_model;
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -73,7 +74,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
         title: _isSearchVisible
             ? CupertinoSearchbar(
                 controller: _searchCtrl,
-                hintText: 'Search notices...',
+                hintText: LK.notice_search_notices.tr,
                 onChanged: (v) {
                   _searchDebouncer.run(() => _controller.setSearchQuery(v));
                 },
@@ -84,7 +85,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                   setState(() => _isSearchVisible = false);
                 },
               )
-            : const Text('Notice Board'),
+            : Text(LK.notice_board.tr),
         actions: [
           Obx(() {
             final count = Get.isRegistered<HomeController>()
@@ -148,7 +149,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Iconsax.add_copy),
-        label: const Text('Create Notice'),
+        label: Text(LK.notice_create_notice.tr),
       ),
       body: Column(
         children: [
@@ -182,10 +183,10 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       SizedBox(height: 120.h),
-                      const AppEmptyState(
+                      AppEmptyState(
                         icon: Iconsax.clipboard_text_copy,
-                        title: 'No notices found',
-                        subtitle: 'Try changing the status or category filter.',
+                        title: LK.notice_no_notices_found.tr,
+                        subtitle: LK.notice_empty_board_subtitle.tr,
                       ),
                     ],
                   ),
@@ -246,15 +247,15 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
             Expanded(
               child: CustomDropdown<String>(
                 height: 45.h,
-                label: 'Status',
-                hint: 'All',
+                label: LK.notice_status.tr,
+                hint: LK.notice_all.tr,
                 value: selectedStatus,
                 enableSearch: false,
                 items: [
                   DropdownMenuItem<String>(
                     value: 'all',
                     child: Text(
-                      'All',
+                      LK.notice_all.tr,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: AppColors.black,
@@ -265,7 +266,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                   DropdownMenuItem<String>(
                     value: 'sent',
                     child: Text(
-                      'Published',
+                      LK.notice_published.tr,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: AppColors.black,
@@ -276,7 +277,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                   DropdownMenuItem<String>(
                     value: 'scheduled',
                     child: Text(
-                      'Scheduled',
+                      LK.notice_scheduled.tr,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: AppColors.black,
@@ -294,14 +295,14 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
             Expanded(
               child: CustomDropdown<int>(
                 height: 45.h,
-                label: 'Category',
-                hint: 'All Categories',
+                label: LK.notice_category.tr,
+                hint: LK.notice_all_categories.tr,
                 value: selectedTypeId,
                 items: [
                   DropdownMenuItem<int>(
                     value: 0,
                     child: Text(
-                      'All Categories',
+                      LK.notice_all_categories.tr,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: AppColors.black,
@@ -408,7 +409,9 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                 borderRadius: BorderRadius.circular(999.r),
                               ),
                               child: Text(
-                                isPublished ? 'Published' : 'Scheduled',
+                                isPublished
+                                    ? LK.notice_published.tr
+                                    : LK.notice_scheduled.tr,
                                 style: AppTextStyles.labelSmall.copyWith(
                                   color: statusColor,
                                   fontWeight: FontWeight.w700,
@@ -497,7 +500,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                       ),
                                       SizedBox(width: 4.w),
                                       Text(
-                                        'Sent',
+                                        LK.notice_sent.tr,
                                         style: AppTextStyles.labelSmall
                                             .copyWith(
                                           color: AppColors.success,
@@ -521,7 +524,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                       color: AppColors.primary,
                                     ),
                                     label: Text(
-                                      'Send Now',
+                                      LK.notice_send_now.tr,
                                       style: AppTextStyles.labelSmall.copyWith(
                                         color: AppColors.primary,
                                         fontWeight: FontWeight.w700,
@@ -696,7 +699,9 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                         ),
                                       ),
                                       child: Text(
-                                        isPublished ? 'Published' : 'Scheduled',
+                                        isPublished
+                                            ? LK.notice_published.tr
+                                            : LK.notice_scheduled.tr,
                                         style: AppTextStyles.labelSmall
                                             .copyWith(
                                               color: isPublished
@@ -765,21 +770,21 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                   _buildDetailMetaRow(
                                     icon: Iconsax.calendar_1_copy,
                                     label: isPublished
-                                        ? 'Published On'
-                                        : 'Scheduled For',
+                                        ? LK.notice_published_on.tr
+                                        : LK.notice_scheduled_for.tr,
                                     value: _formatDateTime(notice.displayDate),
                                   ),
                                   SizedBox(height: 8.h),
                                   _buildDetailMetaRow(
                                     icon: Iconsax.people_copy,
-                                    label: 'Audience',
+                                    label: LK.notice_audience.tr,
                                     value: notice.groupName,
                                   ),
                                   if (pageSourceStr.isNotEmpty) ...[
                                     SizedBox(height: 8.h),
                                     _buildDetailMetaRow(
                                       icon: Iconsax.link_1_copy,
-                                      label: 'Page Source',
+                                      label: LK.notice_page_source.tr,
                                       value: pageSourceStr,
                                     ),
                                   ],
@@ -911,7 +916,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                             ],
                             SizedBox(height: 16.h),
                             Text(
-                              'Notice Details',
+                              LK.notice_details.tr,
                               style: AppTextStyles.labelMedium.copyWith(
                                 color: AppColors.neutral,
                                 fontWeight: FontWeight.w700,
@@ -959,7 +964,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                   );
                                 },
                                 icon: const Icon(Iconsax.edit_2_copy, size: 17),
-                                label: const Text('Edit'),
+                                label: Text(LK.notice_edit.tr),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.primary,
                                   side: BorderSide(color: AppColors.primary),
@@ -978,7 +983,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                                   _controller.sendNoticeNow(notice);
                                 },
                                 icon: const Icon(Icons.send_rounded, size: 17),
-                                label: const Text('Send Now'),
+                                label: Text(LK.notice_send_now.tr),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,
@@ -1073,7 +1078,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
               ),
               SizedBox(height: 20.h),
               Text(
-                'Delete Notice',
+                LK.notice_delete_title.tr,
                 style: AppTextStyles.titleMedium.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
@@ -1083,7 +1088,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
               ),
               SizedBox(height: 10.h),
               Text(
-                'Are you sure you want to delete "${notice.safeTitle}"?',
+                LK.notice_delete_confirm.trParams({'title': notice.safeTitle}),
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: AppColors.grey,
                   height: 1.4,
@@ -1106,7 +1111,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                         ),
                       ),
                       child: Text(
-                        'Cancel',
+                        LK.notice_cancel.tr,
                         style: AppTextStyles.labelLarge.copyWith(
                           color: AppColors.black,
                           fontWeight: FontWeight.bold,
@@ -1117,7 +1122,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                   SizedBox(width: 12.w),
                   Expanded(
                     child: AppPrimaryButton(
-                      text: 'Delete',
+                      text: LK.notice_delete.tr,
                       height: 48.h,
                       color: AppColors.red,
                       onPressed: () {

@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:pscommunitymobileapp/core/constants/app_environment.dart';
 import 'package:pscommunitymobileapp/core/constants/app_router.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
     as list_model;
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
@@ -85,8 +86,8 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
     final today = DateTime(now.year, now.month, now.day);
     final target = DateTime(dt.year, dt.month, dt.day);
     final diff = today.difference(target).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
+    if (diff == 0) return LK.notice_today.tr;
+    if (diff == 1) return LK.notice_yesterday.tr;
     return DateFormat('dd MMM yyyy').format(dt);
   }
 
@@ -133,7 +134,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                       children: [
                         Flexible(
                           child: Text(
-                            'Community Notice Channel',
+                            LK.notice_channel_title.tr,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.titleSmall.copyWith(
                               color: AppColors.black,
@@ -150,7 +151,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                       ],
                     ),
                     Text(
-                      'Community Broadcast • $count notices',
+                      LK.notice_broadcast_count.trParams({'count': '$count'}),
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.neutral,
                         fontSize: 11.sp,
@@ -218,10 +219,10 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                 return Center(
                   child: AppEmptyState(
                     icon: Iconsax.messages_3_copy,
-                    title: 'No notices found',
+                    title: LK.notice_no_notices_found.tr,
                     subtitle: _hasActiveFilter
-                        ? 'Try clearing or changing your search/category filter.'
-                        : 'Published notices from Community Admin will appear here.',
+                        ? LK.notice_channel_filter_empty_subtitle.tr
+                        : LK.notice_channel_empty_subtitle.tr,
                   ),
                 );
               }
@@ -278,7 +279,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                                 ),
                               ),
                               child: Text(
-                                'Load more notices',
+                                LK.notice_load_more.tr,
                                 style: AppTextStyles.labelSmall.copyWith(
                                   color: AppColors.primary,
                                   fontWeight: FontWeight.w600,
@@ -369,7 +370,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                           SizedBox(width: 10.w),
                           Expanded(
                             child: Text(
-                              'Filter Notices',
+                              LK.notice_filter_notices.tr,
                               style: AppTextStyles.titleMedium.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.black,
@@ -400,8 +401,8 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                       SizedBox(height: 20.h),
                       AppFormTextField(
                         controller: _searchCtrl,
-                        label: 'Search',
-                        hint: 'Search...',
+                        label: LK.notice_search.tr,
+                        hint: LK.notice_search_hint.tr,
                         prefixIcon: Icon(
                           Iconsax.search_normal_copy,
                           size: 18.sp,
@@ -419,14 +420,14 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                       ),
                       SizedBox(height: 16.h),
                       CustomDropdown<int>(
-                        label: 'Category',
-                        hint: 'All Categories',
+                        label: LK.notice_category.tr,
+                        hint: LK.notice_all_categories.tr,
                         value: tempTypeId,
                         items: [
                           DropdownMenuItem<int>(
                             value: 0,
                             child: Text(
-                              'All Categories',
+                              LK.notice_all_categories.tr,
                               style: AppTextStyles.titleSmall.copyWith(
                                 color: AppColors.black,
                                 fontWeight: FontWeight.w500,
@@ -467,7 +468,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                             ));
                           },
                           icon: const Icon(Icons.check_rounded, size: 20),
-                          label: const Text('Apply Filters'),
+                          label: Text(LK.notice_apply_filters.tr),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: AppColors.white,
@@ -502,7 +503,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                             padding: EdgeInsets.symmetric(vertical: 12.h),
                           ),
                           child: Text(
-                            'Reset',
+                            LK.notice_reset.tr,
                             style: AppTextStyles.labelLarge.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -600,7 +601,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
             Icon(Iconsax.trash_copy, color: AppColors.error, size: 20.sp),
             SizedBox(width: 8.w),
             Text(
-              'Delete',
+              LK.notice_delete.tr,
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.error,
                 fontWeight: FontWeight.w700,
@@ -717,7 +718,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                                     ),
                                   SizedBox(width: 4.w),
                                   Text(
-                                    'Share',
+                                        LK.notice_share.tr,
                                     style: AppTextStyles.labelSmall.copyWith(
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w600,
@@ -913,7 +914,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
               ),
               SizedBox(height: 20.h),
               Text(
-                'Delete Notice',
+                LK.notice_delete_title.tr,
                 style: AppTextStyles.titleMedium.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
@@ -923,7 +924,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
               ),
               SizedBox(height: 10.h),
               Text(
-                'Are you sure you want to delete "${notice.safeTitle}"?',
+                LK.notice_delete_confirm.trParams({'title': notice.safeTitle}),
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: AppColors.grey,
                   height: 1.4,
@@ -946,7 +947,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                         ),
                       ),
                       child: Text(
-                        'Cancel',
+                        LK.notice_cancel.tr,
                         style: AppTextStyles.labelLarge.copyWith(
                           color: AppColors.black,
                           fontWeight: FontWeight.bold,
@@ -957,7 +958,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                   SizedBox(width: 12.w),
                   Expanded(
                     child: AppPrimaryButton(
-                      text: 'Delete',
+                      text: LK.notice_delete.tr,
                       height: 48.h,
                       color: AppColors.red,
                       onPressed: () => Get.back<bool>(result: true),
@@ -1116,7 +1117,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
           ),
           SizedBox(width: 6.w),
           Text(
-            'Only Community Admins can broadcast notices in this channel',
+            LK.notice_only_admins_broadcast.tr,
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.neutral,
               fontSize: 11.5.sp,
@@ -1192,7 +1193,7 @@ class _ExpandableNoticeDescriptionState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _isExpanded ? 'Show less' : 'Read more',
+                  _isExpanded ? LK.notice_show_less.tr : LK.notice_read_more.tr,
                   style: AppTextStyles.labelSmall.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w700,

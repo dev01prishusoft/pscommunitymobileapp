@@ -137,7 +137,7 @@ class ProfileWorkStepSection extends StatelessWidget {
             maxLength: 13,
             validator: (val) => AppValidators.optionalGreaterThanZero(
               val,
-              fieldName: 'Monthly Income',
+              errorMessage: LK.val_monthly_income_gt_zero.tr,
             ),
             updateStatus: _status('MonthlyIncome'),
           );

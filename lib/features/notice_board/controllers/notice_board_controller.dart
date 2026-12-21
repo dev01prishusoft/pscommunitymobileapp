@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/constants/failures.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/notification_group_model.dart'
     as group_model;
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
@@ -367,7 +368,7 @@ class NoticeBoardController extends GetxController {
     final result = await _repository.sendNoticeNow(notice.id);
     switch (result) {
       case Success():
-        _showToast('Community notice published successfully.');
+        _showToast(LK.notice_published_success.tr);
         unawaited(fetchNotices(refresh: true));
         unawaited(fetchChannelNotices(refresh: true));
         return true;
@@ -385,7 +386,7 @@ class NoticeBoardController extends GetxController {
         channelNotices.removeWhere((n) => n.id == id);
         if (totalCount.value > 0) totalCount.value--;
         if (channelTotalCount.value > 0) channelTotalCount.value--;
-        _showToast('Community notice deleted successfully.');
+        _showToast(LK.notice_deleted_success.tr);
         return true;
       case Error(:final failure):
         _showToast(failure.message, isError: true);
@@ -405,7 +406,7 @@ class NoticeBoardController extends GetxController {
         if (Get.isRegistered<HomeController>()) {
           unawaited(Get.find<HomeController>().fetchUnreadNotificationCount());
         }
-        _showToast('Notice deleted successfully.');
+        _showToast(LK.notice_channel_deleted_success.tr);
         return true;
       case Error(:final failure):
         _showToast(failure.message, isError: true);

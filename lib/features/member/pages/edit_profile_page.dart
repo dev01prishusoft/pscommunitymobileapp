@@ -762,12 +762,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       validator: (val) {
                         final gtZeroErr = AppValidators.optionalGreaterThanZero(
                           val,
-                          fieldName: 'Weight',
+                          errorMessage: LK.val_weight_gt_zero.tr,
                         );
                         if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
-                            return 'Max 5 digits allowed';
+                            return LK.val_max_5_digits_allowed.tr;
                           }
                         }
                         return null;
@@ -788,12 +788,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       validator: (val) {
                         final gtZeroErr = AppValidators.optionalGreaterThanZero(
                           val,
-                          fieldName: 'Height',
+                          errorMessage: LK.val_height_gt_zero.tr,
                         );
                         if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
-                            return 'Max 5 digits allowed';
+                            return LK.val_max_5_digits_allowed.tr;
                           }
                         }
                         return null;

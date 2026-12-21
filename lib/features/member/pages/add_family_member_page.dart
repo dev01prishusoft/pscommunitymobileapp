@@ -815,12 +815,12 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                       validator: (val) {
                         final gtZeroErr = AppValidators.optionalGreaterThanZero(
                           val,
-                          fieldName: 'Weight',
+                          errorMessage: LK.val_weight_gt_zero.tr,
                         );
                         if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
-                            return 'Max 5 digits allowed';
+                            return LK.val_max_5_digits_allowed.tr;
                           }
                         }
                         return null;
@@ -841,12 +841,12 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                       validator: (val) {
                         final gtZeroErr = AppValidators.optionalGreaterThanZero(
                           val,
-                          fieldName: 'Height',
+                          errorMessage: LK.val_height_gt_zero.tr,
                         );
                         if (gtZeroErr != null) return gtZeroErr;
                         if (val != null && val.isNotEmpty) {
                           if (val.replaceAll('.', '').length > 5) {
-                            return 'Max 5 digits allowed';
+                            return LK.val_max_5_digits_allowed.tr;
                           }
                         }
                         return null;
@@ -2323,17 +2323,17 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                       if (v == null || v.isEmpty) return null;
                       final gtZeroErr = AppValidators.optionalGreaterThanZero(
                         v,
-                        fieldName: 'Passing Year',
+                        errorMessage: LK.val_passing_year_gt_zero.tr,
                       );
                       if (gtZeroErr != null) return gtZeroErr;
                       if (v.length != 4) {
-                        return 'Passing Year must be exactly 4 digits';
+                        return LK.val_passing_year_4_digits.tr;
                       }
                       final year = int.tryParse(v);
                       if (year != null) {
                         final currentYear = DateTime.now().year;
                         if (year > currentYear) {
-                          return 'Passing Year cannot be greater than the current year';
+                          return LK.val_passing_year_gt_current.tr;
                         }
 
                         final dobStr = controller.dobCtrl.text;
@@ -2353,7 +2353,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                             }
 
                             if (dobDate != null && year < dobDate.year) {
-                              return 'Passing Year cannot be before year of birth';
+                              return LK.val_passing_year_before_dob.tr;
                             }
                           } catch (e, stack) {
                             CrashReporter.recordError(
@@ -2399,7 +2399,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     validator: (v) {
                       final gtZeroErr = AppValidators.optionalGreaterThanZero(
                         v,
-                        fieldName: 'Percentage',
+                        errorMessage: LK.val_percentage_gt_zero.tr,
                       );
                       if (gtZeroErr != null) return gtZeroErr;
                       if (v != null && v.isNotEmpty) {
@@ -2671,7 +2671,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     maxLength: 13,
                     validator: (val) => AppValidators.optionalGreaterThanZero(
                       val,
-                      fieldName: 'Monthly Income',
+                      errorMessage: LK.val_monthly_income_gt_zero.tr,
                     ),
                     updateStatus: controller.getUpdateStatus('MonthlyIncome'),
                   ),

@@ -246,17 +246,17 @@ class ProfileEducationStepSection extends StatelessWidget {
                       if (v == null || v.isEmpty) return null;
                       final gtZeroErr = AppValidators.optionalGreaterThanZero(
                         v,
-                        fieldName: 'Passing Year',
+                        errorMessage: LK.val_passing_year_gt_zero.tr,
                       );
                       if (gtZeroErr != null) return gtZeroErr;
                       if (v.length != 4) {
-                        return 'Passing Year must be exactly 4 digits';
+                        return LK.val_passing_year_4_digits.tr;
                       }
                       final year = int.tryParse(v);
                       if (year != null) {
                         final currentYear = DateTime.now().year;
                         if (year > currentYear) {
-                          return 'Passing Year cannot be greater than the current year';
+                          return LK.val_passing_year_gt_current.tr;
                         }
 
                         final dobStr = controller.dobCtrl.text;
@@ -276,7 +276,7 @@ class ProfileEducationStepSection extends StatelessWidget {
                             }
 
                             if (dobDate != null && year < dobDate.year) {
-                              return 'Passing Year cannot be before year of birth';
+                              return LK.val_passing_year_before_dob.tr;
                             }
                           } catch (e, stack) {
                             CrashReporter.recordError(
@@ -324,7 +324,7 @@ class ProfileEducationStepSection extends StatelessWidget {
                     validator: (v) {
                       final gtZeroErr = AppValidators.optionalGreaterThanZero(
                         v,
-                        fieldName: 'Percentage',
+                        errorMessage: LK.val_percentage_gt_zero.tr,
                       );
                       if (gtZeroErr != null) return gtZeroErr;
                       if (v != null && v.isNotEmpty) {

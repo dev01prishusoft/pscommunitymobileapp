@@ -1,9 +1,10 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/constants/failures.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/notification_group_model.dart'
     as group_model;
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
@@ -121,27 +122,17 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
     }
 
     try {
-      if (isMobileChannel) {
-        debugPrint('[NoticeChannel] URL: $endpoint');
-        debugPrint('[NoticeChannel] Request Params: $query');
-      }
       final response = await _apiClient.get(
         endpoint,
         queryParameters: query,
         cancelToken: cancelToken,
       );
       final raw = response.data;
-      if (isMobileChannel) {
-        debugPrint(
-          '[NoticeChannel] Response (${response.statusCode}): ${raw is Map || raw is List ? jsonEncode(raw) : raw}',
-        );
-      }
-
       if (raw is! Map<String, dynamic>) {
-        return Error(ServerFailure('Invalid response format'));
+        return Error(ServerFailure(LK.notice_invalid_response.tr));
       }
       if (raw['succeeded'] != true) {
-        final msg = raw['message']?.toString() ?? 'Server error occurred';
+        final msg = raw['message']?.toString() ?? LK.notice_server_error.tr;
         return Error(ServerFailure(msg));
       }
 
@@ -153,9 +144,6 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
 
       return Success(model);
     } catch (e) {
-      if (isMobileChannel) {
-        debugPrint('[NoticeChannel] Error: $e');
-      }
       return Error(NetworkExceptionMapper.map(e));
     }
   }
@@ -172,7 +160,7 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
         if (json is Map<String, dynamic>) {
           return list_model.Notifications.fromJson(json);
         }
-        throw ServerFailure('Invalid notice detail response');
+        throw ServerFailure(LK.notice_invalid_detail_response.tr);
       },
     );
     return switch (result) {
@@ -268,7 +256,7 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
       if (body is Map<String, dynamic> && body['succeeded'] != true) {
         return Error(
           ServerFailure(
-            body['message']?.toString() ?? 'Failed to delete notice',
+            body['message']?.toString() ?? LK.notice_failed_to_delete.tr,
           ),
         );
       }
@@ -299,7 +287,7 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
       if (resBody is Map<String, dynamic> && resBody['succeeded'] == false) {
         return Error(
           ServerFailure(
-            resBody['message']?.toString() ?? 'Failed to mark notices as read',
+            resBody['message']?.toString() ?? LK.notice_failed_to_mark_read.tr,
           ),
         );
       }
@@ -323,7 +311,7 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
       if (body is Map<String, dynamic> && body['succeeded'] != true) {
         return Error(
           ServerFailure(
-            body['message']?.toString() ?? 'Failed to delete notice',
+            body['message']?.toString() ?? LK.notice_failed_to_delete.tr,
           ),
         );
       }

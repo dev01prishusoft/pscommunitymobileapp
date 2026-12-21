@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/notification_group_model.dart'
     as group_model;
 import 'package:pscommunitymobileapp/core/models/notification_mobile_list_model.dart'
@@ -178,13 +179,13 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
         compressQuality: 85,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'Crop Image',
+            toolbarTitle: LK.notice_crop_image.tr,
             toolbarColor: AppColors.primary,
             toolbarWidgetColor: AppColors.white,
             initAspectRatio: CropAspectRatioPreset.original,
             lockAspectRatio: false,
           ),
-          IOSUiSettings(title: 'Crop Image'),
+          IOSUiSettings(title: LK.notice_crop_image.tr),
         ],
       );
       return croppedFile?.path;
@@ -310,11 +311,11 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
 
     Get.to<void>(
       () => NoticePreviewPage(
-        typeName: selectedType?.name ?? 'Notice',
+        typeName: selectedType?.name ?? LK.notice_default_type.tr,
         typeColor: type_model.parseNoticeColor(selectedType?.color),
         title: _titleCtrl.text.trim(),
         descriptionHtml: _buildDescriptionHtml(),
-        audienceName: selectedGroup?.name ?? 'All Community Members',
+        audienceName: selectedGroup?.name ?? LK.notice_all_community_members.tr,
         when: _when,
         publishAt: publishAt,
         images: List<String>.from(_imagePaths),
@@ -355,9 +356,11 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
     return Scaffold(
       backgroundColor: AppColors.sfBackground,
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit Scheduled Notice' : 'Create & Send Notice'),
+        title: Text(
+          _isEdit ? LK.notice_edit_scheduled.tr : LK.notice_create_and_send.tr,
+        ),
         actions: [
-          TextButton(onPressed: _clearDraft, child: const Text('Clear')),
+          TextButton(onPressed: _clearDraft, child: Text(LK.notice_clear.tr)),
         ],
       ),
       body: Form(
@@ -387,7 +390,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
             ],
           ),
           child: AppPrimaryButton(
-            text: 'Preview',
+            text: LK.notice_preview.tr,
             height: 48.h,
             onPressed: _isValid ? _openPreview : null,
           ),
@@ -413,8 +416,8 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
           value: types.any((t) => t.id == _notificationTypeId)
               ? _notificationTypeId
               : null,
-          label: 'Notification Type',
-          hint: 'Select notification type',
+          label: LK.notice_notification_type.tr,
+          hint: LK.notice_select_notification_type.tr,
           isRequired: true,
           items: types
               .where((t) => t.id != null)
@@ -455,8 +458,8 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
           value: groups.any((g) => g.id == _notificationGroupId)
               ? _notificationGroupId
               : null,
-          label: 'Send To',
-          hint: 'Select target group',
+          label: LK.notice_send_to.tr,
+          hint: LK.notice_select_target_group.tr,
           isRequired: true,
           items: groups
               .where((g) => g.id != null)
@@ -477,18 +480,21 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
             Expanded(
               child: AppFormDropdown<String>(
                 value: _when,
-                label: 'When',
+                label: LK.notice_when.tr,
                 isRequired: true,
                 enableSearch: false,
-                items: const [
+                items: [
                   DropdownMenuItem<String>(
                     value: 'now',
-                    child: Text('Send Now', overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      LK.notice_send_now.tr,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   DropdownMenuItem<String>(
                     value: 'schedule',
                     child: Text(
-                      'Schedule for Later',
+                      LK.notice_schedule_for_later.tr,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -504,12 +510,15 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                 value: sources.any((s) => s.pageValue == _pageSource)
                     ? _pageSource
                     : '',
-                label: 'Page Source',
+                label: LK.notice_page_source.tr,
                 enableSearch: false,
                 items: [
-                  const DropdownMenuItem<String>(
+                  DropdownMenuItem<String>(
                     value: '',
-                    child: Text('None', overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      LK.notice_none.tr,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   ...sources
                       .where((ps) => (ps.pageValue ?? '').isNotEmpty)
@@ -535,7 +544,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
           AppSpacing.vL,
           RichText(
             text: TextSpan(
-              text: 'Schedule Date & Time',
+              text: LK.notice_schedule_date_time.tr,
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.black,
                 fontWeight: FontWeight.w600,
@@ -573,7 +582,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                   Expanded(
                     child: Text(
                       _scheduleAt == null
-                          ? 'Select date & time...'
+                          ? LK.notice_select_date_time.tr
                           : NoticeBoardController.formatDateTime(
                               context,
                               _scheduleAt!,
@@ -593,19 +602,20 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
         AppSpacing.vM,
         AppFormTextField(
           controller: _titleCtrl,
-          label: 'Notice Title',
-          hint: 'Enter notice title...',
+          label: LK.notice_title_label.tr,
+          hint: LK.notice_enter_title.tr,
           isRequired: true,
           maxLength: 200,
-          validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Title is required' : null,
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? LK.notice_title_required.tr
+              : null,
         ),
         AppSpacing.vM,
         _buildImagesUploader(),
         AppSpacing.vM,
         RichText(
           text: TextSpan(
-            text: 'Description',
+            text: LK.notice_description.tr,
             style: AppTextStyles.labelMedium.copyWith(
               color: AppColors.black,
               fontWeight: FontWeight.w600,
@@ -635,7 +645,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                   color: AppColors.black,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Write your detailed notice here...',
+                  hintText: LK.notice_write_description.tr,
                   border: InputBorder.none,
                   errorBorder: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -646,10 +656,12 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                 ),
                 validator: (v) {
                   if (v == null || _stripHtml(v).isEmpty) {
-                    return 'Description is required';
+                    return LK.notice_description_required.tr;
                   }
                   if (_plainDescLength > _maxChars) {
-                    return 'Description exceeds $_maxChars characters';
+                    return LK.notice_description_exceeds.trParams({
+                      'max': '$_maxChars',
+                    });
                   }
                   return null;
                 },
@@ -693,19 +705,19 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                               onTap: () => _toggleInlineFormat(underline: true),
                             ),
                             _fmtButton(
-                              '• List',
+                              LK.notice_bullet_list.tr,
                               onTap: () {
                                 _insertList(ordered: false);
                               },
                             ),
                             _fmtButton(
-                              '1. List',
+                              LK.notice_numbered_list.tr,
                               onTap: () {
                                 _insertList(ordered: true);
                               },
                             ),
                             _fmtButton(
-                              'Clear',
+                              LK.notice_clear.tr,
                               onTap: () {
                                 setState(() {
                                   _isBold = false;
@@ -782,14 +794,17 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Images (Optional · max $_maxImages)',
+              LK.notice_images_optional_max.trParams({'max': '$_maxImages'}),
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.black,
                 fontWeight: FontWeight.w600,
               ),
             ),
             Text(
-              '${_imagePaths.length} / $_maxImages uploaded',
+              LK.notice_images_uploaded_count.trParams({
+                'count': '${_imagePaths.length}',
+                'max': '$_maxImages',
+              }),
               style: AppTextStyles.bodySmall.copyWith(color: AppColors.neutral),
             ),
           ],
@@ -827,13 +842,13 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Tap to upload images',
+                              LK.notice_tap_to_upload_images.tr,
                               style: AppTextStyles.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
-                              'Crop before adding',
+                              LK.notice_crop_before_adding.tr,
                               style: AppTextStyles.bodySmall.copyWith(
                                 color: AppColors.neutral,
                               ),
@@ -878,7 +893,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                               ),
                               SizedBox(height: 4.h),
                               Text(
-                                'Add Image',
+                                LK.notice_add_image.tr,
                                 textAlign: TextAlign.center,
                                 style: AppTextStyles.labelSmall.copyWith(
                                   color: AppColors.primary,
@@ -937,7 +952,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              idx == 0 ? 'Cover' : '#${idx + 1}',
+                              idx == 0 ? LK.notice_cover.tr : '#${idx + 1}',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,
@@ -961,9 +976,9 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                                   color: AppColors.primary,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: const Text(
-                                  'Crop',
-                                  style: TextStyle(
+                                child: Text(
+                                  LK.notice_crop.tr,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,

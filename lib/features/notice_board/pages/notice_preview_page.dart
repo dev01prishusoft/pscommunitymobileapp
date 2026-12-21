@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:get/get.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/theme/app_spacing.dart';
 import 'package:pscommunitymobileapp/core/theme/app_text_styles.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
@@ -52,13 +53,17 @@ class _NoticePreviewPageState extends State<NoticePreviewPage> {
     final controller = Get.find<NoticeBoardController>();
     final isScheduled = widget.when == 'schedule';
     final publishLabel = widget.isEdit
-        ? (isScheduled ? 'Update Scheduled' : 'Publish Now')
-        : (isScheduled ? 'Schedule & Publish' : 'Publish');
+        ? (isScheduled
+            ? LK.notice_update_scheduled.tr
+            : LK.notice_publish_now.tr)
+        : (isScheduled
+            ? LK.notice_schedule_and_publish.tr
+            : LK.notice_publish.tr);
 
     return Scaffold(
       backgroundColor: AppColors.sfBackground,
       appBar: AppBar(
-        title: const Text('Notice Preview'),
+        title: Text(LK.notice_preview_title.tr),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16.w),
@@ -125,7 +130,9 @@ class _NoticePreviewPageState extends State<NoticePreviewPage> {
                               borderRadius: BorderRadius.circular(999.r),
                             ),
                             child: Text(
-                              isScheduled ? 'Scheduled' : 'Publish Immediately',
+                              isScheduled
+                                  ? LK.notice_scheduled.tr
+                                  : LK.notice_publish_immediately.tr,
                               style: AppTextStyles.labelSmall.copyWith(
                                 color: isScheduled
                                     ? AppColors.warning
@@ -250,7 +257,7 @@ class _NoticePreviewPageState extends State<NoticePreviewPage> {
                       ),
                     ),
                     child: Text(
-                      'Edit',
+                      LK.notice_edit.tr,
                       style: AppTextStyles.labelLarge.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,

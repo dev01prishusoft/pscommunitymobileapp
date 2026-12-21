@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/models/notification_type_model.dart'
     as type_model;
 
@@ -189,7 +191,7 @@ class Notifications {
   String get typeName =>
       (notificationTypeName ?? '').trim().isNotEmpty
           ? notificationTypeName!.trim()
-          : 'Notice';
+          : LK.notice_default_type.tr;
 
   Color get typeColor => type_model.parseNoticeColor(notificationTypeColor);
 
@@ -225,7 +227,7 @@ class Notifications {
   String get groupName =>
       (notificationGroupName ?? '').trim().isNotEmpty
           ? notificationGroupName!.trim()
-          : 'All Community Members';
+          : LK.notice_all_community_members.tr;
 
   DateTime? get scheduleDateTimeParsed =>
       scheduleDateTime != null ? DateTime.tryParse(scheduleDateTime!) : null;

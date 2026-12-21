@@ -855,4 +855,117 @@ class LK {
       'library_video_unavailable_stream';
   static const String Middle_Name_English = "Middle_Name_English";
   static const String Native_Place = "Native_Place";
+
+  // Notice Board & Community Notice Channel Keys
+  static const String notice_board = 'notice_board';
+  static const String notice_create_notice = 'notice_create_notice';
+  static const String notice_search_notices = 'notice_search_notices';
+  static const String notice_status = 'notice_status';
+  static const String notice_all = 'notice_all';
+  static const String notice_published = 'notice_published';
+  static const String notice_scheduled = 'notice_scheduled';
+  static const String notice_sent = 'notice_sent';
+  static const String notice_send_now = 'notice_send_now';
+  static const String notice_edit = 'notice_edit';
+  static const String notice_delete = 'notice_delete';
+  static const String notice_cancel = 'notice_cancel';
+  static const String notice_delete_title = 'notice_delete_title';
+  static const String notice_delete_confirm = 'notice_delete_confirm';
+  static const String notice_details = 'notice_details';
+  static const String notice_audience = 'notice_audience';
+  static const String notice_page_source = 'notice_page_source';
+  static const String notice_published_on = 'notice_published_on';
+  static const String notice_scheduled_for = 'notice_scheduled_for';
+  static const String notice_empty_board_subtitle =
+      'notice_empty_board_subtitle';
+  static const String notice_channel_title = 'notice_channel_title';
+  static const String notice_broadcast_count = 'notice_broadcast_count';
+  static const String notice_load_more = 'notice_load_more';
+  static const String notice_filter_notices = 'notice_filter_notices';
+  static const String notice_search = 'notice_search';
+  static const String notice_search_hint = 'notice_search_hint';
+  static const String notice_category = 'notice_category';
+  static const String notice_all_categories = 'notice_all_categories';
+  static const String notice_reset = 'notice_reset';
+  static const String notice_apply_filters = 'notice_apply_filters';
+  static const String notice_share = 'notice_share';
+  static const String notice_read_more = 'notice_read_more';
+  static const String notice_show_less = 'notice_show_less';
+  static const String notice_today = 'notice_today';
+  static const String notice_yesterday = 'notice_yesterday';
+  static const String notice_no_notices_found = 'notice_no_notices_found';
+  static const String notice_channel_empty_subtitle =
+      'notice_channel_empty_subtitle';
+  static const String notice_channel_filter_empty_subtitle =
+      'notice_channel_filter_empty_subtitle';
+  static const String notice_only_admins_broadcast =
+      'notice_only_admins_broadcast';
+  static const String notice_create_and_send = 'notice_create_and_send';
+  static const String notice_edit_scheduled = 'notice_edit_scheduled';
+  static const String notice_clear = 'notice_clear';
+  static const String notice_notification_type = 'notice_notification_type';
+  static const String notice_select_notification_type =
+      'notice_select_notification_type';
+  static const String notice_send_to = 'notice_send_to';
+  static const String notice_select_target_group = 'notice_select_target_group';
+  static const String notice_all_community_members =
+      'notice_all_community_members';
+  static const String notice_when = 'notice_when';
+  static const String notice_schedule_for_later = 'notice_schedule_for_later';
+  static const String notice_schedule_date_time = 'notice_schedule_date_time';
+  static const String notice_select_date_time = 'notice_select_date_time';
+  static const String notice_none = 'notice_none';
+  static const String notice_title_label = 'notice_title_label';
+  static const String notice_enter_title = 'notice_enter_title';
+  static const String notice_description = 'notice_description';
+  static const String notice_write_description = 'notice_write_description';
+  static const String notice_bullet_list = 'notice_bullet_list';
+  static const String notice_numbered_list = 'notice_numbered_list';
+  static const String notice_images_optional_max = 'notice_images_optional_max';
+  static const String notice_images_uploaded_count =
+      'notice_images_uploaded_count';
+  static const String notice_tap_to_upload_images =
+      'notice_tap_to_upload_images';
+  static const String notice_crop_before_adding = 'notice_crop_before_adding';
+  static const String notice_crop_image = 'notice_crop_image';
+  static const String notice_crop = 'notice_crop';
+  static const String notice_add_image = 'notice_add_image';
+  static const String notice_cover = 'notice_cover';
+  static const String notice_preview = 'notice_preview';
+  static const String notice_preview_title = 'notice_preview_title';
+  static const String notice_publish = 'notice_publish';
+  static const String notice_publish_now = 'notice_publish_now';
+  static const String notice_publish_immediately = 'notice_publish_immediately';
+  static const String notice_schedule_and_publish =
+      'notice_schedule_and_publish';
+  static const String notice_update_scheduled = 'notice_update_scheduled';
+  static const String notice_default_type = 'notice_default_type';
+  static const String notice_title_required = 'notice_title_required';
+  static const String notice_description_required =
+      'notice_description_required';
+  static const String notice_description_exceeds = 'notice_description_exceeds';
+  static const String notice_published_success = 'notice_published_success';
+  static const String notice_deleted_success = 'notice_deleted_success';
+  static const String notice_channel_deleted_success =
+      'notice_channel_deleted_success';
+  static const String notice_failed_to_delete = 'notice_failed_to_delete';
+  static const String notice_failed_to_mark_read = 'notice_failed_to_mark_read';
+  static const String notice_server_error = 'notice_server_error';
+  static const String notice_invalid_response = 'notice_invalid_response';
+  static const String notice_invalid_detail_response =
+      'notice_invalid_detail_response';
+
+  // Member Numeric & Education Validation Keys
+  static const String val_weight_gt_zero = 'val_weight_gt_zero';
+  static const String val_height_gt_zero = 'val_height_gt_zero';
+  static const String val_passing_year_gt_zero = 'val_passing_year_gt_zero';
+  static const String val_percentage_gt_zero = 'val_percentage_gt_zero';
+  static const String val_monthly_income_gt_zero = 'val_monthly_income_gt_zero';
+  static const String val_value_gt_zero = 'val_value_gt_zero';
+  static const String val_max_5_digits_allowed = 'val_max_5_digits_allowed';
+  static const String val_passing_year_4_digits = 'val_passing_year_4_digits';
+  static const String val_passing_year_gt_current =
+      'val_passing_year_gt_current';
+  static const String val_passing_year_before_dob =
+      'val_passing_year_before_dob';
 }
