@@ -134,18 +134,26 @@ class FamilyController extends GetxController {
     memberDetailState.value = AppState.loading;
     try {
       final detailFuture = _repository.getMemberDetails(memberId);
-      final addressFuture = _repository.getMemberAddresses(memberId);
       final educationFuture = _repository.getMemberEducations(memberId);
 
-      final results = await Future.wait([
-        detailFuture,
-        addressFuture,
-        educationFuture,
-      ]);
+      final results = await Future.wait([detailFuture, educationFuture]);
+      final member = results[0] as Member;
+      final educations = results[1] as List<EducationModel>;
 
-      selectedMember.value = results[0] as Member;
-      memberAddresses.assignAll(results[1] as List<MemberAddress>);
-      memberEducations.assignAll(results[2] as List<EducationModel>);
+      final List<MemberAddress> addresses;
+      if (member.issameAddressasMyFamilyHeadAddress == true &&
+          member.relatedToMemberId != null &&
+          member.relatedToMemberId! > 0) {
+        addresses = await _repository.getHeadMemberAddresses(
+          member.relatedToMemberId!,
+        );
+      } else {
+        addresses = await _repository.getMemberAddresses(memberId);
+      }
+
+      selectedMember.value = member;
+      memberAddresses.assignAll(addresses);
+      memberEducations.assignAll(educations);
 
       memberDetailState.value = AppState.data;
     } catch (e, stack) {

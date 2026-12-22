@@ -1697,29 +1697,151 @@ class ProfileFormController extends GetxController with FormStateMixin {
           return;
         }
 
-        final mapped = items
-            .map(
-              (d) => AddressModel(
-                type: d.addressTypeName ?? '',
-                typeId: d.addressTypeId,
-                state: d.stateName ?? '',
-                stateId: d.stateId,
-                district: d.districtName ?? '',
-                districtId: d.districtId,
-                taluka: d.talukaName ?? '',
-                talukaId: d.talukaId,
-                area: d.areaName ?? '',
-                areaId: d.areaId,
-                line1: d.addressLine1 ?? '',
-                line2: d.addressLine2 ?? '',
-                landmark: d.landmark ?? '',
-                pincode: d.pincode ?? '',
-                isPrimary: d.isPrimary ?? false,
-              ),
-            )
-            .toList();
+        String? resolveNameById(int? id, Map<String, int> idMap) {
+          if (id == null || id <= 0) return null;
+          for (final entry in idMap.entries) {
+            if (entry.value == id) return entry.key;
+          }
+          return null;
+        }
+
+        final mapped = items.map((d) {
+          final resolvedType =
+              resolveNameById(d.addressTypeId, contactInfo.addressTypeIdMap) ??
+              (d.addressTypeName ?? '');
+          final resolvedState =
+              resolveNameById(d.stateId, workInfo.workStateIdMap) ??
+              resolveNameById(d.stateId, workInfo.globalStateIdMap) ??
+              (d.stateName ?? '');
+          return AddressModel(
+            type: resolvedType,
+            typeId: d.addressTypeId,
+            state: resolvedState,
+            stateId: d.stateId,
+            district: d.districtName ?? '',
+            districtId: d.districtId,
+            taluka: d.talukaName ?? '',
+            talukaId: d.talukaId,
+            area: d.areaName ?? '',
+            areaId: d.areaId,
+            line1: d.addressLine1 ?? '',
+            line2: d.addressLine2 ?? '',
+            landmark: d.landmark ?? '',
+            pincode: d.pincode ?? '',
+            isPrimary: d.isPrimary ?? false,
+          );
+        }).toList();
+
+        mapped.sort((a, b) {
+          if (a.isPrimary && !b.isPrimary) return -1;
+          if (!a.isPrimary && b.isPrimary) return 1;
+          return 0;
+        });
 
         contactInfo.addresses.assignAll(mapped);
+
+        final districtFutures = <Future<void>>[];
+        final seenStates = <int>{};
+        for (final addr in contactInfo.addresses) {
+          if (addr.stateId != null &&
+              addr.stateId != 0 &&
+              addr.state.isNotEmpty &&
+              seenStates.add(addr.stateId!)) {
+            final list = workInfo.addressDistrictCache.putIfAbsent(
+              addr.state,
+              () => <String>[].obs,
+            );
+            workInfo.markStateFetched(addr.state);
+            districtFutures.add(
+              workInfo.fetchDropdown(
+                '/district/dropdown?stateId=${addr.stateId}',
+                list,
+                [],
+                idMap: workInfo.globalDistrictIdMap,
+                clearMap: false,
+              ),
+            );
+          }
+        }
+        if (districtFutures.isNotEmpty) await Future.wait(districtFutures);
+
+        for (final addr in contactInfo.addresses) {
+          final resolvedDistrict = resolveNameById(
+            addr.districtId,
+            workInfo.globalDistrictIdMap,
+          );
+          if (resolvedDistrict != null) addr.district = resolvedDistrict;
+        }
+        sanitizeAddresses();
+
+        final talukaFutures = <Future<void>>[];
+        final seenDistricts = <int>{};
+        for (final addr in contactInfo.addresses) {
+          if (addr.districtId != null &&
+              addr.districtId != 0 &&
+              addr.district.isNotEmpty &&
+              seenDistricts.add(addr.districtId!)) {
+            final list = workInfo.addressTalukaCache.putIfAbsent(
+              addr.district,
+              () => <String>[].obs,
+            );
+            workInfo.markDistrictFetched(addr.district);
+            talukaFutures.add(
+              workInfo.fetchDropdown(
+                '/taluka/dropdown?districtId=${addr.districtId}',
+                list,
+                [],
+                idMap: workInfo.globalTalukaIdMap,
+                clearMap: false,
+              ),
+            );
+          }
+        }
+        if (talukaFutures.isNotEmpty) await Future.wait(talukaFutures);
+
+        for (final addr in contactInfo.addresses) {
+          final resolvedTaluka = resolveNameById(
+            addr.talukaId,
+            workInfo.globalTalukaIdMap,
+          );
+          if (resolvedTaluka != null) addr.taluka = resolvedTaluka;
+        }
+        sanitizeAddresses();
+
+        final areaFutures = <Future<void>>[];
+        final seenTalukas = <int>{};
+        for (final addr in contactInfo.addresses) {
+          if (addr.talukaId != null &&
+              addr.talukaId != 0 &&
+              addr.taluka.isNotEmpty &&
+              seenTalukas.add(addr.talukaId!)) {
+            final list = workInfo.addressAreaCache.putIfAbsent(
+              addr.taluka,
+              () => <String>[].obs,
+            );
+            workInfo.markTalukaFetched(addr.taluka);
+            areaFutures.add(
+              workInfo.fetchDropdown(
+                '/Area/dropdown?talukaId=${addr.talukaId}',
+                list,
+                [],
+                idMap: workInfo.globalAreaIdMap,
+                clearMap: false,
+              ),
+            );
+          }
+        }
+        if (areaFutures.isNotEmpty) await Future.wait(areaFutures);
+
+        for (final addr in contactInfo.addresses) {
+          final resolvedArea = resolveNameById(
+            addr.areaId,
+            workInfo.globalAreaIdMap,
+          );
+          if (resolvedArea != null) addr.area = resolvedArea;
+        }
+        sanitizeAddresses();
+        contactInfo.addresses.refresh();
         showListErrors.value = false;
       } catch (e, stack) {
         CrashReporter.recordError(

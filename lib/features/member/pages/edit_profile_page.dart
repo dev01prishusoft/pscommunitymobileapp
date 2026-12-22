@@ -122,11 +122,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<void> _saveAndContinue(bool hasChanges) async {
     if (_isFinishing) return;
-    if (_currentStep == 2 &&
-        (controller.isMarriedFemale ||
-            controller.personalInfo.motherState.value.isNotEmpty)) {
+    if (_currentStep == 0 || _currentStep == 2 || _currentStep == 3) {
       final valid = controller.formKey.currentState?.validate() ?? true;
       if (!valid) return;
+    }
+    if (_currentStep == 3 && controller.addresses.isEmpty) {
+      controller.showListErrors.value = true;
+      return;
     }
     if (hasChanges) {
       final success = await controller.submitForm(
@@ -604,7 +606,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     prefixIcon: Icon(Iconsax.location_copy),
                     controller: controller.bornPlaceCtrl,
                     label: LK.BornPlace.tr,
-                    isRequired: false,
+                    isRequired: true,
                     onLocationSelected: (location, lat, lng) {
                       if (controller.bornPlaceCtrl.text != location) {
                         controller.bornPlaceCtrl.text = location;
@@ -1113,6 +1115,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         },
                         label: LK.familyMember.tr,
                         hint: LK.selectFamilyMember.tr,
+                        isRequired: true,
                       ),
                     ),
             ),

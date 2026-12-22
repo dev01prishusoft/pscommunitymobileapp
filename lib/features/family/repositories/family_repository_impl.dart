@@ -4,6 +4,7 @@ import 'package:pscommunitymobileapp/core/models/dropdown_item.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
 import 'package:pscommunitymobileapp/core/models/family.dart';
 import 'package:pscommunitymobileapp/core/models/family_area.dart';
+import 'package:pscommunitymobileapp/core/models/head_member_address_model.dart';
 import 'package:pscommunitymobileapp/features/family/repositories/family_repository.dart';
 import 'package:pscommunitymobileapp/core/models/education_model.dart';
 import 'package:pscommunitymobileapp/core/models/member.dart';
@@ -48,6 +49,22 @@ class FamilyRepositoryImpl implements FamilyRepository {
           .toList(),
     );
     return response.dataOrNull?.data ?? [];
+  }
+
+  @override
+  Future<List<MemberAddress>> getHeadMemberAddresses(int headMemberId) async {
+    final response = await _apiClient.get(
+      ApiEndpoints.memberAddressList,
+      queryParameters: {'MemberId': headMemberId},
+    );
+    if (response.data is Map<String, dynamic>) {
+      final parsed = HeadMemberAddresModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+      final items = parsed.data ?? const [];
+      return items.map((d) => MemberAddress.fromJson(d.toJson())).toList();
+    }
+    return const [];
   }
 
   @override

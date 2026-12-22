@@ -25,6 +25,7 @@ abstract class FamilyRepository {
   });
   Future<Member> getMemberDetails(int memberId);
   Future<List<MemberAddress>> getMemberAddresses(int memberId);
+  Future<List<MemberAddress>> getHeadMemberAddresses(int headMemberId);
   Future<List<EducationModel>> getMemberEducations(int memberId);
   Future<FamilyTreeData?> getFamilyTree(int memberId);
 

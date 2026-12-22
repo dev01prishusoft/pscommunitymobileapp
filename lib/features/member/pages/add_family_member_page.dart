@@ -147,6 +147,11 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
         _stepFormKeys[_currentStep].currentState?.validate() ?? !isLastStep;
     if (!isValid) return;
 
+    if (_currentStep == 3 && controller.addresses.isEmpty) {
+      controller.showListErrors.value = true;
+      return;
+    }
+
     if (!_isEditMode) {
       if (isLastStep) {
         controller.submitForm(successMessage: LK.memberAddedSuccessfully.tr);
@@ -582,6 +587,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     () => AppFormTextField(
                       controller: controller.middleNameCtrl,
                       label: '${LK.middleName.tr}$_nativeLangSuffix',
+                      isRequired: true,
                       prefixIcon: const Icon(Icons.person_outline),
                       maxLength: 100,
                       updateStatus: controller.getUpdateStatus('MiddleName'),
@@ -616,6 +622,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     () => AppFormTextField(
                       controller: controller.middleNameEnCtrl,
                       label: LK.Middle_Name_English.tr,
+                      isRequired: true,
                       prefixIcon: const Icon(Icons.language),
                       maxLength: 100,
                       updateStatus: controller.getUpdateStatus(
@@ -660,7 +667,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     prefixIcon: const Icon(Iconsax.location_copy),
                     controller: controller.bornPlaceCtrl,
                     label: LK.BornPlace.tr,
-                    isRequired: false,
+                    isRequired: true,
                     onLocationSelected: (location, lat, lng) {
                       if (controller.bornPlaceCtrl.text != location) {
                         controller.bornPlaceCtrl.text = location;
@@ -1162,6 +1169,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                 },
                 label: LK.familyMember.tr,
                 hint: LK.selectFamilyMember.tr,
+                isRequired: true,
               ),
             ),
             AppSpacing.vM,
