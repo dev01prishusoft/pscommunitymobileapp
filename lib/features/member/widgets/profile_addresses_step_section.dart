@@ -534,7 +534,7 @@ class ProfileAddressesStepSection extends StatelessWidget {
                 color: AppColors.primary,
               ),
             ),
-            trailing: onDeleteAddress != null
+            trailing: (!isSameAsFamilyHead && onDeleteAddress != null)
                 ? IconButton(
                     onPressed: () => onDeleteAddress!(index),
                     icon: Icon(

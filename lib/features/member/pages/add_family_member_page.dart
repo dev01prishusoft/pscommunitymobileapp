@@ -2144,10 +2144,16 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                 color: AppColors.primary,
               ),
             ),
-            trailing: IconButton(
-              onPressed: () => controller.removeAddress(index),
-              icon: Icon(Icons.delete_outline, color: AppColors.red, size: 20),
-            ),
+            trailing: isSameAsHead
+                ? null
+                : IconButton(
+                    onPressed: () => controller.removeAddress(index),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: AppColors.red,
+                      size: 20,
+                    ),
+                  ),
             childrenPadding: EdgeInsets.all(AppSpacing.m).copyWith(top: 0),
             children: [fieldsWidget],
           ),
