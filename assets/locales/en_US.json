@@ -621,5 +621,9 @@
   "library_video_item_fallback": "Video",
   "library_video_related_heading": "Related Videos",
   "library_video_tap_to_play": "Tap to play",
-  "library_video_unavailable_stream": "No playable video stream available"
+  "library_video_unavailable_stream": "No playable video stream available",
+  "sameAsFamilyHeadAddress": "Same As Family Head Address",
+  "useFamilyHeadsAddress": "Use family head's address",
+  "headAddressNotAvailable": "Family head address not found",
+  "headAddressReadOnlyNote": "Using family head's address (read-only)"
 }

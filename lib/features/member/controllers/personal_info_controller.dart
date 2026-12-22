@@ -152,6 +152,7 @@ class PersonalInfoController extends GetxController {
   final fatherTaluka = ''.obs;
   final fatherArea = ''.obs;
   final openToMarriage = false.obs;
+  final sameAsFamilyHeadAddress = false.obs;
   final relatedToMemberName = ''.obs;
   final ownLand = false.obs;
   final ownHouse = false.obs;
@@ -310,6 +311,8 @@ class PersonalInfoController extends GetxController {
       fatherTaluka.value = m.fatherTalukaName ?? '';
       fatherArea.value = m.fatherAreaName ?? '';
       openToMarriage.value = m.isLookingforMarriage ?? false;
+      sameAsFamilyHeadAddress.value =
+          m.issameAddressasMyFamilyHeadAddress ?? false;
       ownLand.value = m.isOwnLand ?? false;
       ownHouse.value = m.isOwnHouse ?? false;
       twoWheeler.value = m.hasTwoWheeler ?? false;

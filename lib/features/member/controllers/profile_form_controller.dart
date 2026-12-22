@@ -8,6 +8,7 @@ import 'package:pscommunitymobileapp/core/constants/app_router.dart';
 import 'package:pscommunitymobileapp/core/constants/failures.dart';
 import 'package:pscommunitymobileapp/core/localization/translation_keys.dart';
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
+import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import 'package:pscommunitymobileapp/core/utils/crash_reporter.dart';
 import 'package:pscommunitymobileapp/core/utils/token_manager.dart';
 import 'package:pscommunitymobileapp/core/utils/form_state_mixin.dart';
@@ -16,6 +17,8 @@ import 'package:pscommunitymobileapp/core/widgets/app_drawer.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
 import 'package:pscommunitymobileapp/core/models/address_model.dart';
 import 'package:pscommunitymobileapp/core/models/education_model.dart';
+import 'package:pscommunitymobileapp/core/models/head_member_address_model.dart'
+    as head_addr_model;
 import 'package:pscommunitymobileapp/core/models/member.dart';
 import 'package:pscommunitymobileapp/core/models/profile_update_status.dart';
 import 'package:pscommunitymobileapp/core/models/family_member_dropdown.dart';
@@ -170,6 +173,9 @@ class ProfileFormController extends GetxController with FormStateMixin {
   RxString get gotra => personalInfo.gotra;
   RxString get mothersGotra => personalInfo.mothersGotra;
   RxBool get openToMarriage => personalInfo.openToMarriage;
+  RxBool get sameAsFamilyHeadAddress => personalInfo.sameAsFamilyHeadAddress;
+  final RxBool isLoadingHeadAddress = false.obs;
+  List<AddressModel>? _ownAddressesBackup;
   RxString get relatedToMemberName => personalInfo.relatedToMemberName;
   RxBool get ownLand => personalInfo.ownLand;
   RxBool get ownHouse => personalInfo.ownHouse;
@@ -567,6 +573,11 @@ class ProfileFormController extends GetxController with FormStateMixin {
       'IsLookingforMarriage',
       personalInfo.openToMarriage.value,
       m.isLookingforMarriage ?? false,
+    );
+    addIfChanged(
+      'IssameAddressasMyFamilyHeadAddress',
+      personalInfo.sameAsFamilyHeadAddress.value,
+      m.issameAddressasMyFamilyHeadAddress ?? false,
     );
 
     addIfChanged(
@@ -1009,6 +1020,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
 
   void loadFromMember(Member m) {
     _isPopulatingMember = true;
+    _ownAddressesBackup = null;
     try {
       _currentMember = m;
       personalInfo.loadFromMember(m);
@@ -1138,6 +1150,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
     }
     final lowerKey = keyName.toLowerCase();
     if (lowerKey == 'islookingformarriage' ||
+        lowerKey == 'issameaddressasmyfamilyheadaddress' ||
         lowerKey == 'isownland' ||
         lowerKey == 'isownhouse' ||
         lowerKey == 'hastwowheeler' ||
@@ -1626,6 +1639,116 @@ class ProfileFormController extends GetxController with FormStateMixin {
       return Get.find<TokenManager>().memberId;
     }
     return null;
+  }
+
+  Future<void> toggleSameAsFamilyHeadAddress(bool value) async {
+    if (value) {
+      if (isLoadingHeadAddress.value) return;
+      _ownAddressesBackup ??= contactInfo.addresses
+          .map((e) => e.copyWith())
+          .toList();
+      sameAsFamilyHeadAddress.value = true;
+
+      final selectedHeadId = personalInfo.selectedFamilyMemberId.value;
+      final headId = (selectedHeadId != null && selectedHeadId > 0)
+          ? selectedHeadId
+          : getHeadMemberId();
+
+      if (headId == null || headId <= 0) {
+        sameAsFamilyHeadAddress.value = false;
+        PSDelightToastBar(
+          snackbarDuration: const Duration(seconds: 3),
+          builder: (context) => ToastCard(
+            title: LK.error.tr,
+            subtitle: LK.headAddressNotAvailable.tr,
+            isErrorMessage: true,
+          ),
+        ).show();
+        return;
+      }
+
+      isLoadingHeadAddress.value = true;
+      try {
+        final apiClient = Get.find<ApiClient>();
+        final response = await apiClient.get(
+          ApiEndpoints.memberAddressList,
+          queryParameters: {'MemberId': headId},
+        );
+
+        final Map<String, dynamic> jsonMap =
+            response.data is Map<String, dynamic>
+            ? response.data as Map<String, dynamic>
+            : jsonDecode(response.data.toString()) as Map<String, dynamic>;
+        final headModel = head_addr_model.HeadMemberAddresModel.fromJson(
+          jsonMap,
+        );
+        final items = headModel.data ?? const <head_addr_model.Data>[];
+
+        if (headModel.succeeded != true || items.isEmpty) {
+          sameAsFamilyHeadAddress.value = false;
+          PSDelightToastBar(
+            snackbarDuration: const Duration(seconds: 3),
+            builder: (context) => ToastCard(
+              title: LK.error.tr,
+              subtitle: LK.headAddressNotAvailable.tr,
+              isErrorMessage: true,
+            ),
+          ).show();
+          return;
+        }
+
+        final mapped = items
+            .map(
+              (d) => AddressModel(
+                type: d.addressTypeName ?? '',
+                typeId: d.addressTypeId,
+                state: d.stateName ?? '',
+                stateId: d.stateId,
+                district: d.districtName ?? '',
+                districtId: d.districtId,
+                taluka: d.talukaName ?? '',
+                talukaId: d.talukaId,
+                area: d.areaName ?? '',
+                areaId: d.areaId,
+                line1: d.addressLine1 ?? '',
+                line2: d.addressLine2 ?? '',
+                landmark: d.landmark ?? '',
+                pincode: d.pincode ?? '',
+                isPrimary: d.isPrimary ?? false,
+              ),
+            )
+            .toList();
+
+        contactInfo.addresses.assignAll(mapped);
+        showListErrors.value = false;
+      } catch (e, stack) {
+        CrashReporter.recordError(
+          e,
+          stack,
+          reason: 'ProfileFormController.toggleSameAsFamilyHeadAddress failed',
+        );
+        sameAsFamilyHeadAddress.value = false;
+        PSDelightToastBar(
+          snackbarDuration: const Duration(seconds: 3),
+          builder: (context) => ToastCard(
+            title: LK.error.tr,
+            subtitle: LK.headAddressNotAvailable.tr,
+            isErrorMessage: true,
+          ),
+        ).show();
+      } finally {
+        isLoadingHeadAddress.value = false;
+      }
+    } else {
+      sameAsFamilyHeadAddress.value = false;
+      if (_ownAddressesBackup != null) {
+        contactInfo.addresses.assignAll(
+          _ownAddressesBackup!.map((e) => e.copyWith()).toList(),
+        );
+      } else if (_currentMember != null) {
+        await loadAddresses(_currentMember!.memberId);
+      }
+    }
   }
 
   Future<void> fetchFamilyMembers({int? headMemberId}) async {
@@ -2626,7 +2749,8 @@ class ProfileFormController extends GetxController with FormStateMixin {
             formDataMap['IsDemised'] = false;
             formDataMap['IsActive'] = true;
             formDataMap['IsMobileVerified'] = contactInfo.mobileVerified.value;
-            formDataMap['IssameAddressasMyFamilyHeadAddress'] = false;
+            formDataMap['IssameAddressasMyFamilyHeadAddress'] =
+                personalInfo.sameAsFamilyHeadAddress.value;
             personalInfo.memberNoCtrl.text = generateMemberNo();
             formDataMap['MemberNo'] = personalInfo.memberNoCtrl.text;
 
@@ -2696,6 +2820,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
 
             if (targetMemberId != null &&
                 contactInfo.addresses.isNotEmpty &&
+                !personalInfo.sameAsFamilyHeadAddress.value &&
                 (!isEdit || hasContactAddressChanged)) {
               int? safeGetId(
                 String? name,

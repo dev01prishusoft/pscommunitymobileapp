@@ -968,4 +968,10 @@ class LK {
       'val_passing_year_gt_current';
   static const String val_passing_year_before_dob =
       'val_passing_year_before_dob';
+
+  // Same As Family Head Address Keys
+  static const String sameAsFamilyHeadAddress = 'sameAsFamilyHeadAddress';
+  static const String useFamilyHeadsAddress = 'useFamilyHeadsAddress';
+  static const String headAddressNotAvailable = 'headAddressNotAvailable';
+  static const String headAddressReadOnlyNote = 'headAddressReadOnlyNote';
 }

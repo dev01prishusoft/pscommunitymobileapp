@@ -194,7 +194,8 @@ class AddFamilyMemberController extends ProfileFormController {
             }
           }
 
-          if (contactInfo.addresses.isNotEmpty) {
+          if (contactInfo.addresses.isNotEmpty &&
+              !personalInfo.sameAsFamilyHeadAddress.value) {
             try {
               int? safeGetId(
                 String? name,

@@ -69,7 +69,7 @@ class ProfileAddressesStepSection extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                   ],
-                  if (onAddAddress != null) ...[
+                  if (!isSameAsFamilyHead && onAddAddress != null) ...[
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       onPressed: onAddAddress,
@@ -93,7 +93,85 @@ class ProfileAddressesStepSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (onAddAddress != null) ...[
+            if (isSameAsFamilyHead) ...[
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primary.withValues(alpha: 0.09),
+                      AppColors.primary.withValues(alpha: 0.03),
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.home_work_outlined,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            LK.sameAsFamilyHeadAddress.tr,
+                            style: AppTextStyles.labelMedium.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            LK.headAddressReadOnlyNote.tr,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.black.withValues(alpha: 0.72),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.lock_outline_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (!isSameAsFamilyHead && onAddAddress != null) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -128,7 +206,7 @@ class ProfileAddressesStepSection extends StatelessWidget {
   Widget _buildAddressItem(int index) {
     final addr = controller.addresses[index];
     final bool isDisabled =
-        _isEditMode && (!addr.isPrimary || isSameAsFamilyHead);
+        isSameAsFamilyHead || (_isEditMode && !addr.isPrimary);
 
     final fieldsWidget = IgnorePointer(
       ignoring: isDisabled,
@@ -515,7 +593,7 @@ class ProfileAddressesStepSection extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onDeleteAddress != null)
+              if (!isSameAsFamilyHead && onDeleteAddress != null)
                 IconButton(
                   onPressed: () => onDeleteAddress!(index),
                   icon: Icon(

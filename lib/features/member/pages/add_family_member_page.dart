@@ -1607,6 +1607,12 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     controller.getUpdateStatus('IsLookingForMarriage'),
               );
             }),
+            Obx(() {
+              if (controller.personalInfo.isFamilyHead.value) {
+                return const SizedBox.shrink();
+              }
+              return _buildSameAsHeadAddressCheckbox();
+            }),
           ],
         ),
       ),
@@ -1632,6 +1638,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
       controller: _addressScrollController,
       padding: AppSpacing.pM,
       child: Obx(() {
+        final isSameAsHead = controller.sameAsFamilyHeadAddress.value;
         if (controller.addresses.isEmpty) {
           return Center(
             child: Padding(
@@ -1662,19 +1669,21 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                       textAlign: TextAlign.center,
                     ),
                   ],
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: _addAddressAndScroll,
-                    icon: const Icon(Icons.add),
-                    label: Text(LK.addAddress.tr),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  if (!isSameAsHead) ...[
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: _addAddressAndScroll,
+                      icon: const Icon(Icons.add),
+                      label: Text(LK.addAddress.tr),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -1683,6 +1692,71 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (isSameAsHead)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primary.withValues(alpha: 0.09),
+                      AppColors.primary.withValues(alpha: 0.03),
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.home_work_outlined,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        LK.headAddressReadOnlyNote.tr,
+                        style: AppTextStyles.labelMedium.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.lock_outline_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1692,7 +1766,8 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     color: AppColors.grey,
                   ),
                 ),
-                TextButton.icon(
+                if (!isSameAsHead)
+                  TextButton.icon(
                   onPressed: _addAddressAndScroll,
                   icon: const Icon(Icons.add, size: 18),
                   label: Text(LK.addAddress.tr),
@@ -1715,8 +1790,13 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
 
   Widget _buildAddressItem(int index) {
     final addr = controller.addresses[index];
+    final isSameAsHead = controller.sameAsFamilyHeadAddress.value;
 
-    final fieldsWidget = Column(
+    final fieldsWidget = IgnorePointer(
+      ignoring: isSameAsHead,
+      child: Opacity(
+        opacity: isSameAsHead ? 0.6 : 1.0,
+        child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Obx(() {
@@ -2031,6 +2111,8 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
           ),
         ),
       ],
+        ),
+      ),
     );
 
     if (!addr.isPrimary) {
@@ -2107,6 +2189,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                   ),
                 ),
               ),
+              if (!isSameAsHead)
               IconButton(
                 onPressed: () => controller.removeAddress(index),
                 icon: Icon(
@@ -3285,6 +3368,68 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
           ProfileUpdateStatusBadge(status: updateStatus),
       ],
     );
+  }
+
+  Widget _buildSameAsHeadAddressCheckbox() {
+    return Obx(() {
+      final isChecked = controller.sameAsFamilyHeadAddress.value;
+      final isLoading = controller.isLoadingHeadAddress.value;
+      final updateStatus =
+          controller.getUpdateStatus('IssameAddressasMyFamilyHeadAddress') ??
+          controller.getUpdateStatus('IsSameAddressAsMyFamilyHeadAddress');
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Opacity(
+            opacity: isLoading ? 0.5 : 1.0,
+            child: InkWell(
+              onTap: isLoading
+                  ? null
+                  : () => controller.toggleSameAsFamilyHeadAddress(!isChecked),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: Checkbox(
+                        value: isChecked,
+                        onChanged: isLoading
+                            ? null
+                            : (v) => controller.toggleSameAsFamilyHeadAddress(
+                                v ?? false,
+                              ),
+                        activeColor: AppColors.primary,
+                      ),
+                    ),
+                    AppSpacing.hS,
+                    Expanded(
+                      child: Text(
+                        LK.useFamilyHeadsAddress.tr,
+                        style: AppTextStyles.titleSmall,
+                      ),
+                    ),
+                    if (isLoading)
+                      SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (updateStatus != null)
+            ProfileUpdateStatusBadge(status: updateStatus),
+        ],
+      );
+    });
   }
 
   Widget _buildFieldPair(Widget child1, Widget child2) {

@@ -1587,6 +1587,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     controller.getUpdateStatus('IsLookingForMarriage'),
               );
             }),
+            Obx(() {
+              if (controller.personalInfo.isFamilyHead.value) {
+                return const SizedBox.shrink();
+              }
+              return _buildSameAsHeadAddressCheckbox();
+            }),
           ],
         ),
       ),
@@ -1594,11 +1600,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Widget _buildStepAddresses() {
-    return ProfileAddressesStepSection(
-      controller: controller,
-      getUpdateStatus: controller.getUpdateStatus,
-      isSameAsFamilyHead:
-          controller.currentMember?.issameAddressasMyFamilyHeadAddress == true,
+    return Obx(
+      () => ProfileAddressesStepSection(
+        controller: controller,
+        getUpdateStatus: controller.getUpdateStatus,
+        isSameAsFamilyHead: controller.sameAsFamilyHeadAddress.value,
+      ),
     );
   }
 
@@ -2022,6 +2029,68 @@ class _EditProfilePageState extends State<EditProfilePage> {
         ],
       ),
     );
+  }
+
+  Widget _buildSameAsHeadAddressCheckbox() {
+    return Obx(() {
+      final isChecked = controller.sameAsFamilyHeadAddress.value;
+      final isLoading = controller.isLoadingHeadAddress.value;
+      final updateStatus =
+          controller.getUpdateStatus('IssameAddressasMyFamilyHeadAddress') ??
+          controller.getUpdateStatus('IsSameAddressAsMyFamilyHeadAddress');
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Opacity(
+            opacity: isLoading ? 0.5 : 1.0,
+            child: InkWell(
+              onTap: isLoading
+                  ? null
+                  : () => controller.toggleSameAsFamilyHeadAddress(!isChecked),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: Checkbox(
+                        value: isChecked,
+                        onChanged: isLoading
+                            ? null
+                            : (v) => controller.toggleSameAsFamilyHeadAddress(
+                                v ?? false,
+                              ),
+                        activeColor: AppColors.primary,
+                      ),
+                    ),
+                    AppSpacing.hS,
+                    Expanded(
+                      child: Text(
+                        LK.useFamilyHeadsAddress.tr,
+                        style: AppTextStyles.titleSmall,
+                      ),
+                    ),
+                    if (isLoading)
+                      SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (updateStatus != null)
+            ProfileUpdateStatusBadge(status: updateStatus),
+        ],
+      );
+    });
   }
 }
 
