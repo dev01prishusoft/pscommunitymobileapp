@@ -165,10 +165,19 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
       final success = await controller.updateMember(
         successMessage: LK.memberUpdatedSuccessfully.tr,
         navigateBack: false,
+        syncAddresses: _currentStep == 3,
       );
       if (!success || !mounted) return;
       if (_currentStep == 0 && controller.editingMemberId != null) {
         await controller.loadMemberForEdit(controller.editingMemberId!);
+      }
+
+      if (_currentStep == 2 &&
+          controller.sameAsFamilyHeadAddress.value &&
+          !controller.lastSavePendingApproval &&
+          controller.currentMember?.isHead != true) {
+        await controller.deleteMemberAddresses(controller.editingMemberId);
+        if (!mounted) return;
       }
     }
 

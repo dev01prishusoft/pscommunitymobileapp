@@ -134,10 +134,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final success = await controller.submitForm(
         successMessage: LK.editProfileRequestSent.tr,
         navigateBack: false,
+        syncAddresses: _currentStep == 3,
       );
       if (!success || !mounted) return;
       if (_currentStep == 0) {
         await _loadMemberData(showLoader: false);
+      }
+
+      if (_currentStep == 2 &&
+          controller.sameAsFamilyHeadAddress.value &&
+          !controller.lastSavePendingApproval &&
+          controller.currentMember?.isHead != true) {
+        await controller.deleteMemberAddresses(
+          controller.currentMember?.memberId,
+        );
+        if (!mounted) return;
       }
     }
 

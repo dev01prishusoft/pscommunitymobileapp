@@ -87,12 +87,14 @@ class AddFamilyMemberController extends ProfileFormController {
   Future<bool> updateMember({
     String? successMessage,
     bool navigateBack = true,
+    bool syncAddresses = true,
   }) async {
+    lastSavePendingApproval = false;
     final memberId = editingMemberId;
     if (memberId == null || currentMember == null) return false;
     bool hasListErrors = false;
 
-    if (contactInfo.addresses.isEmpty) {
+    if (syncAddresses && contactInfo.addresses.isEmpty) {
       hasListErrors = true;
     }
 
@@ -194,7 +196,8 @@ class AddFamilyMemberController extends ProfileFormController {
             }
           }
 
-          if (contactInfo.addresses.isNotEmpty &&
+          if (syncAddresses &&
+              contactInfo.addresses.isNotEmpty &&
               !personalInfo.sameAsFamilyHeadAddress.value) {
             try {
               int? safeGetId(

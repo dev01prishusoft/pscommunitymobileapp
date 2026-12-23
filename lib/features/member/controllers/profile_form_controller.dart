@@ -40,6 +40,9 @@ class ProfileFormController extends GetxController with FormStateMixin {
   /// then is the edit request comment step shown.
   final RxBool isPendingApproval = false.obs;
 
+  /// True if the most recent save call returned a pending-approval message.
+  bool lastSavePendingApproval = false;
+
   late final PersonalInfoController personalInfo;
   late final ContactController contactInfo;
   late final WorkInfoController workInfo;
@@ -175,7 +178,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
   RxBool get openToMarriage => personalInfo.openToMarriage;
   RxBool get sameAsFamilyHeadAddress => personalInfo.sameAsFamilyHeadAddress;
   final RxBool isLoadingHeadAddress = false.obs;
-  List<AddressModel>? _ownAddressesBackup;
   RxString get relatedToMemberName => personalInfo.relatedToMemberName;
   RxBool get ownLand => personalInfo.ownLand;
   RxBool get ownHouse => personalInfo.ownHouse;
@@ -1020,7 +1022,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
 
   void loadFromMember(Member m) {
     _isPopulatingMember = true;
-    _ownAddressesBackup = null;
     try {
       _currentMember = m;
       personalInfo.loadFromMember(m);
@@ -1316,7 +1317,11 @@ class ProfileFormController extends GetxController with FormStateMixin {
     }
   }
 
-  Future<void> loadAddresses(int memberId) async {
+  Future<void> loadAddresses(
+    int memberId, {
+    bool clearIfEmpty = false,
+    bool updateSnapshot = true,
+  }) async {
     try {
       final ApiClient apiClient = Get.find<ApiClient>();
       final response = await apiClient.get(
@@ -1413,10 +1418,14 @@ class ProfileFormController extends GetxController with FormStateMixin {
 
         if (newAddresses.isNotEmpty) {
           contactInfo.addresses.value = newAddresses;
+        } else if (clearIfEmpty) {
+          contactInfo.addresses.clear();
         }
-        _initialAddressesJson = jsonEncode(
-          contactInfo.addresses.map((e) => e.toJson()).toList(),
-        );
+        if (updateSnapshot) {
+          _initialAddressesJson = jsonEncode(
+            contactInfo.addresses.map((e) => e.toJson()).toList(),
+          );
+        }
         final districtFutures = <Future<void>>[];
         final seenStates = <int>{};
         for (final addr in contactInfo.addresses) {
@@ -1489,10 +1498,13 @@ class ProfileFormController extends GetxController with FormStateMixin {
         }
         if (areaFutures.isNotEmpty) await Future.wait(areaFutures);
         sanitizeAddresses();
-        _initialAddressesJson = jsonEncode(
-          contactInfo.addresses.map((e) => e.toJson()).toList(),
-        );
-        _checkAndTakeSnapshot();
+        if (updateSnapshot) {
+          _initialAddressesJson = jsonEncode(
+            contactInfo.addresses.map((e) => e.toJson()).toList(),
+          );
+          _checkAndTakeSnapshot();
+        }
+        contactInfo.addresses.refresh();
       }
     } catch (e, stack) {
       CrashReporter.recordError(
@@ -1644,9 +1656,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
   Future<void> toggleSameAsFamilyHeadAddress(bool value) async {
     if (value) {
       if (isLoadingHeadAddress.value) return;
-      _ownAddressesBackup ??= contactInfo.addresses
-          .map((e) => e.copyWith())
-          .toList();
       sameAsFamilyHeadAddress.value = true;
 
       final selectedHeadId = personalInfo.selectedFamilyMemberId.value;
@@ -1862,14 +1871,31 @@ class ProfileFormController extends GetxController with FormStateMixin {
         isLoadingHeadAddress.value = false;
       }
     } else {
+      if (isLoadingHeadAddress.value) return;
       sameAsFamilyHeadAddress.value = false;
-      if (_ownAddressesBackup != null) {
-        contactInfo.addresses.assignAll(
-          _ownAddressesBackup!.map((e) => e.copyWith()).toList(),
-        );
-      } else if (_currentMember != null) {
-        await loadAddresses(_currentMember!.memberId);
-      }
+      contactInfo.addresses.clear();
+      contactInfo.addresses.refresh();
+    }
+  }
+
+  /// Deletes existing member addresses when using the family head's address.
+  /// Treats HTTP 404 ([NotFoundFailure]) as success since there may be nothing
+  /// left to delete.
+  Future<bool> deleteMemberAddresses(int? memberId) async {
+    if (memberId == null || memberId <= 0) return false;
+    try {
+      final apiClient = Get.find<ApiClient>();
+      await apiClient.delete(ApiEndpoints.memberAddressDelete(memberId));
+      return true;
+    } on NotFoundFailure {
+      return true;
+    } catch (e, stack) {
+      CrashReporter.recordError(
+        e,
+        stack,
+        reason: 'ProfileFormController.deleteMemberAddresses failed',
+      );
+      return false;
     }
   }
 
@@ -2507,6 +2533,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
     }
     if (_pendingApprovalMessages.contains(normalized)) {
       isPendingApproval.value = true;
+      lastSavePendingApproval = true;
     }
   }
 
@@ -2550,11 +2577,13 @@ class ProfileFormController extends GetxController with FormStateMixin {
   Future<bool> submitForm({
     String? successMessage,
     bool navigateBack = true,
+    bool syncAddresses = true,
   }) async {
+    lastSavePendingApproval = false;
     final isEdit = _currentMember != null;
     bool hasListErrors = false;
-    
-    if (contactInfo.addresses.isEmpty) {
+
+    if (syncAddresses && contactInfo.addresses.isEmpty) {
       hasListErrors = true;
     }
 
@@ -2940,7 +2969,8 @@ class ProfileFormController extends GetxController with FormStateMixin {
                   response.data['Id'] as int?;
             }
 
-            if (targetMemberId != null &&
+            if (syncAddresses &&
+                targetMemberId != null &&
                 contactInfo.addresses.isNotEmpty &&
                 !personalInfo.sameAsFamilyHeadAddress.value &&
                 (!isEdit || hasContactAddressChanged)) {
