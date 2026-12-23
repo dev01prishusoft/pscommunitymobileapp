@@ -106,6 +106,7 @@ class Member {
     this.issameAddressasMyFamilyHeadAddress,
     this.approveStatus,
     this.rejectedReasonCommentByAdmin,
+    this.headMemberId,
   });
 
   factory Member.fromJson(Map<String, dynamic> json) {
@@ -158,7 +159,12 @@ class Member {
       lastName: getString('lastName', 'LastName') ?? fallbackLast,
       lastNameEnglish: getString('lastNameEnglish', 'LastNameEnglish'),
       nativePlaceId: (json['nativePlaceId'] ?? json['NativePlaceId']) as int?,
-      nativePlaceName: getString('nativePlaceName', 'NativePlaceName', 'nativePlace', 'NativePlace'),
+      nativePlaceName: getString(
+        'nativePlaceName',
+        'NativePlaceName',
+        'nativePlace',
+        'NativePlace',
+      ),
       fullNameSearchText: getString('fullNameSearchText'),
       dateOfBirth: getString('dateOfBirth'),
       dateOfBirthTime: getString('dateOfBirthTime'),
@@ -283,6 +289,7 @@ class Member {
           getString('rejectedReasonCommentByAdmin') ??
           getString('rejectionReason') ??
           getString('rejectReason'),
+      headMemberId: json['headMemberId'] as int?,
     );
   }
   final dynamic age;
@@ -388,13 +395,10 @@ class Member {
   final int? signId;
   final String? signName;
   final bool? issameAddressasMyFamilyHeadAddress;
+  final int? headMemberId;
 
   String get fullNameEnglish {
-    final parts = [
-      firstNameEnglish,
-      middleNameEnglish,
-      lastNameEnglish,
-    ]
+    final parts = [firstNameEnglish, middleNameEnglish, lastNameEnglish]
         .where((s) => s != null && s.trim().isNotEmpty)
         .map((s) => s!.trim())
         .toList();
@@ -402,11 +406,7 @@ class Member {
   }
 
   String get fullNameNative {
-    final parts = [
-      firstName,
-      middleName,
-      lastName,
-    ]
+    final parts = [firstName, middleName, lastName]
         .where((s) => s != null && s.trim().isNotEmpty)
         .map((s) => s!.trim())
         .toList();
@@ -445,6 +445,7 @@ class Member {
     if (isUnmarried) return false;
     return m.contains('married') || m.contains('પરિણીત');
   }
+
   String get occupation => occupationName ?? occupationTypeName ?? '';
   String get area => occupationAreaName ?? '';
   String get gotra => gotraName ?? '';
@@ -518,6 +519,7 @@ class Member {
       'talukaId': talukaId,
       'areaId': areaId,
       'rejectedReasonCommentByAdmin': rejectedReasonCommentByAdmin,
+      'headMemberId': headMemberId,
     };
   }
 }

@@ -142,10 +142,10 @@ class FamilyController extends GetxController {
 
       final List<MemberAddress> addresses;
       if (member.issameAddressasMyFamilyHeadAddress == true &&
-          member.relatedToMemberId != null &&
-          member.relatedToMemberId! > 0) {
+          member.headMemberId != null &&
+          member.headMemberId! > 0) {
         addresses = await _repository.getHeadMemberAddresses(
-          member.relatedToMemberId!,
+          member.headMemberId!,
         );
       } else {
         addresses = await _repository.getMemberAddresses(memberId);
