@@ -1534,6 +1534,76 @@ class _RichTextEditingController extends TextEditingController {
               tagName == 'strike' ||
               tagName == 'del') {
             next = next.copyWith(strike: true);
+          } else if (tagName == 'h1') {
+            next = next.copyWith(bold: true, fontSize: 22);
+          } else if (tagName == 'h2') {
+            next = next.copyWith(bold: true, fontSize: 18);
+          } else if (tagName == 'h3') {
+            next = next.copyWith(bold: true, fontSize: 16);
+          }
+
+          Color? parseCssColor(String raw) {
+            final c = raw.trim().toLowerCase();
+            final hex6 = RegExp(r'^#([0-9a-f]{6})$').firstMatch(c);
+            if (hex6 != null) {
+              final v = int.tryParse('FF${hex6.group(1)!}', radix: 16);
+              return v != null ? Color(v) : null;
+            }
+            final hex3 = RegExp(r'^#([0-9a-f]{3})$').firstMatch(c);
+            if (hex3 != null) {
+              final h = hex3.group(1)!;
+              final expanded = '${h[0]}${h[0]}${h[1]}${h[1]}${h[2]}${h[2]}';
+              final v = int.tryParse('FF$expanded', radix: 16);
+              return v != null ? Color(v) : null;
+            }
+            final rgb = RegExp(
+              r'^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)',
+            ).firstMatch(c);
+            if (rgb != null) {
+              final r = int.tryParse(rgb.group(1)!)?.clamp(0, 255) ?? 0;
+              final g = int.tryParse(rgb.group(2)!)?.clamp(0, 255) ?? 0;
+              final b = int.tryParse(rgb.group(3)!)?.clamp(0, 255) ?? 0;
+              return Color.fromARGB(255, r, g, b);
+            }
+            const namedColors = <String, Color>{
+              'black': Colors.black,
+              'navy': Color(0xFF1E3A8A),
+              'red': Color(0xFFDC2626),
+              'green': Color(0xFF16A34A),
+              'purple': Color(0xFF7C3AED),
+              'blue': Color(0xFF2563EB),
+              'orange': Color(0xFFD97706),
+              'grey': Color(0xFF475569),
+              'gray': Color(0xFF475569),
+            };
+            return namedColors[c];
+          }
+
+          final classAttrMatch = RegExp(
+            r'''class\s*=\s*(?:"([^"]*)"|'([^']*)')''',
+            caseSensitive: false,
+          ).firstMatch(attrs);
+          final classNames =
+              (classAttrMatch?.group(1) ?? classAttrMatch?.group(2) ?? '')
+                  .toLowerCase();
+          if (classNames.contains('ql-size-small')) {
+            next = next.copyWith(fontSize: 12);
+          } else if (classNames.contains('ql-size-large')) {
+            next = next.copyWith(fontSize: 18);
+          } else if (classNames.contains('ql-size-huge')) {
+            next = next.copyWith(fontSize: 22);
+          }
+
+          if (tagName == 'font') {
+            final fontColorMatch = RegExp(
+              r'''color\s*=\s*(?:"([^"]*)"|'([^']*)')''',
+              caseSensitive: false,
+            ).firstMatch(attrs);
+            final fc = fontColorMatch?.group(1) ?? fontColorMatch?.group(2);
+            if (fc != null) {
+              final parsedColor = parseCssColor(fc);
+              if (parsedColor != null) next = next.copyWith(color: parsedColor);
+            }
           }
 
           final styleAttrMatch = RegExp(
@@ -1544,38 +1614,55 @@ class _RichTextEditingController extends TextEditingController {
               styleAttrMatch?.group(1) ?? styleAttrMatch?.group(2) ?? '';
           if (styleCss.isNotEmpty) {
             final sizeMatch = RegExp(
-              r'font-size\s*:\s*(\d+(?:\.\d+)?)\s*px',
+              r'font-size\s*:\s*([^;"]+)',
               caseSensitive: false,
             ).firstMatch(styleCss);
             if (sizeMatch != null) {
-              final parsedSize = double.tryParse(sizeMatch.group(1)!);
-              if (parsedSize != null) {
-                next = next.copyWith(fontSize: parsedSize);
+              final rawSize = sizeMatch.group(1)!.trim().toLowerCase();
+              final numMatch = RegExp(
+                r'^(\d+(?:\.\d+)?)\s*(px|pt|em|rem)?$',
+              ).firstMatch(rawSize);
+              if (numMatch != null) {
+                final val = double.tryParse(numMatch.group(1)!);
+                final unit = numMatch.group(2) ?? 'px';
+                if (val != null) {
+                  final px = switch (unit) {
+                    'pt' => val * 1.333,
+                    'em' || 'rem' => val * 14.0,
+                    _ => val,
+                  };
+                  next = next.copyWith(fontSize: px);
+                }
+              } else if (rawSize == 'small' || rawSize == 'x-small') {
+                next = next.copyWith(fontSize: 12);
+              } else if (rawSize == 'medium') {
+                next = next.copyWith(clearFontSize: true);
+              } else if (rawSize == 'large') {
+                next = next.copyWith(fontSize: 18);
+              } else if (rawSize == 'x-large' || rawSize == 'xx-large') {
+                next = next.copyWith(fontSize: 22);
               }
             }
 
             final colorMatch = RegExp(
-              r'color\s*:\s*#([0-9a-fA-F]{6})\b',
+              r'(?:^|;)\s*color\s*:\s*([^;"]+)',
               caseSensitive: false,
             ).firstMatch(styleCss);
             if (colorMatch != null) {
-              final hexVal = int.tryParse(
-                'FF${colorMatch.group(1)!}',
-                radix: 16,
-              );
-              if (hexVal != null) {
-                next = next.copyWith(color: Color(hexVal));
+              final parsedColor = parseCssColor(colorMatch.group(1)!);
+              if (parsedColor != null) {
+                next = next.copyWith(color: parsedColor);
               }
             }
 
             if (RegExp(
-              r'text-decoration[^;"]*underline',
+              r'text-decoration(?:-line)?[^;"]*underline',
               caseSensitive: false,
             ).hasMatch(styleCss)) {
               next = next.copyWith(underline: true);
             }
             if (RegExp(
-              r'text-decoration[^;"]*line-through',
+              r'text-decoration(?:-line)?[^;"]*line-through',
               caseSensitive: false,
             ).hasMatch(styleCss)) {
               next = next.copyWith(strike: true);
@@ -1603,7 +1690,12 @@ class _RichTextEditingController extends TextEditingController {
               tagName == 's' ||
               tagName == 'strike' ||
               tagName == 'del' ||
+              tagName == 'h1' ||
+              tagName == 'h2' ||
+              tagName == 'h3' ||
               tagName == 'span' ||
+              tagName == 'font' ||
+              classNames.isNotEmpty ||
               styleCss.isNotEmpty) {
             styleStack.add((tag: tagName, style: next));
           }
