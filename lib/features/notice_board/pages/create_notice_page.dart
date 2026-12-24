@@ -58,15 +58,19 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
   double? _fontSize;
   Color? _textColor;
 
-  static const List<double> _fontSizeOptions = <double>[12, 14, 16, 18, 20, 24];
-  static const List<Color> _colorOptions = <Color>[
-    Colors.black,
-    Color(0xFFDC2626),
-    Color(0xFF16A34A),
-    Color(0xFF2563EB),
-    Color(0xFFD97706),
-    Color(0xFF7C3AED),
-    Color(0xFF475569),
+  static const List<({String label, double? size})> _fontSizeOptions = [
+    (label: 'Small', size: 12),
+    (label: 'Normal', size: null),
+    (label: 'Large', size: 18),
+    (label: 'Heading', size: 22),
+  ];
+
+  static const List<({String label, Color? color})> _colorOptions = [
+    (label: 'Default', color: null),
+    (label: 'Navy', color: Color(0xFF1E3A8A)),
+    (label: 'Red', color: Color(0xFFDC2626)),
+    (label: 'Green', color: Color(0xFF16A34A)),
+    (label: 'Purple', color: Color(0xFF7C3AED)),
   ];
 
   bool get _isEdit => widget.editingNotice != null;
@@ -92,7 +96,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
           ? (edit.scheduleDateTimeParsed ?? edit.displayDate)
           : null;
       _titleCtrl.text = edit.safeTitle;
-      _descCtrl.text = edit.plainDescription;
+      _descCtrl.loadFromHtml(edit.safeDescription);
       _imagePaths.addAll(edit.safeImagePaths);
     } else {
       if (_controller.notificationTypes.isNotEmpty) {
@@ -956,36 +960,82 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
   }
 
   Widget _buildSizeMenuButton() {
+    final selectedLabel = _fontSize == null
+        ? 'Size'
+        : (_fontSizeOptions
+                  .where((e) => e.size == _fontSize)
+                  .firstOrNull
+                  ?.label ??
+              'Size');
+
     return PopupMenuButton<double?>(
+      color: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      offset: Offset(0, 34.h),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        side: BorderSide(color: AppColors.grey.withValues(alpha: 0.18)),
+      ),
       onSelected: (val) => _applyFontSize(val != null && val < 0 ? null : val),
-      itemBuilder: (context) => [
-        const PopupMenuItem<double?>(value: -1, child: Text('Default')),
-        ..._fontSizeOptions.map(
-          (s) =>
-              PopupMenuItem<double?>(value: s, child: Text('${s.toInt()} px')),
-        ),
-      ],
+      itemBuilder: (context) => _fontSizeOptions.map((opt) {
+        final isSelected = _fontSize == opt.size;
+        final previewSize = opt.size == null
+            ? 14.sp
+            : (opt.size! > 18 ? 18.sp : opt.size!.sp);
+        return PopupMenuItem<double?>(
+          value: opt.size ?? -1,
+          height: 42.h,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                opt.label,
+                style: TextStyle(
+                  fontSize: previewSize,
+                  fontWeight: opt.label == 'Heading' || isSelected
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  color: isSelected ? AppColors.primary : AppColors.black,
+                ),
+              ),
+              if (isSelected)
+                Icon(
+                  Icons.check_rounded,
+                  size: 16.sp,
+                  color: AppColors.primary,
+                ),
+            ],
+          ),
+        );
+      }).toList(),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 5.h),
+        padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
         decoration: BoxDecoration(
           color: _fontSize != null
-              ? AppColors.primary.withValues(alpha: 0.14)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(6.r),
+              ? AppColors.primary.withValues(alpha: 0.12)
+              : AppColors.white,
+          borderRadius: BorderRadius.circular(8.r),
+          border: Border.all(
+            color: _fontSize != null
+                ? AppColors.primary.withValues(alpha: 0.35)
+                : AppColors.grey.withValues(alpha: 0.25),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              _fontSize != null ? '${_fontSize!.toInt()}' : 'Size',
+              selectedLabel,
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
                 color: _fontSize != null ? AppColors.primary : AppColors.black,
               ),
             ),
+            SizedBox(width: 2.w),
             Icon(
-              Icons.arrow_drop_down,
+              Icons.keyboard_arrow_down_rounded,
               size: 16.sp,
               color: _fontSize != null ? AppColors.primary : AppColors.black,
             ),
@@ -996,73 +1046,105 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
   }
 
   Widget _buildColorMenuButton() {
+    final selectedLabel = _textColor == null
+        ? 'Color'
+        : (_colorOptions
+                  .where((e) => e.color == _textColor)
+                  .firstOrNull
+                  ?.label ??
+              'Color');
+
     return PopupMenuButton<Color?>(
+      color: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      offset: Offset(0, 34.h),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        side: BorderSide(color: AppColors.grey.withValues(alpha: 0.18)),
+      ),
       onSelected: (val) =>
           _applyTextColor(val == Colors.transparent ? null : val),
-      itemBuilder: (context) => [
-        PopupMenuItem<Color?>(
-          value: Colors.transparent,
+      itemBuilder: (context) => _colorOptions.map((opt) {
+        final isSelected = _textColor == opt.color;
+        return PopupMenuItem<Color?>(
+          value: opt.color ?? Colors.transparent,
+          height: 42.h,
           child: Row(
             children: [
               Container(
-                width: 14.w,
-                height: 14.w,
+                width: 16.w,
+                height: 16.w,
                 decoration: BoxDecoration(
+                  color: opt.color ?? Colors.transparent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.grey),
+                  border: Border.all(
+                    color: opt.color ?? AppColors.grey.withValues(alpha: 0.6),
+                    width: 1.5,
+                  ),
                 ),
               ),
-              SizedBox(width: 8.w),
-              const Text('Default'),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Text(
+                  opt.label,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? AppColors.primary : AppColors.black,
+                  ),
+                ),
+              ),
+              if (isSelected)
+                Icon(
+                  Icons.check_rounded,
+                  size: 16.sp,
+                  color: AppColors.primary,
+                ),
             ],
           ),
-        ),
-        ..._colorOptions.map(
-          (c) => PopupMenuItem<Color?>(
-            value: c,
-            child: Row(
-              children: [
-                Container(
-                  width: 14.w,
-                  height: 14.w,
-                  decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-                ),
-                SizedBox(width: 8.w),
-                Text(
-                  '#${c.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
-                  style: TextStyle(fontSize: 12.sp),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+        );
+      }).toList(),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 5.h),
+        padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
         decoration: BoxDecoration(
           color: _textColor != null
-              ? AppColors.primary.withValues(alpha: 0.14)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(6.r),
+              ? AppColors.primary.withValues(alpha: 0.12)
+              : AppColors.white,
+          borderRadius: BorderRadius.circular(8.r),
+          border: Border.all(
+            color: _textColor != null
+                ? AppColors.primary.withValues(alpha: 0.35)
+                : AppColors.grey.withValues(alpha: 0.25),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 13.w,
-              height: 13.w,
-              decoration: BoxDecoration(
-                color: _textColor ?? AppColors.black,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.grey.withValues(alpha: 0.5),
+            if (_textColor != null) ...[
+              Container(
+                width: 10.w,
+                height: 10.w,
+                decoration: BoxDecoration(
+                  color: _textColor,
+                  shape: BoxShape.circle,
                 ),
               ),
+              SizedBox(width: 5.w),
+            ],
+            Text(
+              selectedLabel,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: _textColor ?? AppColors.black,
+              ),
             ),
+            SizedBox(width: 2.w),
             Icon(
-              Icons.arrow_drop_down,
+              Icons.keyboard_arrow_down_rounded,
               size: 16.sp,
-              color: _textColor != null ? AppColors.primary : AppColors.black,
+              color: _textColor ?? AppColors.black,
             ),
           ],
         ),
@@ -1344,6 +1426,222 @@ class _RichTextEditingController extends TextEditingController {
   bool activeStrike = false;
   double? activeFontSize;
   Color? activeColor;
+
+  void loadFromHtml(String html) {
+    _isHandlingAutoList = true;
+    try {
+      activeBold = false;
+      activeItalic = false;
+      activeUnderline = false;
+      activeStrike = false;
+      activeFontSize = null;
+      activeColor = null;
+
+      if (html.trim().isEmpty) {
+        _styles = <_CharStyle>[];
+        _prevText = '';
+        super.value = TextEditingValue.empty;
+        return;
+      }
+
+      final textBuf = StringBuffer();
+      final styles = <_CharStyle>[];
+      final styleStack = <({String tag, _CharStyle style})>[];
+      final listStack = <({bool ordered, int index})>[];
+
+      _CharStyle currentStyle() =>
+          styleStack.isEmpty ? const _CharStyle() : styleStack.last.style;
+
+      void appendText(String str, _CharStyle st) {
+        if (str.isEmpty) return;
+        textBuf.write(str);
+        for (var k = 0; k < str.length; k++) {
+          styles.add(st);
+        }
+      }
+
+      String decodeEntities(String input) {
+        return input
+            .replaceAll('&nbsp;', ' ')
+            .replaceAll('&amp;', '&')
+            .replaceAll('&lt;', '<')
+            .replaceAll('&gt;', '>')
+            .replaceAll('&quot;', '"')
+            .replaceAll('&#39;', "'");
+      }
+
+      final tokenPattern = RegExp(r'<[^>]+>|[^<]+');
+      for (final match in tokenPattern.allMatches(html)) {
+        final token = match.group(0)!;
+        if (!token.startsWith('<')) {
+          appendText(decodeEntities(token), currentStyle());
+          continue;
+        }
+
+        final tagMatch = RegExp(
+          r'^<\s*(/?)\s*([a-zA-Z0-9]+)(?:\s+([^>]*?))?\s*/?\s*>$',
+          dotAll: true,
+        ).firstMatch(token);
+        if (tagMatch == null) continue;
+
+        final isClosing = tagMatch.group(1) == '/';
+        final tagName = tagMatch.group(2)!.toLowerCase();
+        final attrs = tagMatch.group(3) ?? '';
+
+        if (!isClosing) {
+          if (tagName == 'br') {
+            appendText('\n', const _CharStyle());
+            continue;
+          }
+          if (tagName == 'ul') {
+            if (textBuf.isNotEmpty && !textBuf.toString().endsWith('\n')) {
+              appendText('\n', const _CharStyle());
+            }
+            listStack.add((ordered: false, index: 0));
+            continue;
+          }
+          if (tagName == 'ol') {
+            if (textBuf.isNotEmpty && !textBuf.toString().endsWith('\n')) {
+              appendText('\n', const _CharStyle());
+            }
+            listStack.add((ordered: true, index: 0));
+            continue;
+          }
+          if (tagName == 'li') {
+            if (textBuf.isNotEmpty && !textBuf.toString().endsWith('\n')) {
+              appendText('\n', const _CharStyle());
+            }
+            if (listStack.isNotEmpty) {
+              final top = listStack.removeLast();
+              final nextIndex = top.index + 1;
+              listStack.add((ordered: top.ordered, index: nextIndex));
+              final prefix = top.ordered ? '$nextIndex. ' : '• ';
+              appendText(prefix, const _CharStyle());
+            } else {
+              appendText('• ', const _CharStyle());
+            }
+            continue;
+          }
+
+          var next = currentStyle();
+          if (tagName == 'b' || tagName == 'strong') {
+            next = next.copyWith(bold: true);
+          } else if (tagName == 'i' || tagName == 'em') {
+            next = next.copyWith(italic: true);
+          } else if (tagName == 'u' || tagName == 'ins') {
+            next = next.copyWith(underline: true);
+          } else if (tagName == 's' ||
+              tagName == 'strike' ||
+              tagName == 'del') {
+            next = next.copyWith(strike: true);
+          }
+
+          final styleAttrMatch = RegExp(
+            r'''style\s*=\s*(?:"([^"]*)"|'([^']*)')''',
+            caseSensitive: false,
+          ).firstMatch(attrs);
+          final styleCss =
+              styleAttrMatch?.group(1) ?? styleAttrMatch?.group(2) ?? '';
+          if (styleCss.isNotEmpty) {
+            final sizeMatch = RegExp(
+              r'font-size\s*:\s*(\d+(?:\.\d+)?)\s*px',
+              caseSensitive: false,
+            ).firstMatch(styleCss);
+            if (sizeMatch != null) {
+              final parsedSize = double.tryParse(sizeMatch.group(1)!);
+              if (parsedSize != null) {
+                next = next.copyWith(fontSize: parsedSize);
+              }
+            }
+
+            final colorMatch = RegExp(
+              r'color\s*:\s*#([0-9a-fA-F]{6})\b',
+              caseSensitive: false,
+            ).firstMatch(styleCss);
+            if (colorMatch != null) {
+              final hexVal = int.tryParse(
+                'FF${colorMatch.group(1)!}',
+                radix: 16,
+              );
+              if (hexVal != null) {
+                next = next.copyWith(color: Color(hexVal));
+              }
+            }
+
+            if (RegExp(
+              r'text-decoration[^;"]*underline',
+              caseSensitive: false,
+            ).hasMatch(styleCss)) {
+              next = next.copyWith(underline: true);
+            }
+            if (RegExp(
+              r'text-decoration[^;"]*line-through',
+              caseSensitive: false,
+            ).hasMatch(styleCss)) {
+              next = next.copyWith(strike: true);
+            }
+            if (RegExp(
+              r'font-weight\s*:\s*(bold|700|800|900)',
+              caseSensitive: false,
+            ).hasMatch(styleCss)) {
+              next = next.copyWith(bold: true);
+            }
+            if (RegExp(
+              r'font-style\s*:\s*italic',
+              caseSensitive: false,
+            ).hasMatch(styleCss)) {
+              next = next.copyWith(italic: true);
+            }
+          }
+
+          if (tagName == 'b' ||
+              tagName == 'strong' ||
+              tagName == 'i' ||
+              tagName == 'em' ||
+              tagName == 'u' ||
+              tagName == 'ins' ||
+              tagName == 's' ||
+              tagName == 'strike' ||
+              tagName == 'del' ||
+              tagName == 'span' ||
+              styleCss.isNotEmpty) {
+            styleStack.add((tag: tagName, style: next));
+          }
+        } else {
+          if (tagName == 'ul' || tagName == 'ol') {
+            if (listStack.isNotEmpty) listStack.removeLast();
+            continue;
+          }
+          if (tagName == 'p' ||
+              tagName == 'div' ||
+              RegExp(r'^h[1-6]$').hasMatch(tagName)) {
+            if (textBuf.isNotEmpty && !textBuf.toString().endsWith('\n')) {
+              appendText('\n', const _CharStyle());
+            }
+          }
+          for (var idx = styleStack.length - 1; idx >= 0; idx--) {
+            if (styleStack[idx].tag == tagName) {
+              styleStack.removeAt(idx);
+              break;
+            }
+          }
+        }
+      }
+
+      var finalText = textBuf.toString();
+      var finalStyles = styles;
+      while (finalText.endsWith('\n')) {
+        finalText = finalText.substring(0, finalText.length - 1);
+        finalStyles = finalStyles.sublist(0, finalStyles.length - 1);
+      }
+
+      _styles = finalStyles;
+      _prevText = finalText;
+      super.value = TextEditingValue(text: finalText);
+    } finally {
+      _isHandlingAutoList = false;
+    }
+  }
 
   void clearFormats() {
     _styles = List<_CharStyle>.filled(text.length, const _CharStyle());

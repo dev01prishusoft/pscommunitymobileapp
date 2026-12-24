@@ -97,10 +97,7 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color.alphaBlend(
-        AppColors.primary.withValues(alpha: 0.08),
-        Colors.white,
-      ),
+      backgroundColor: const Color(0xFFF8F9FD),
       appBar: AppBar(
         titleSpacing: 0,
         title: Obx(() {
@@ -1337,15 +1334,13 @@ class _NoticeImagePreviewPageState extends State<NoticeImagePreviewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFFF8F9FD),
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: const Color(0xFFF8F9FD),
         title: widget.images.length > 1
             ? Text(
                 '${_current + 1} / ${widget.images.length}',
                 style: AppTextStyles.titleSmall.copyWith(
-                  color: Colors.white,
                   fontWeight: FontWeight.w600,
                 ),
               )
