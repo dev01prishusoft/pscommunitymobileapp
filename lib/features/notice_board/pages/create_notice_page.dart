@@ -21,6 +21,7 @@ import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_form_dropdown.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_form_text_field.dart';
 import 'package:pscommunitymobileapp/core/widgets/app_primary_button.dart';
+import 'package:pscommunitymobileapp/core/widgets/app_snackbar.dart';
 import 'package:pscommunitymobileapp/core/widgets/cached_img.dart';
 import 'package:pscommunitymobileapp/features/notice_board/controllers/notice_board_controller.dart';
 import 'package:pscommunitymobileapp/features/notice_board/pages/notice_preview_page.dart';
@@ -205,29 +206,58 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
   }
 
   Future<void> _pickScheduleDateTime() async {
-    final initial = _scheduleAt ?? DateTime.now().add(const Duration(hours: 1));
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final defaultFuture = now.add(const Duration(hours: 1));
+    final initialDate =
+        (_scheduleAt != null && !_scheduleAt!.isBefore(today))
+        ? _scheduleAt!
+        : defaultFuture;
+
     final pickedDate = await showDatePicker(
       context: context,
-      initialDate: initial,
-      firstDate: DateTime.now(),
+      initialDate: initialDate,
+      firstDate: today,
       lastDate: DateTime(2035),
     );
     if (pickedDate == null || !mounted) return;
 
+    final isToday =
+        pickedDate.year == now.year &&
+        pickedDate.month == now.month &&
+        pickedDate.day == now.day;
+    final initialTime = (isToday && !initialDate.isAfter(now))
+        ? TimeOfDay.fromDateTime(now.add(const Duration(minutes: 5)))
+        : TimeOfDay.fromDateTime(initialDate);
+
     final pickedTime = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
+      initialTime: initialTime,
     );
     if (pickedTime == null || !mounted) return;
 
+    final candidate = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+
+    if (!candidate.isAfter(DateTime.now())) {
+      PSDelightToastBar(
+        snackbarDuration: const Duration(seconds: 3),
+        builder: (context) => ToastCard(
+          title: LK.error.tr,
+          subtitle: 'Please select a future time.',
+          isErrorMessage: true,
+        ),
+      ).show();
+      return;
+    }
+
     setState(() {
-      _scheduleAt = DateTime(
-        pickedDate.year,
-        pickedDate.month,
-        pickedDate.day,
-        pickedTime.hour,
-        pickedTime.minute,
-      );
+      _scheduleAt = candidate;
     });
   }
 
@@ -295,6 +325,19 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
 
   void _openPreview() {
     if (!(_formKey.currentState?.validate() ?? false) || !_isValid) {
+      return;
+    }
+
+    if (_when == 'schedule' &&
+        (_scheduleAt == null || !_scheduleAt!.isAfter(DateTime.now()))) {
+      PSDelightToastBar(
+        snackbarDuration: const Duration(seconds: 3),
+        builder: (context) => ToastCard(
+          title: LK.error.tr,
+          subtitle: 'Please select a future time.',
+          isErrorMessage: true,
+        ),
+      ).show();
       return;
     }
 
