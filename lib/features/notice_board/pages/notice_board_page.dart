@@ -212,7 +212,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage>
                 child: ListView.separated(
                   controller: _scrollCtrl,
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 24.h),
+                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 100.h),
                   itemCount: items.length + (showLoader ? 1 : 0),
                   separatorBuilder: (_, __) => SizedBox(height: 10.h),
                   itemBuilder: (context, index) {
