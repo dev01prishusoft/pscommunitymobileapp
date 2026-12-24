@@ -34,6 +34,7 @@ class NoticeBoardController extends GetxController {
   }
 
   bool isChannelScreenOpen = false;
+  bool isBoardScreenOpen = false;
   final Set<int> _markedReadIds = <int>{};
 
   // Dropdown master data

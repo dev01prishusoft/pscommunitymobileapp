@@ -90,6 +90,9 @@ class PushNotificationService {
           if (noticeCtrl.isChannelScreenOpen) {
             unawaited(noticeCtrl.fetchChannelNotices(refresh: true));
           }
+          if (noticeCtrl.isBoardScreenOpen || noticeCtrl.notices.isNotEmpty) {
+            unawaited(noticeCtrl.fetchNotices(refresh: true));
+          }
         }
         if (Get.isRegistered<HomeController>()) {
           unawaited(Get.find<HomeController>().fetchUnreadNotificationCount());

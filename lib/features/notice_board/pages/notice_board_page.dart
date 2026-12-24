@@ -30,7 +30,8 @@ class NoticeBoardPage extends StatefulWidget {
   State<NoticeBoardPage> createState() => _NoticeBoardPageState();
 }
 
-class _NoticeBoardPageState extends State<NoticeBoardPage> {
+class _NoticeBoardPageState extends State<NoticeBoardPage>
+    with WidgetsBindingObserver {
   late final NoticeBoardController _controller;
   final TextEditingController _searchCtrl = TextEditingController();
   final ScrollController _scrollCtrl = ScrollController();
@@ -40,8 +41,17 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = Get.find<NoticeBoardController>();
+    _controller.isBoardScreenOpen = true;
     _scrollCtrl.addListener(_onScroll);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _controller.fetchNotices(refresh: true);
+    }
   }
 
   void _onScroll() {
@@ -55,6 +65,8 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller.isBoardScreenOpen = false;
     _scrollCtrl.removeListener(_onScroll);
     _scrollCtrl.dispose();
     _searchDebouncer.dispose();
