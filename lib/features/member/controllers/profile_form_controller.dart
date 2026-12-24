@@ -40,9 +40,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
   /// then is the edit request comment step shown.
   final RxBool isPendingApproval = false.obs;
 
-  /// True if the most recent save call returned a pending-approval message.
-  bool lastSavePendingApproval = false;
-
   late final PersonalInfoController personalInfo;
   late final ContactController contactInfo;
   late final WorkInfoController workInfo;
@@ -1045,8 +1042,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
 
     int addressMemberId = m.memberId;
     if (m.issameAddressasMyFamilyHeadAddress == true) {
-      if (m.relatedToMemberId != null && m.relatedToMemberId! > 0) {
-        addressMemberId = m.relatedToMemberId!;
+      if (m.isHead == true) {
+        addressMemberId = m.memberId;
+      } else if (m.headMemberId != null && m.headMemberId! > 0) {
+        addressMemberId = m.headMemberId!;
       } else if (m.familyId != null && m.familyId! > 0) {
         addressMemberId = m.familyId!;
       }
@@ -1653,16 +1652,48 @@ class ProfileFormController extends GetxController with FormStateMixin {
     return null;
   }
 
+  /// Returns the main family head's member ID without using
+  /// `relatedToMemberId` or `selectedFamilyMemberId`.
+  int? getMainHeadMemberId() {
+    if (_currentMember != null) {
+      if (_currentMember!.isHead == true) {
+        return _currentMember!.memberId;
+      }
+      if (_currentMember!.headMemberId != null &&
+          _currentMember!.headMemberId! > 0) {
+        return _currentMember!.headMemberId;
+      }
+      if (_currentMember!.familyId != null && _currentMember!.familyId! > 0) {
+        return _currentMember!.familyId;
+      }
+    }
+    if (Get.isRegistered<DrawerUserController>()) {
+      final drawerMember = Get.find<DrawerUserController>().member.value;
+      if (drawerMember != null) {
+        if (drawerMember.isHead == true) {
+          return drawerMember.memberId;
+        }
+        if (drawerMember.headMemberId != null &&
+            drawerMember.headMemberId! > 0) {
+          return drawerMember.headMemberId;
+        }
+        if (drawerMember.familyId != null && drawerMember.familyId! > 0) {
+          return drawerMember.familyId;
+        }
+      }
+    }
+    if (Get.isRegistered<TokenManager>()) {
+      return Get.find<TokenManager>().memberId;
+    }
+    return null;
+  }
+
   Future<void> toggleSameAsFamilyHeadAddress(bool value) async {
     if (value) {
       if (isLoadingHeadAddress.value) return;
       sameAsFamilyHeadAddress.value = true;
 
-      final selectedHeadId = personalInfo.selectedFamilyMemberId.value;
-      final headId = (selectedHeadId != null && selectedHeadId > 0)
-          ? selectedHeadId
-          : getHeadMemberId();
-
+      final headId = getMainHeadMemberId();
       if (headId == null || headId <= 0) {
         sameAsFamilyHeadAddress.value = false;
         PSDelightToastBar(
@@ -1683,7 +1714,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
           ApiEndpoints.memberAddressList,
           queryParameters: {'MemberId': headId},
         );
-
         final Map<String, dynamic> jsonMap =
             response.data is Map<String, dynamic>
             ? response.data as Map<String, dynamic>
@@ -1875,27 +1905,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
       sameAsFamilyHeadAddress.value = false;
       contactInfo.addresses.clear();
       contactInfo.addresses.refresh();
-    }
-  }
-
-  /// Deletes existing member addresses when using the family head's address.
-  /// Treats HTTP 404 ([NotFoundFailure]) as success since there may be nothing
-  /// left to delete.
-  Future<bool> deleteMemberAddresses(int? memberId) async {
-    if (memberId == null || memberId <= 0) return false;
-    try {
-      final apiClient = Get.find<ApiClient>();
-      await apiClient.delete(ApiEndpoints.memberAddressDelete(memberId));
-      return true;
-    } on NotFoundFailure {
-      return true;
-    } catch (e, stack) {
-      CrashReporter.recordError(
-        e,
-        stack,
-        reason: 'ProfileFormController.deleteMemberAddresses failed',
-      );
-      return false;
     }
   }
 
@@ -2408,11 +2417,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
             stateTarget.value,
             () => <String>[].obs,
           );
-          if (!workInfo.addressDistrictCache[stateTarget.value]!
-              .contains(districtName)) {
-            workInfo.addressDistrictCache[stateTarget.value]!.add(
-              districtName,
-            );
+          if (!workInfo.addressDistrictCache[stateTarget.value]!.contains(
+            districtName,
+          )) {
+            workInfo.addressDistrictCache[stateTarget.value]!.add(districtName);
           }
         }
       }
@@ -2441,11 +2449,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
             districtTarget.value,
             () => <String>[].obs,
           );
-          if (!workInfo.addressTalukaCache[districtTarget.value]!
-              .contains(talukaName)) {
-            workInfo.addressTalukaCache[districtTarget.value]!.add(
-              talukaName,
-            );
+          if (!workInfo.addressTalukaCache[districtTarget.value]!.contains(
+            talukaName,
+          )) {
+            workInfo.addressTalukaCache[districtTarget.value]!.add(talukaName);
           }
         }
       }
@@ -2474,11 +2481,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
             talukaTarget.value,
             () => <String>[].obs,
           );
-          if (!workInfo.addressAreaCache[talukaTarget.value]!
-              .contains(areaName)) {
-            workInfo.addressAreaCache[talukaTarget.value]!.add(
-              areaName,
-            );
+          if (!workInfo.addressAreaCache[talukaTarget.value]!.contains(
+            areaName,
+          )) {
+            workInfo.addressAreaCache[talukaTarget.value]!.add(areaName);
           }
         }
       }
@@ -2533,7 +2539,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
     }
     if (_pendingApprovalMessages.contains(normalized)) {
       isPendingApproval.value = true;
-      lastSavePendingApproval = true;
     }
   }
 
@@ -2579,7 +2584,6 @@ class ProfileFormController extends GetxController with FormStateMixin {
     bool navigateBack = true,
     bool syncAddresses = true,
   }) async {
-    lastSavePendingApproval = false;
     final isEdit = _currentMember != null;
     bool hasListErrors = false;
 
@@ -2758,8 +2762,9 @@ class ProfileFormController extends GetxController with FormStateMixin {
               personalInfo.signIdMap,
               PersonalInfoController.defaultSignIdMap,
             );
-            formDataMap['IsLookingforMarriage'] =
-                isMaritalStatusMarried ? false : personalInfo.openToMarriage.value;
+            formDataMap['IsLookingforMarriage'] = isMaritalStatusMarried
+                ? false
+                : personalInfo.openToMarriage.value;
 
             formDataMap['MobileNo'] = contactInfo.mobileCtrl.text;
             formDataMap['SecondaryMobile'] =

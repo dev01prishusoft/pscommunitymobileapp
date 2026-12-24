@@ -348,7 +348,7 @@ class ProfileEducationStepSection extends StatelessWidget {
                 Expanded(
                   child: AppFormTextField(
                     initialValue: edu.grade,
-                    label: 'Grade',
+                    label: LK.grade.tr,
                     prefixIcon: const Icon(Iconsax.medal_copy),
                     updateStatus: (_isEditMode && isHighest && !isNew)
                         ? getUpdateStatus!('Grade')
@@ -368,7 +368,7 @@ class ProfileEducationStepSection extends StatelessWidget {
             AppSpacing.vM,
             AppFormTextField(
               initialValue: edu.description,
-              label: 'Description',
+              label: LK.description.tr,
               updateStatus: (_isEditMode && isHighest && !isNew)
                   ? getUpdateStatus!('Description')
                   : null,

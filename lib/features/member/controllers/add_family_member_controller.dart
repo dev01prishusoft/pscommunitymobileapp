@@ -89,7 +89,6 @@ class AddFamilyMemberController extends ProfileFormController {
     bool navigateBack = true,
     bool syncAddresses = true,
   }) async {
-    lastSavePendingApproval = false;
     final memberId = editingMemberId;
     if (memberId == null || currentMember == null) return false;
     bool hasListErrors = false;

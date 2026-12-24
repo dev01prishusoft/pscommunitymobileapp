@@ -477,7 +477,7 @@ class PersonalInfoController extends GetxController {
                       icon: const Icon(Icons.close),
                       onPressed: () => Get.back<void>(),
                     ),
-                    Text('Profile picture', style: AppTextStyles.titleMedium),
+                    Text(LK.profilePicture.tr, style: AppTextStyles.titleMedium),
                     IconButton(
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () {
@@ -525,13 +525,13 @@ class PersonalInfoController extends GetxController {
       maxWidth: 800,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: 'Crop Profile Photo',
+          toolbarTitle: LK.cropProfilePhoto.tr,
           toolbarColor: AppColors.primary,
           toolbarWidgetColor: AppColors.white,
           initAspectRatio: CropAspectRatioPreset.original,
           lockAspectRatio: true,
         ),
-        IOSUiSettings(title: 'Crop Profile Photo'),
+        IOSUiSettings(title: LK.cropProfilePhoto.tr),
       ],
     );
 

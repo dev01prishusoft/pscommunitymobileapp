@@ -974,4 +974,7 @@ class LK {
   static const String useFamilyHeadsAddress = 'useFamilyHeadsAddress';
   static const String headAddressNotAvailable = 'headAddressNotAvailable';
   static const String headAddressReadOnlyNote = 'headAddressReadOnlyNote';
+  static const String notice_select_future_time = 'notice_select_future_time';
+  static const String profilePicture = 'profilePicture';
+  static const String cropProfilePhoto = 'cropProfilePhoto';
 }

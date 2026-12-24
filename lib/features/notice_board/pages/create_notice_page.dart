@@ -249,7 +249,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
         snackbarDuration: const Duration(seconds: 3),
         builder: (context) => ToastCard(
           title: LK.error.tr,
-          subtitle: 'Please select a future time.',
+          subtitle: LK.notice_select_future_time.tr,
           isErrorMessage: true,
         ),
       ).show();
@@ -334,7 +334,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
         snackbarDuration: const Duration(seconds: 3),
         builder: (context) => ToastCard(
           title: LK.error.tr,
-          subtitle: 'Please select a future time.',
+          subtitle: LK.notice_select_future_time.tr,
           isErrorMessage: true,
         ),
       ).show();
@@ -648,7 +648,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
           label: LK.notice_title_label.tr,
           hint: LK.notice_enter_title.tr,
           isRequired: true,
-          maxLength: 200,
+          maxLength: 100,
           validator: (v) => (v == null || v.trim().isEmpty)
               ? LK.notice_title_required.tr
               : null,

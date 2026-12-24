@@ -625,5 +625,8 @@
   "sameAsFamilyHeadAddress": "Same As Family Head Address",
   "useFamilyHeadsAddress": "Use family head's address",
   "headAddressNotAvailable": "Family head address not found",
-  "headAddressReadOnlyNote": "Using family head's address (read-only)"
+  "headAddressReadOnlyNote": "Using family head's address (read-only)",
+  "notice_select_future_time": "Please select a future time.",
+  "profilePicture": "Profile picture",
+  "cropProfilePhoto": "Crop Profile Photo"
 }

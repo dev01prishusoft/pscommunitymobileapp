@@ -140,16 +140,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
       if (_currentStep == 0) {
         await _loadMemberData(showLoader: false);
       }
-
-      if (_currentStep == 2 &&
-          controller.sameAsFamilyHeadAddress.value &&
-          !controller.lastSavePendingApproval &&
-          controller.currentMember?.isHead != true) {
-        await controller.deleteMemberAddresses(
-          controller.currentMember?.memberId,
-        );
-        if (!mounted) return;
-      }
     }
 
     if (_currentStep < _workStep) {

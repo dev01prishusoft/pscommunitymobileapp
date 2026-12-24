@@ -171,14 +171,6 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
       if (_currentStep == 0 && controller.editingMemberId != null) {
         await controller.loadMemberForEdit(controller.editingMemberId!);
       }
-
-      if (_currentStep == 2 &&
-          controller.sameAsFamilyHeadAddress.value &&
-          !controller.lastSavePendingApproval &&
-          controller.currentMember?.isHead != true) {
-        await controller.deleteMemberAddresses(controller.editingMemberId);
-        if (!mounted) return;
-      }
     }
 
     if (!isLastStep) {
@@ -2529,7 +2521,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                 Expanded(
                   child: AppFormTextField(
                     initialValue: edu.grade,
-                    label: 'Grade',
+                    label: LK.grade.tr,
                     prefixIcon: const Icon(Iconsax.medal_copy),
                     maxLength: 10,
                     onChanged: (v) {
@@ -2546,7 +2538,7 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
             AppSpacing.vM,
             AppFormTextField(
               initialValue: edu.description,
-              label: 'Description',
+              label: LK.description.tr,
               keyboardType: TextInputType.multiline,
               maxLines: 5,
               minLines: 3,
