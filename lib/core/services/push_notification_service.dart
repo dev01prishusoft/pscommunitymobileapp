@@ -50,7 +50,7 @@ class PushNotificationService {
       );
 
       const androidInitSettings = AndroidInitializationSettings(
-        '@mipmap/ic_launcher',
+        '@drawable/ic_notification',
       );
       const iosInitSettings = DarwinInitializationSettings(
         requestAlertPermission: false,
@@ -197,7 +197,7 @@ class PushNotificationService {
           channel.id,
           channel.name,
           channelDescription: channel.description,
-          icon: '@mipmap/ic_launcher',
+          icon: '@drawable/ic_notification',
           importance: Importance.high,
           priority: Priority.high,
           largeIcon: androidBitmap,
