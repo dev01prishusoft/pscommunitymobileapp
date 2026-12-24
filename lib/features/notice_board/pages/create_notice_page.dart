@@ -54,6 +54,20 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
   bool _isBold = false;
   bool _isItalic = false;
   bool _isUnderline = false;
+  bool _isStrike = false;
+  double? _fontSize;
+  Color? _textColor;
+
+  static const List<double> _fontSizeOptions = <double>[12, 14, 16, 18, 20, 24];
+  static const List<Color> _colorOptions = <Color>[
+    Colors.black,
+    Color(0xFFDC2626),
+    Color(0xFF16A34A),
+    Color(0xFF2563EB),
+    Color(0xFFD97706),
+    Color(0xFF7C3AED),
+    Color(0xFF475569),
+  ];
 
   bool get _isEdit => widget.editingNotice != null;
 
@@ -153,6 +167,9 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
       _isBold = false;
       _isItalic = false;
       _isUnderline = false;
+      _isStrike = false;
+      _fontSize = null;
+      _textColor = null;
     });
   }
 
@@ -267,11 +284,55 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
     final cursor = sel.isValid ? sel.start : text.length;
     final lineStart = text.lastIndexOf('\n', cursor > 0 ? cursor - 1 : 0);
     final insertPos = lineStart == -1 ? 0 : lineStart + 1;
+    final lineEndIdx = text.indexOf('\n', insertPos);
+    final lineEnd = lineEndIdx == -1 ? text.length : lineEndIdx;
+    final currentLine = text.substring(insertPos, lineEnd);
+
+    final bulletMatch = RegExp(r'^•\s*').firstMatch(currentLine);
+    final orderedMatch = RegExp(r'^\d+\.\s*').firstMatch(currentLine);
+
+    if (ordered && orderedMatch != null) {
+      final targetOffset = insertPos + orderedMatch.end;
+      if (cursor < targetOffset) {
+        _descCtrl.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: targetOffset),
+        );
+      }
+      return;
+    }
+
+    if (!ordered && bulletMatch != null) {
+      final targetOffset = insertPos + bulletMatch.end;
+      if (cursor < targetOffset) {
+        _descCtrl.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: targetOffset),
+        );
+      }
+      return;
+    }
+
     final prefix = ordered ? '${_nextOrderedIndex(text, insertPos)}. ' : '• ';
-    final updated = text.replaceRange(insertPos, insertPos, prefix);
+    final existingLen = ordered
+        ? (bulletMatch?.end ?? 0)
+        : (orderedMatch?.end ?? 0);
+
+    final updated = text.replaceRange(
+      insertPos,
+      insertPos + existingLen,
+      prefix,
+    );
+    final delta = prefix.length - existingLen;
+    final newCursor = cursor <= insertPos + existingLen
+        ? insertPos + prefix.length
+        : cursor + delta;
+
     _descCtrl.value = TextEditingValue(
       text: updated,
-      selection: TextSelection.collapsed(offset: cursor + prefix.length),
+      selection: TextSelection.collapsed(
+        offset: newCursor.clamp(0, updated.length),
+      ),
     );
   }
 
@@ -290,6 +351,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
     bool bold = false,
     bool italic = false,
     bool underline = false,
+    bool strike = false,
   }) {
     final sel = _descCtrl.selection;
     if (sel.isValid && sel.start < sel.end) {
@@ -299,6 +361,7 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
         bold: bold,
         italic: italic,
         underline: underline,
+        strike: strike,
       );
       setState(() {});
       return;
@@ -316,6 +379,42 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
         _isUnderline = !_isUnderline;
         _descCtrl.activeUnderline = _isUnderline;
       }
+      if (strike) {
+        _isStrike = !_isStrike;
+        _descCtrl.activeStrike = _isStrike;
+      }
+    });
+  }
+
+  void _applyFontSize(double? size) {
+    final sel = _descCtrl.selection;
+    if (sel.isValid && sel.start < sel.end) {
+      _descCtrl.applyRangeAttribute(
+        sel.start,
+        sel.end,
+        fontSize: size,
+        clearFontSize: size == null,
+      );
+    }
+    setState(() {
+      _fontSize = size;
+      _descCtrl.activeFontSize = size;
+    });
+  }
+
+  void _applyTextColor(Color? color) {
+    final sel = _descCtrl.selection;
+    if (sel.isValid && sel.start < sel.end) {
+      _descCtrl.applyRangeAttribute(
+        sel.start,
+        sel.end,
+        color: color,
+        clearColor: color == null,
+      );
+    }
+    setState(() {
+      _textColor = color;
+      _descCtrl.activeColor = color;
     });
   }
 
@@ -722,66 +821,89 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
                     bottom: Radius.circular(10.r),
                   ),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _fmtButton(
-                              'B',
-                              bold: true,
-                              active: _isBold,
-                              onTap: () => _toggleInlineFormat(bold: true),
-                            ),
-                            _fmtButton(
-                              'I',
-                              italic: true,
-                              active: _isItalic,
-                              onTap: () => _toggleInlineFormat(italic: true),
-                            ),
-                            _fmtButton(
-                              'U',
-                              underline: true,
-                              active: _isUnderline,
-                              onTap: () => _toggleInlineFormat(underline: true),
-                            ),
-                            _fmtButton(
-                              LK.notice_bullet_list.tr,
-                              onTap: () {
-                                _insertList(ordered: false);
-                              },
-                            ),
-                            _fmtButton(
-                              LK.notice_numbered_list.tr,
-                              onTap: () {
-                                _insertList(ordered: true);
-                              },
-                            ),
-                            _fmtButton(
-                              LK.notice_clear.tr,
-                              onTap: () {
-                                setState(() {
-                                  _isBold = false;
-                                  _isItalic = false;
-                                  _isUnderline = false;
-                                  _descCtrl.clearFormats();
-                                  _descCtrl.text = _stripHtml(_descCtrl.text);
-                                });
-                              },
-                            ),
-                          ],
+                    Wrap(
+                      spacing: 6.w,
+                      runSpacing: 6.h,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _fmtButton(
+                          'B',
+                          bold: true,
+                          active: _isBold,
+                          onTap: () => _toggleInlineFormat(bold: true),
                         ),
-                      ),
+                        _fmtButton(
+                          'I',
+                          italic: true,
+                          active: _isItalic,
+                          onTap: () => _toggleInlineFormat(italic: true),
+                        ),
+                        _fmtButton(
+                          'U',
+                          underline: true,
+                          active: _isUnderline,
+                          onTap: () => _toggleInlineFormat(underline: true),
+                        ),
+                        _fmtButton(
+                          'S',
+                          strike: true,
+                          active: _isStrike,
+                          onTap: () => _toggleInlineFormat(strike: true),
+                        ),
+                        _buildSizeMenuButton(),
+                        _buildColorMenuButton(),
+                      ],
                     ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      '$descLen / $_maxChars',
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: countColor,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    SizedBox(height: 6.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            spacing: 6.w,
+                            runSpacing: 4.h,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _fmtButton(
+                                LK.notice_bullet_list.tr,
+                                onTap: () {
+                                  _insertList(ordered: false);
+                                },
+                              ),
+                              _fmtButton(
+                                LK.notice_numbered_list.tr,
+                                onTap: () {
+                                  _insertList(ordered: true);
+                                },
+                              ),
+                              _fmtButton(
+                                LK.notice_clear.tr,
+                                onTap: () {
+                                  _descCtrl.clearAll();
+                                  setState(() {
+                                    _isBold = false;
+                                    _isItalic = false;
+                                    _isUnderline = false;
+                                    _isStrike = false;
+                                    _fontSize = null;
+                                    _textColor = null;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          '$descLen / $_maxChars',
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: countColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -799,8 +921,13 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
     bool bold = false,
     bool italic = false,
     bool underline = false,
+    bool strike = false,
     bool active = false,
   }) {
+    final decorations = <TextDecoration>[];
+    if (underline) decorations.add(TextDecoration.underline);
+    if (strike) decorations.add(TextDecoration.lineThrough);
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6.r),
@@ -818,11 +945,126 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
             fontSize: 12.sp,
             fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
             fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-            decoration: underline
-                ? TextDecoration.underline
-                : TextDecoration.none,
+            decoration: decorations.isEmpty
+                ? TextDecoration.none
+                : TextDecoration.combine(decorations),
             color: active ? AppColors.primary : AppColors.black,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSizeMenuButton() {
+    return PopupMenuButton<double?>(
+      onSelected: (val) => _applyFontSize(val != null && val < 0 ? null : val),
+      itemBuilder: (context) => [
+        const PopupMenuItem<double?>(value: -1, child: Text('Default')),
+        ..._fontSizeOptions.map(
+          (s) =>
+              PopupMenuItem<double?>(value: s, child: Text('${s.toInt()} px')),
+        ),
+      ],
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 5.h),
+        decoration: BoxDecoration(
+          color: _fontSize != null
+              ? AppColors.primary.withValues(alpha: 0.14)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(6.r),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _fontSize != null ? '${_fontSize!.toInt()}' : 'Size',
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: _fontSize != null ? AppColors.primary : AppColors.black,
+              ),
+            ),
+            Icon(
+              Icons.arrow_drop_down,
+              size: 16.sp,
+              color: _fontSize != null ? AppColors.primary : AppColors.black,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildColorMenuButton() {
+    return PopupMenuButton<Color?>(
+      onSelected: (val) =>
+          _applyTextColor(val == Colors.transparent ? null : val),
+      itemBuilder: (context) => [
+        PopupMenuItem<Color?>(
+          value: Colors.transparent,
+          child: Row(
+            children: [
+              Container(
+                width: 14.w,
+                height: 14.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.grey),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              const Text('Default'),
+            ],
+          ),
+        ),
+        ..._colorOptions.map(
+          (c) => PopupMenuItem<Color?>(
+            value: c,
+            child: Row(
+              children: [
+                Container(
+                  width: 14.w,
+                  height: 14.w,
+                  decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+                ),
+                SizedBox(width: 8.w),
+                Text(
+                  '#${c.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
+                  style: TextStyle(fontSize: 12.sp),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 5.h),
+        decoration: BoxDecoration(
+          color: _textColor != null
+              ? AppColors.primary.withValues(alpha: 0.14)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(6.r),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 13.w,
+              height: 13.w,
+              decoration: BoxDecoration(
+                color: _textColor ?? AppColors.black,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.grey.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            Icon(
+              Icons.arrow_drop_down,
+              size: 16.sp,
+              color: _textColor != null ? AppColors.primary : AppColors.black,
+            ),
+          ],
         ),
       ),
     );
@@ -1045,17 +1287,35 @@ class _CharStyle {
     this.bold = false,
     this.italic = false,
     this.underline = false,
+    this.strike = false,
+    this.fontSize,
+    this.color,
   });
 
   final bool bold;
   final bool italic;
   final bool underline;
+  final bool strike;
+  final double? fontSize;
+  final Color? color;
 
-  _CharStyle copyWith({bool? bold, bool? italic, bool? underline}) {
+  _CharStyle copyWith({
+    bool? bold,
+    bool? italic,
+    bool? underline,
+    bool? strike,
+    double? fontSize,
+    bool clearFontSize = false,
+    Color? color,
+    bool clearColor = false,
+  }) {
     return _CharStyle(
       bold: bold ?? this.bold,
       italic: italic ?? this.italic,
       underline: underline ?? this.underline,
+      strike: strike ?? this.strike,
+      fontSize: clearFontSize ? null : (fontSize ?? this.fontSize),
+      color: clearColor ? null : (color ?? this.color),
     );
   }
 
@@ -1064,10 +1324,14 @@ class _CharStyle {
       other is _CharStyle &&
       other.bold == bold &&
       other.italic == italic &&
-      other.underline == underline;
+      other.underline == underline &&
+      other.strike == strike &&
+      other.fontSize == fontSize &&
+      other.color == color;
 
   @override
-  int get hashCode => Object.hash(bold, italic, underline);
+  int get hashCode =>
+      Object.hash(bold, italic, underline, strike, fontSize, color);
 }
 
 class _RichTextEditingController extends TextEditingController {
@@ -1077,13 +1341,36 @@ class _RichTextEditingController extends TextEditingController {
   bool activeBold = false;
   bool activeItalic = false;
   bool activeUnderline = false;
+  bool activeStrike = false;
+  double? activeFontSize;
+  Color? activeColor;
 
   void clearFormats() {
     _styles = List<_CharStyle>.filled(text.length, const _CharStyle());
     activeBold = false;
     activeItalic = false;
     activeUnderline = false;
+    activeStrike = false;
+    activeFontSize = null;
+    activeColor = null;
     notifyListeners();
+  }
+
+  void clearAll() {
+    _isHandlingAutoList = true;
+    try {
+      activeBold = false;
+      activeItalic = false;
+      activeUnderline = false;
+      activeStrike = false;
+      activeFontSize = null;
+      activeColor = null;
+      _styles = <_CharStyle>[];
+      _prevText = '';
+      super.value = TextEditingValue.empty;
+    } finally {
+      _isHandlingAutoList = false;
+    }
   }
 
   void toggleRangeFormat(
@@ -1092,6 +1379,7 @@ class _RichTextEditingController extends TextEditingController {
     bool bold = false,
     bool italic = false,
     bool underline = false,
+    bool strike = false,
   }) {
     _syncStylesLength();
     final s = start.clamp(0, _styles.length);
@@ -1103,7 +1391,8 @@ class _RichTextEditingController extends TextEditingController {
       final st = _styles[i];
       if ((bold && !st.bold) ||
           (italic && !st.italic) ||
-          (underline && !st.underline)) {
+          (underline && !st.underline) ||
+          (strike && !st.strike)) {
         allSet = false;
         break;
       }
@@ -1115,6 +1404,31 @@ class _RichTextEditingController extends TextEditingController {
         bold: bold ? !allSet : null,
         italic: italic ? !allSet : null,
         underline: underline ? !allSet : null,
+        strike: strike ? !allSet : null,
+      );
+    }
+    notifyListeners();
+  }
+
+  void applyRangeAttribute(
+    int start,
+    int end, {
+    double? fontSize,
+    bool clearFontSize = false,
+    Color? color,
+    bool clearColor = false,
+  }) {
+    _syncStylesLength();
+    final s = start.clamp(0, _styles.length);
+    final e = end.clamp(0, _styles.length);
+    if (s >= e) return;
+
+    for (var i = s; i < e; i++) {
+      _styles[i] = _styles[i].copyWith(
+        fontSize: fontSize,
+        clearFontSize: clearFontSize,
+        color: color,
+        clearColor: clearColor,
       );
     }
     notifyListeners();
@@ -1150,6 +1464,9 @@ class _RichTextEditingController extends TextEditingController {
       bold: activeBold,
       italic: activeItalic,
       underline: activeUnderline,
+      strike: activeStrike,
+      fontSize: activeFontSize,
+      color: activeColor,
     );
 
     _styles = <_CharStyle>[
@@ -1160,8 +1477,89 @@ class _RichTextEditingController extends TextEditingController {
     _prevText = text;
   }
 
+  bool _isHandlingAutoList = false;
+
   @override
   set value(TextEditingValue newValue) {
+    final oldText = value.text;
+    final newText = newValue.text;
+    final newSel = newValue.selection;
+
+    if (!_isHandlingAutoList &&
+        newSel.isCollapsed &&
+        newSel.baseOffset > 0 &&
+        newText.length == oldText.length + 1 &&
+        newText[newSel.baseOffset - 1] == '\n') {
+      final newlineIdx = newSel.baseOffset - 1;
+      final prevLineStartIdx = newlineIdx > 0
+          ? newText.lastIndexOf('\n', newlineIdx - 1)
+          : -1;
+      final prevLineStart = prevLineStartIdx == -1 ? 0 : prevLineStartIdx + 1;
+      final prevLine = newText.substring(prevLineStart, newlineIdx);
+
+      final bulletMatch = RegExp(r'^•\s*').firstMatch(prevLine);
+      final orderedMatch = RegExp(r'^(\d+)\.\s*').firstMatch(prevLine);
+
+      if (bulletMatch != null) {
+        _isHandlingAutoList = true;
+        try {
+          if (prevLine.substring(bulletMatch.end).trim().isEmpty) {
+            final updated = newText.replaceRange(prevLineStart, newlineIdx, '');
+            super.value = TextEditingValue(
+              text: updated,
+              selection: TextSelection.collapsed(offset: prevLineStart),
+            );
+          } else {
+            const prefix = '• ';
+            final updated = newText.replaceRange(
+              newSel.baseOffset,
+              newSel.baseOffset,
+              prefix,
+            );
+            super.value = TextEditingValue(
+              text: updated,
+              selection: TextSelection.collapsed(
+                offset: newSel.baseOffset + prefix.length,
+              ),
+            );
+          }
+          _syncStylesLength();
+          return;
+        } finally {
+          _isHandlingAutoList = false;
+        }
+      } else if (orderedMatch != null) {
+        _isHandlingAutoList = true;
+        try {
+          if (prevLine.substring(orderedMatch.end).trim().isEmpty) {
+            final updated = newText.replaceRange(prevLineStart, newlineIdx, '');
+            super.value = TextEditingValue(
+              text: updated,
+              selection: TextSelection.collapsed(offset: prevLineStart),
+            );
+          } else {
+            final prevNum = int.tryParse(orderedMatch.group(1)!) ?? 1;
+            final prefix = '${prevNum + 1}. ';
+            final updated = newText.replaceRange(
+              newSel.baseOffset,
+              newSel.baseOffset,
+              prefix,
+            );
+            super.value = TextEditingValue(
+              text: updated,
+              selection: TextSelection.collapsed(
+                offset: newSel.baseOffset + prefix.length,
+              ),
+            );
+          }
+          _syncStylesLength();
+          return;
+        } finally {
+          _isHandlingAutoList = false;
+        }
+      }
+    }
+
     super.value = newValue;
     _syncStylesLength();
   }
@@ -1185,6 +1583,10 @@ class _RichTextEditingController extends TextEditingController {
     for (var i = 1; i <= text.length; i++) {
       final curr = i < text.length ? _styles[i] : null;
       if (curr != runStyle) {
+        final decorations = <TextDecoration>[];
+        if (runStyle.underline) decorations.add(TextDecoration.underline);
+        if (runStyle.strike) decorations.add(TextDecoration.lineThrough);
+
         children.add(
           TextSpan(
             text: text.substring(runStart, i),
@@ -1195,9 +1597,11 @@ class _RichTextEditingController extends TextEditingController {
               fontStyle: runStyle.italic
                   ? FontStyle.italic
                   : baseStyle.fontStyle,
-              decoration: runStyle.underline
-                  ? TextDecoration.underline
-                  : baseStyle.decoration,
+              decoration: decorations.isEmpty
+                  ? baseStyle.decoration
+                  : TextDecoration.combine(decorations),
+              fontSize: runStyle.fontSize ?? baseStyle.fontSize,
+              color: runStyle.color ?? baseStyle.color,
             ),
           ),
         );
@@ -1235,6 +1639,23 @@ class _RichTextEditingController extends TextEditingController {
         if (st.bold) chunk = '<b>$chunk</b>';
         if (st.italic) chunk = '<i>$chunk</i>';
         if (st.underline) chunk = '<u>$chunk</u>';
+        if (st.strike) chunk = '<s>$chunk</s>';
+        if (st.fontSize != null || st.color != null) {
+          final css = <String>[];
+          if (st.fontSize != null) {
+            css.add('font-size:${st.fontSize!.toInt()}px');
+          }
+          if (st.color != null) {
+            final hex = st.color!
+                .toARGB32()
+                .toRadixString(16)
+                .padLeft(8, '0')
+                .substring(2)
+                .toUpperCase();
+            css.add('color:#$hex');
+          }
+          chunk = '<span style="${css.join(';')}">$chunk</span>';
+        }
         sb.write(chunk);
         i = j;
       }
