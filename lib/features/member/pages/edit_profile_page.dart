@@ -490,7 +490,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     onChanged: (v) =>
                         controller.personalInfo.nativePlace.value = v ?? '',
                     label: LK.Native_Place.tr,
-                    isRequired: false,
+                    isRequired: controller.isNativePlaceRequired.value,
                     updateStatus: controller.getUpdateStatus(
                       'NativePlaceId',
                       idMap: controller.personalInfo.nativePlaceIdMap,

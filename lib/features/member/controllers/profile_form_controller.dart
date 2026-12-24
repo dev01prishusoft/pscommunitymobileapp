@@ -21,6 +21,8 @@ import 'package:pscommunitymobileapp/core/models/head_member_address_model.dart'
     as head_addr_model;
 import 'package:pscommunitymobileapp/core/models/member.dart';
 import 'package:pscommunitymobileapp/core/models/profile_update_status.dart';
+import 'package:pscommunitymobileapp/core/models/tab_management_model.dart'
+    as tab;
 import 'package:pscommunitymobileapp/core/models/family_member_dropdown.dart';
 import 'package:pscommunitymobileapp/features/member/controllers/contact_controller.dart';
 import 'package:pscommunitymobileapp/features/member/controllers/personal_info_controller.dart';
@@ -39,6 +41,10 @@ class ProfileFormController extends GetxController with FormStateMixin {
   /// True once a save response says changes were sent for approval; only
   /// then is the edit request comment step shown.
   final RxBool isPendingApproval = false.obs;
+
+  /// True when the TabManagement API indicates `native_place` tab is active,
+  /// making the Native Place field required in member forms.
+  final RxBool isNativePlaceRequired = false.obs;
 
   late final PersonalInfoController personalInfo;
   late final ContactController contactInfo;
@@ -1522,6 +1528,36 @@ class ProfileFormController extends GetxController with FormStateMixin {
     fetchFamilyMembers();
   }
 
+  Future<void> checkNativePlaceRequired() async {
+    try {
+      final apiClient = Get.find<ApiClient>();
+      final response = await apiClient.get(ApiEndpoints.TabManagement);
+      if (response.statusCode == 200 && response.data != null) {
+        final Map<String, dynamic> dataMap =
+            response.data is Map<String, dynamic>
+            ? response.data as Map<String, dynamic>
+            : (response.data is String
+                  ? jsonDecode(response.data as String) as Map<String, dynamic>
+                  : <String, dynamic>{});
+        final model = tab.TabManagementModel.fromJson(dataMap);
+        final tabs = model.data?.tabs ?? const <tab.Tabs>[];
+        isNativePlaceRequired.value = tabs.any((t) {
+          final normalized = (t.key ?? '').trim().toLowerCase().replaceAll(
+            RegExp(r'[\s_-]+'),
+            '',
+          );
+          return t.isVisible == true && normalized == 'nativeplace';
+        });
+      }
+    } catch (e, stack) {
+      CrashReporter.recordError(
+        e,
+        stack,
+        reason: 'ProfileFormController.checkNativePlaceRequired failed',
+      );
+    }
+  }
+
   Future<void> loadAllDropdowns() async {
     final tokenManager = Get.find<TokenManager>();
     final samajId = tokenManager.samajId;
@@ -1530,6 +1566,7 @@ class ProfileFormController extends GetxController with FormStateMixin {
         : '/Gotra/dropdown';
 
     await Future.wait([
+      checkNativePlaceRequired(),
       personalInfo.fetchNativePlaces(samajId: samajId ?? 10083),
       workInfo.fetchDropdown(
         '/gender/dropdown',
