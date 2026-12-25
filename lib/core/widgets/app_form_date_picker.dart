@@ -23,6 +23,7 @@ class AppFormDatePicker extends StatelessWidget {
     this.lastDate,
     this.updateStatus,
     this.originalValue,
+    this.dateFormat = 'dd-MM-yyyy',
   });
   final TextEditingController controller;
   final String label;
@@ -34,13 +35,14 @@ class AppFormDatePicker extends StatelessWidget {
   final DateTime? lastDate;
   final ProfileUpdateStatus? updateStatus;
   final String? originalValue;
+  final String dateFormat;
 
   Future<void> _selectDate(BuildContext context) async {
     FocusScope.of(context).requestFocus(FocusNode());
     DateTime? parsedDate = initialDate;
     if (parsedDate == null && controller.text.isNotEmpty) {
       try {
-        parsedDate = DateFormat('dd-MM-yyyy').parse(controller.text);
+        parsedDate = DateFormat(dateFormat).parse(controller.text);
       } catch (e, stack) {
         CrashReporter.recordError(
           e,
@@ -69,7 +71,7 @@ class AppFormDatePicker extends StatelessWidget {
       },
     );
     if (picked != null) {
-      controller.text = DateFormat('dd-MM-yyyy').format(picked);
+      controller.text = DateFormat(dateFormat).format(picked);
     }
   }
 

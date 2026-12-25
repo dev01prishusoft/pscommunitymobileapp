@@ -189,7 +189,7 @@ class _MemberDetailsSection extends StatelessWidget {
               Icons.phone_outlined,
               LK.mobileNoLabel.tr,
               controller.formatMobileNo(member),
-              onTap: member.mobileNo != null
+              onTap: (member.showMobileNumber != false && member.mobileNo != null)
                   ? () => controller.launchSafeUrl('tel:${member.mobileNo}')
                   : null,
             ),

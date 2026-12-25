@@ -109,6 +109,8 @@ class Member {
     this.headMemberId,
     this.showDob,
     this.showMobileNumber,
+    this.isDemised,
+    this.demisedDate,
   });
 
   factory Member.fromJson(Map<String, dynamic> json) {
@@ -295,6 +297,8 @@ class Member {
       showDob: (json['showDob'] ?? json['ShowDob']) as bool?,
       showMobileNumber:
           (json['showMobileNumber'] ?? json['ShowMobileNumber']) as bool?,
+      isDemised: (json['isDemised'] ?? json['IsDemised']) as bool?,
+      demisedDate: getString('demisedDate', 'DemisedDate'),
     );
   }
   final dynamic age;
@@ -403,6 +407,8 @@ class Member {
   final int? headMemberId;
   final bool? showDob;
   final bool? showMobileNumber;
+  final bool? isDemised;
+  final String? demisedDate;
 
   String get fullNameEnglish {
     final parts = [firstNameEnglish, middleNameEnglish, lastNameEnglish]
@@ -529,6 +535,8 @@ class Member {
       'headMemberId': headMemberId,
       'showDob': showDob,
       'showMobileNumber': showMobileNumber,
+      'isDemised': isDemised,
+      'demisedDate': demisedDate,
     };
   }
 }

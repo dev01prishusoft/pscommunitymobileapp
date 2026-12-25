@@ -602,12 +602,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                   ),
                 ),
-                Obx(
-                  () => _buildCheckbox(
-                    LK.showDateOfBirthAndTime.tr,
-                    controller.showDobAndTime,
-                  ),
+                _buildCheckbox(
+                  LK.showDateOfBirthAndTime.tr,
+                  controller.showDobAndTime,
                 ),
+                AppSpacing.vM,
                 Obx(
                   () => AppLocationAutoComplete(
                     prefixIcon: Icon(Iconsax.location_copy),
@@ -811,6 +810,35 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                   ),
                 ),
+                AppSpacing.vM,
+                Obx(
+                  () => Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _buildCheckbox(
+                          LK.memberIsDemised.tr,
+                          controller.isDemised,
+                          updateStatus: controller.getUpdateStatus('IsDemised'),
+                        ),
+                      ),
+                      if (controller.isDemised.value) ...[
+                        AppSpacing.hM,
+                        Expanded(
+                          child: AppFormDatePicker(
+                            controller: controller.demisedDateCtrl,
+                            label: LK.demisedDate.tr,
+                            dateFormat: 'dd/MM/yyyy',
+                            lastDate: DateTime.now(),
+                            updateStatus: controller.getUpdateStatus(
+                              'DemisedDate',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -870,11 +898,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     updateStatus: controller.getUpdateStatus('MobileNo'),
                   ),
                 ),
-                Obx(
-                  () => _buildCheckbox(
-                    LK.showMobileNumber.tr,
-                    controller.showMobileNumber,
-                  ),
+                _buildCheckbox(
+                  LK.showMobileNumber.tr,
+                  controller.showMobileNumber,
                 ),
                 AppSpacing.vM,
                 Obx(

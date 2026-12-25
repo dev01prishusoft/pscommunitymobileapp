@@ -467,11 +467,15 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
                             ),
                             SizedBox(width: 4.w),
                             GestureDetector(
-                              onTap: () => SafeLauncher.open('tel:$phone'),
+                              onTap: member.showMobileNumber
+                                  ? () => SafeLauncher.open('tel:$phone')
+                                  : null,
                               child: Text(
-                                phone,
+                                member.showMobileNumber ? phone : 'xxxxxxxxxx',
                                 style: AppTextStyles.bodySmall.copyWith(
-                                  color: AppColors.blue,
+                                  color: member.showMobileNumber
+                                      ? AppColors.blue
+                                      : AppColors.neutral,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -666,10 +670,14 @@ class _CommitteeDetailsPageState extends State<CommitteeDetailsPage> {
                       _buildDetailsItem(
                         Icons.phone_rounded,
                         LK.mobileNoLabel.tr,
-                        member.mobileNumber!.trim(),
-                        onTap: () => SafeLauncher.open(
-                          'tel:${member.mobileNumber!.trim()}',
-                        ),
+                        member.showMobileNumber
+                            ? member.mobileNumber!.trim()
+                            : 'xxxxxxxxxx',
+                        onTap: member.showMobileNumber
+                            ? () => SafeLauncher.open(
+                                'tel:${member.mobileNumber!.trim()}',
+                              )
+                            : null,
                       ),
                     ],
                     if (member.emailAddress != null &&

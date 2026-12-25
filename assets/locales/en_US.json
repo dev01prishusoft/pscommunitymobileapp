@@ -631,5 +631,7 @@
   "cropProfilePhoto": "Crop Profile Photo",
   "showDateOfBirthAndTime": "Show Date of Birth and Time",
   "showMobileNumber": "Show Mobile Number",
-  "Age": "Age"
+  "Age": "Age",
+  "memberIsDemised": "Member is demised",
+  "demisedDate": "Demised Date"
 }

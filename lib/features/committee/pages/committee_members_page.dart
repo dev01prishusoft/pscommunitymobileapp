@@ -419,10 +419,14 @@ class _CommitteeMembersPageState extends State<CommitteeMembersPage> {
                       _buildDetailsItem(
                         Icons.phone_rounded,
                         LK.mobileNoLabel.tr,
-                        member.mobileNumber!.trim(),
-                        onTap: () => SafeLauncher.open(
-                          'tel:${member.mobileNumber!.trim()}',
-                        ),
+                        member.showMobileNumber
+                            ? member.mobileNumber!.trim()
+                            : 'xxxxxxxxxx',
+                        onTap: member.showMobileNumber
+                            ? () => SafeLauncher.open(
+                                'tel:${member.mobileNumber!.trim()}',
+                              )
+                            : null,
                       ),
                     ],
                     if (member.emailAddress != null &&

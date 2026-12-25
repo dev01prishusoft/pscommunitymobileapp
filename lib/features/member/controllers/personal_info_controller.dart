@@ -155,6 +155,8 @@ class PersonalInfoController extends GetxController {
   final sameAsFamilyHeadAddress = false.obs;
   final showDobAndTime = true.obs;
   final showMobileNumber = true.obs;
+  final isDemised = false.obs;
+  final demisedDate = ''.obs;
   final relatedToMemberName = ''.obs;
   final ownLand = false.obs;
   final ownHouse = false.obs;
@@ -178,6 +180,7 @@ class PersonalInfoController extends GetxController {
   late final TextEditingController middleNameEnCtrl;
   late final TextEditingController lastNameEnCtrl;
   late final TextEditingController dobCtrl;
+  late final TextEditingController demisedDateCtrl;
   late final TextEditingController bornPlaceCtrl;
   late final TextEditingController bornPlaceLatCtrl;
   late final TextEditingController bornPlaceLngCtrl;
@@ -200,6 +203,7 @@ class PersonalInfoController extends GetxController {
     middleNameEnCtrl = TextEditingController();
     lastNameEnCtrl = TextEditingController();
     dobCtrl = TextEditingController();
+    demisedDateCtrl = TextEditingController();
     bornPlaceCtrl = TextEditingController();
     bornPlaceLatCtrl = TextEditingController();
     bornPlaceLngCtrl = TextEditingController();
@@ -228,6 +232,9 @@ class PersonalInfoController extends GetxController {
     fetchNativePlaces();
     lastNameEnCtrl.addListener(() => lastNameEn.value = lastNameEnCtrl.text);
     dobCtrl.addListener(_onDobChanged);
+    demisedDateCtrl.addListener(
+      () => demisedDate.value = demisedDateCtrl.text,
+    );
     bornPlaceCtrl.addListener(() => bornPlace.value = bornPlaceCtrl.text);
     bornPlaceLatCtrl.addListener(
       () => bornPlaceLat.value = double.parse(bornPlaceLatCtrl.text),
@@ -246,6 +253,7 @@ class PersonalInfoController extends GetxController {
   void onClose() {
     memberNoCtrl.dispose();
     tobCtrl.dispose();
+    demisedDateCtrl.dispose();
     motherNameCtrl.dispose();
     motherFatherNameCtrl.dispose();
     fatherNameCtrl.dispose();
@@ -317,6 +325,8 @@ class PersonalInfoController extends GetxController {
           m.issameAddressasMyFamilyHeadAddress ?? false;
       showDobAndTime.value = m.showDob ?? true;
       showMobileNumber.value = m.showMobileNumber ?? true;
+      isDemised.value = m.isDemised ?? false;
+      demisedDate.value = formatDob(m.demisedDate).replaceAll('-', '/');
       ownLand.value = m.isOwnLand ?? false;
       ownHouse.value = m.isOwnHouse ?? false;
       twoWheeler.value = m.hasTwoWheeler ?? false;
@@ -343,6 +353,7 @@ class PersonalInfoController extends GetxController {
       middleNameEnCtrl.text = middleNameEn.value;
       lastNameEnCtrl.text = lastNameEn.value;
       dobCtrl.text = dob.value;
+      demisedDateCtrl.text = demisedDate.value;
       bornPlaceCtrl.text = bornPlace.value;
       bornPlaceLat.value = m.bornPlaceLatitude ?? 0.0;
       bornPlaceLng.value = m.bornPlaceLongitude ?? 0.0;

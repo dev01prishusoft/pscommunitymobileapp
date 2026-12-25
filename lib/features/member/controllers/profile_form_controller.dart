@@ -182,6 +182,8 @@ class ProfileFormController extends GetxController with FormStateMixin {
   RxBool get sameAsFamilyHeadAddress => personalInfo.sameAsFamilyHeadAddress;
   RxBool get showDobAndTime => personalInfo.showDobAndTime;
   RxBool get showMobileNumber => personalInfo.showMobileNumber;
+  RxBool get isDemised => personalInfo.isDemised;
+  TextEditingController get demisedDateCtrl => personalInfo.demisedDateCtrl;
   final RxBool isLoadingHeadAddress = false.obs;
   RxString get relatedToMemberName => personalInfo.relatedToMemberName;
   RxBool get ownLand => personalInfo.ownLand;
@@ -374,6 +376,13 @@ class ProfileFormController extends GetxController with FormStateMixin {
         DateTime dt;
         if (d.contains('-') && d.split('-')[0].length == 2) {
           final parts = d.split('-');
+          dt = DateTime(
+            int.parse(parts[2]),
+            int.parse(parts[1]),
+            int.parse(parts[0]),
+          );
+        } else if (d.contains('/') && d.split('/')[0].length == 2) {
+          final parts = d.split('/');
           dt = DateTime(
             int.parse(parts[2]),
             int.parse(parts[1]),
@@ -595,6 +604,14 @@ class ProfileFormController extends GetxController with FormStateMixin {
       'showMobileNumber',
       personalInfo.showMobileNumber.value,
       m.showMobileNumber ?? true,
+    );
+    addIfChanged('IsDemised', personalInfo.isDemised.value, m.isDemised ?? false);
+    addIfChanged(
+      'DemisedDate',
+      personalInfo.isDemised.value
+          ? formatDob(personalInfo.demisedDate.value)
+          : null,
+      formatDob(m.demisedDate),
     );
 
     addIfChanged(
@@ -2706,6 +2723,13 @@ class ProfileFormController extends GetxController with FormStateMixin {
                     int.parse(parts[1]),
                     int.parse(parts[0]),
                   );
+                } else if (d.contains('/') && d.split('/')[0].length == 2) {
+                  final parts = d.split('/');
+                  dt = DateTime(
+                    int.parse(parts[2]),
+                    int.parse(parts[1]),
+                    int.parse(parts[0]),
+                  );
                 } else {
                   dt = DateTime.parse(d);
                 }
@@ -2951,7 +2975,12 @@ class ProfileFormController extends GetxController with FormStateMixin {
             }
 
             formDataMap['IsHead'] = false;
-            formDataMap['IsDemised'] = false;
+            formDataMap['IsDemised'] = personalInfo.isDemised.value;
+            if (personalInfo.isDemised.value &&
+                personalInfo.demisedDate.value.trim().isNotEmpty) {
+              formDataMap['DemisedDate'] =
+                  formatDob(personalInfo.demisedDate.value);
+            }
             formDataMap['IsActive'] = true;
             formDataMap['IsMobileVerified'] = contactInfo.mobileVerified.value;
             formDataMap['IssameAddressasMyFamilyHeadAddress'] =

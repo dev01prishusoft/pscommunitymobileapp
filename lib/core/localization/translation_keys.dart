@@ -980,4 +980,6 @@ class LK {
   static const String showDateOfBirthAndTime = 'showDateOfBirthAndTime';
   static const String showMobileNumber = 'showMobileNumber';
   static const String age = 'event_reg_age_hint';
+  static const String memberIsDemised = 'memberIsDemised';
+  static const String demisedDate = 'demisedDate';
 }

@@ -508,7 +508,10 @@ class FamilyController extends GetxController {
       member.occupationAreaName ?? LK.na;
   String formatMaritalStatus(Member member) =>
       (member.maritalStatusName ?? LK.na).tr;
-  String formatMobileNo(Member member) => member.mobileNo ?? LK.na;
+  String formatMobileNo(Member member) {
+    if (member.showMobileNumber == false) return 'xxxxxxxxxx';
+    return member.mobileNo ?? LK.na;
+  }
   String formatEmergencyContact(Member member) =>
       member.emergencyContactNo ?? LK.na;
   String formatGotra(Member member) => member.gotraName ?? LK.na;
@@ -533,6 +536,7 @@ class FamilyController extends GetxController {
   }
 
   String getFormattedDateOfBirth(Member member) {
+    if (member.showDob == false) return 'xx/xx/xxxx';
     if (member.dateOfBirth == null) return LK.na;
     String dobStr = '';
     try {
@@ -591,6 +595,7 @@ class FamilyController extends GetxController {
   }
 
   String getFormattedBirthTime(Member member) {
+    if (member.showDob == false) return 'xx:xx x';
     if (member.dateOfBirthTime == null || member.dateOfBirthTime!.isEmpty) {
       return LK.na;
     }
@@ -608,5 +613,20 @@ class FamilyController extends GetxController {
       }
     }
     return member.dateOfBirthTime!;
+  }
+
+  String formatDemisedDate(Member member) {
+    final raw = member.demisedDate?.trim();
+    if (raw == null || raw.isEmpty) return LK.na;
+    try {
+      final dt = DateTime.parse(raw);
+      return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
+    } catch (_) {
+      final parts = raw.split('T')[0].split('-');
+      if (parts.length == 3) {
+        return '${parts[2]}/${parts[1]}/${parts[0]}';
+      }
+      return raw;
+    }
   }
 }

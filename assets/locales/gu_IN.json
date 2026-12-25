@@ -632,5 +632,7 @@
   "cropProfilePhoto": "પ્રોફાઇલ ફોટો ક્રોપ કરો",
   "showDateOfBirthAndTime": "જન્મ તારીખ અને સમય બતાવો",
   "showMobileNumber": "મોબાઇલ નંબર બતાવો",
-  "Age": "ઉંમર"
+  "Age": "ઉંમર",
+  "memberIsDemised": "સભ્ય સ્વર્ગવાસી છે",
+  "demisedDate": "સ્વર્ગવાસ તારીખ"
 }

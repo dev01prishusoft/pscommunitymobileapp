@@ -870,6 +870,35 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     ),
                   ),
                 ),
+                AppSpacing.vM,
+                Obx(
+                  () => Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _buildCheckbox(
+                          LK.memberIsDemised.tr,
+                          controller.isDemised,
+                          updateStatus: controller.getUpdateStatus('IsDemised'),
+                        ),
+                      ),
+                      if (controller.isDemised.value) ...[
+                        AppSpacing.hM,
+                        Expanded(
+                          child: AppFormDatePicker(
+                            controller: controller.demisedDateCtrl,
+                            label: LK.demisedDate.tr,
+                            dateFormat: 'dd/MM/yyyy',
+                            lastDate: DateTime.now(),
+                            updateStatus: controller.getUpdateStatus(
+                              'DemisedDate',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

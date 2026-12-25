@@ -402,7 +402,7 @@ class _MemberDetailsSection extends StatelessWidget {
               Icons.phone_outlined,
               LK.mobileNoLabel.tr,
               controller.formatMobileNo(member),
-              onTap: member.mobileNo != null
+              onTap: (member.showMobileNumber != false && member.mobileNo != null)
                   ? () => controller.launchSafeUrl('tel:${member.mobileNo}')
                   : null,
             ),
@@ -507,6 +507,21 @@ class _MemberDetailsSection extends StatelessWidget {
             controller.formatMotherFather(member),
             isExpandable: true,
           ),
+          if (member.isDemised == true) ...[
+            14.verticalSpace,
+            _buildDetailRow(
+              _buildGridItem(
+                Icons.info_outline,
+                LK.Demised.tr,
+                LK.yes.tr,
+              ),
+              _buildGridItem(
+                Icons.calendar_today_outlined,
+                LK.demisedDate.tr,
+                controller.formatDemisedDate(member),
+              ),
+            ),
+          ],
           if (member.isMarriedFemale) ...[
             SizedBox(height: 16.h),
             _buildDetailRow(

@@ -76,6 +76,8 @@ class CommitteeMember {
     this.nativePlace,
     this.mobileNumber,
     this.emailAddress,
+    this.showDob = true,
+    this.showMobileNumber = true,
   });
 
   factory CommitteeMember.fromJson(Map<String, dynamic> json) {
@@ -99,6 +101,10 @@ class CommitteeMember {
       nativePlace: json['nativePlace'] as String?,
       mobileNumber: json['mobileNumber'] as String?,
       emailAddress: json['emailAddress'] as String?,     
+      showDob: (json['showDob'] ?? json['ShowDob']) as bool? ?? true,
+      showMobileNumber:
+          (json['showMobileNumber'] ?? json['ShowMobileNumber']) as bool? ??
+          true,
     );
   }
   final int memberId;
@@ -113,4 +119,6 @@ class CommitteeMember {
   final String? nativePlace;
   final String? mobileNumber;
   final String? emailAddress;
+  final bool showDob;
+  final bool showMobileNumber;
 }
