@@ -289,9 +289,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
           ? member.fullName
           : (samajController.samaj.value?.name ?? LK.samajName.tr);
       final subtitle = member?.mobileNo?.isNotEmpty == true
-          ? (member!.showMobileNumber == false
-                ? 'xxxxxxxxxx'
-                : member.mobileNo!)
+          ? member!.mobileNo!
           : (member?.emailAddress?.isNotEmpty == true
                 ? member!.emailAddress!
                 : (samajController.samaj.value?.name ?? 'Member'));
