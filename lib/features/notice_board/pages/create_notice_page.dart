@@ -961,12 +961,12 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
 
   Widget _buildSizeMenuButton() {
     final selectedLabel = _fontSize == null
-        ? 'Size'
+        ? LK.notice_size.tr
         : (_fontSizeOptions
                   .where((e) => e.size == _fontSize)
                   .firstOrNull
                   ?.label ??
-              'Size');
+              LK.notice_size.tr);
 
     return PopupMenuButton<double?>(
       color: AppColors.white,
@@ -1047,12 +1047,12 @@ class _CreateNoticePageState extends State<CreateNoticePage> {
 
   Widget _buildColorMenuButton() {
     final selectedLabel = _textColor == null
-        ? 'Color'
+        ? LK.notice_color.tr
         : (_colorOptions
                   .where((e) => e.color == _textColor)
                   .firstOrNull
                   ?.label ??
-              'Color');
+              LK.notice_color.tr);
 
     return PopupMenuButton<Color?>(
       color: AppColors.white,

@@ -982,4 +982,6 @@ class LK {
   static const String age = 'event_reg_age_hint';
   static const String memberIsDemised = 'memberIsDemised';
   static const String demisedDate = 'demisedDate';
+  static const String notice_size = 'notice_size';
+  static const String notice_color = 'notice_color';
 }

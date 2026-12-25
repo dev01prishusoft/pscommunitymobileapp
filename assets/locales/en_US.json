@@ -633,5 +633,7 @@
   "showMobileNumber": "Show Mobile Number",
   "Age": "Age",
   "memberIsDemised": "Member is demised",
-  "demisedDate": "Demised Date"
+  "demisedDate": "Demised Date",
+  "notice_size": "Size",
+  "notice_color": "Color"
 }
