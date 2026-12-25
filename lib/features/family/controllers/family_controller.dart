@@ -551,6 +551,45 @@ class FamilyController extends GetxController {
     return dobStr;
   }
 
+  String getCalculatedAge(Member member) {
+    final raw = member.dateOfBirth?.trim();
+    if (raw == null || raw.isEmpty) return LK.na;
+
+    DateTime? dob = DateTime.tryParse(raw);
+    if (dob == null) {
+      final datePart = raw.split('T').first;
+      final dashParts = datePart.split('-');
+      if (dashParts.length == 3) {
+        final y = int.tryParse(dashParts[0]);
+        final m = int.tryParse(dashParts[1]);
+        final d = int.tryParse(dashParts[2]);
+        if (y != null && m != null && d != null) {
+          dob = DateTime(y, m, d);
+        }
+      } else {
+        final slashParts = datePart.split('/');
+        if (slashParts.length == 3) {
+          final d = int.tryParse(slashParts[0]);
+          final m = int.tryParse(slashParts[1]);
+          final y = int.tryParse(slashParts[2]);
+          if (y != null && m != null && d != null) {
+            dob = DateTime(y, m, d);
+          }
+        }
+      }
+    }
+    if (dob == null) return LK.na;
+
+    final now = DateTime.now();
+    int age = now.year - dob.year;
+    if (now.month < dob.month ||
+        (now.month == dob.month && now.day < dob.day)) {
+      age--;
+    }
+    if (age < 0) age = 0;
+    return '$age ${LK.ageYears.tr}';
+  }
+
   String getFormattedBirthTime(Member member) {
     if (member.dateOfBirthTime == null || member.dateOfBirthTime!.isEmpty) {
       return LK.na;

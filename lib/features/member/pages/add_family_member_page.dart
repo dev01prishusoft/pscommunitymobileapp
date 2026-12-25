@@ -663,6 +663,13 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     ),
                   ),
                 ),
+                if (_isEditMode)
+                  Obx(
+                    () => _buildCheckbox(
+                      LK.showDateOfBirthAndTime.tr,
+                      controller.showDobAndTime,
+                    ),
+                  ),
                 Obx(
                   () => AppLocationAutoComplete(
                     prefixIcon: const Icon(Iconsax.location_copy),
@@ -920,6 +927,13 @@ class _AddFamilyMemberPageState extends State<AddFamilyMemberPage> {
                     updateStatus: controller.getUpdateStatus('MobileNo'),
                   ),
                 ),
+                if (_isEditMode)
+                  Obx(
+                    () => _buildCheckbox(
+                      LK.showMobileNumber.tr,
+                      controller.showMobileNumber,
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(

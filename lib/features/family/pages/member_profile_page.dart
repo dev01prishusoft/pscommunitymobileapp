@@ -417,13 +417,19 @@ class _MemberDetailsSection extends StatelessWidget {
                   : null,
             ),
           ),
-          //email
-          _buildGridItem(
-            Icons.mail_outline,
-            LK.email.tr,
-            controller.formatEmail(member),
+          //email and age
+          _buildDetailRow(
+            _buildGridItem(
+              Icons.mail_outline,
+              LK.email.tr,
+              controller.formatEmail(member),
+            ),
+            _buildGridItem(
+              Icons.cake_outlined,
+              LK.age.tr,
+              controller.getCalculatedAge(member),
+            ),
           ),
-          14.verticalSpace,
           //birth date and birth time
           _buildDetailRow(
             _buildGridItem(

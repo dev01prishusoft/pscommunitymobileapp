@@ -628,5 +628,8 @@
   "headAddressReadOnlyNote": "Using family head's address (read-only)",
   "notice_select_future_time": "Please select a future time.",
   "profilePicture": "Profile picture",
-  "cropProfilePhoto": "Crop Profile Photo"
+  "cropProfilePhoto": "Crop Profile Photo",
+  "showDateOfBirthAndTime": "Show Date of Birth and Time",
+  "showMobileNumber": "Show Mobile Number",
+  "Age": "Age"
 }

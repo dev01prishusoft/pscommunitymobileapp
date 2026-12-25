@@ -603,6 +603,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   ),
                 ),
                 Obx(
+                  () => _buildCheckbox(
+                    LK.showDateOfBirthAndTime.tr,
+                    controller.showDobAndTime,
+                  ),
+                ),
+                Obx(
                   () => AppLocationAutoComplete(
                     prefixIcon: Icon(Iconsax.location_copy),
                     controller: controller.bornPlaceCtrl,
@@ -862,6 +868,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     prefixIcon: const Icon(Iconsax.call_copy),
                     maxLength: 10,
                     updateStatus: controller.getUpdateStatus('MobileNo'),
+                  ),
+                ),
+                Obx(
+                  () => _buildCheckbox(
+                    LK.showMobileNumber.tr,
+                    controller.showMobileNumber,
                   ),
                 ),
                 AppSpacing.vM,

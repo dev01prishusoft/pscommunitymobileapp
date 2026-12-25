@@ -180,6 +180,8 @@ class ProfileFormController extends GetxController with FormStateMixin {
   RxString get mothersGotra => personalInfo.mothersGotra;
   RxBool get openToMarriage => personalInfo.openToMarriage;
   RxBool get sameAsFamilyHeadAddress => personalInfo.sameAsFamilyHeadAddress;
+  RxBool get showDobAndTime => personalInfo.showDobAndTime;
+  RxBool get showMobileNumber => personalInfo.showMobileNumber;
   final RxBool isLoadingHeadAddress = false.obs;
   RxString get relatedToMemberName => personalInfo.relatedToMemberName;
   RxBool get ownLand => personalInfo.ownLand;
@@ -583,6 +585,16 @@ class ProfileFormController extends GetxController with FormStateMixin {
       'IssameAddressasMyFamilyHeadAddress',
       personalInfo.sameAsFamilyHeadAddress.value,
       m.issameAddressasMyFamilyHeadAddress ?? false,
+    );
+    addIfChanged(
+      'showDob',
+      personalInfo.showDobAndTime.value,
+      m.showDob ?? true,
+    );
+    addIfChanged(
+      'showMobileNumber',
+      personalInfo.showMobileNumber.value,
+      m.showMobileNumber ?? true,
     );
 
     addIfChanged(
@@ -2944,6 +2956,9 @@ class ProfileFormController extends GetxController with FormStateMixin {
             formDataMap['IsMobileVerified'] = contactInfo.mobileVerified.value;
             formDataMap['IssameAddressasMyFamilyHeadAddress'] =
                 personalInfo.sameAsFamilyHeadAddress.value;
+            formDataMap['showDob'] = personalInfo.showDobAndTime.value;
+            formDataMap['showMobileNumber'] =
+                personalInfo.showMobileNumber.value;
             personalInfo.memberNoCtrl.text = generateMemberNo();
             formDataMap['MemberNo'] = personalInfo.memberNoCtrl.text;
 

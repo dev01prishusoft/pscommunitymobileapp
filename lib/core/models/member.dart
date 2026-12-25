@@ -107,6 +107,8 @@ class Member {
     this.approveStatus,
     this.rejectedReasonCommentByAdmin,
     this.headMemberId,
+    this.showDob,
+    this.showMobileNumber,
   });
 
   factory Member.fromJson(Map<String, dynamic> json) {
@@ -290,6 +292,9 @@ class Member {
           getString('rejectionReason') ??
           getString('rejectReason'),
       headMemberId: json['headMemberId'] as int?,
+      showDob: (json['showDob'] ?? json['ShowDob']) as bool?,
+      showMobileNumber:
+          (json['showMobileNumber'] ?? json['ShowMobileNumber']) as bool?,
     );
   }
   final dynamic age;
@@ -396,6 +401,8 @@ class Member {
   final String? signName;
   final bool? issameAddressasMyFamilyHeadAddress;
   final int? headMemberId;
+  final bool? showDob;
+  final bool? showMobileNumber;
 
   String get fullNameEnglish {
     final parts = [firstNameEnglish, middleNameEnglish, lastNameEnglish]
@@ -520,6 +527,8 @@ class Member {
       'areaId': areaId,
       'rejectedReasonCommentByAdmin': rejectedReasonCommentByAdmin,
       'headMemberId': headMemberId,
+      'showDob': showDob,
+      'showMobileNumber': showMobileNumber,
     };
   }
 }

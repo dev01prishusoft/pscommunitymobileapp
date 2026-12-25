@@ -977,4 +977,7 @@ class LK {
   static const String notice_select_future_time = 'notice_select_future_time';
   static const String profilePicture = 'profilePicture';
   static const String cropProfilePhoto = 'cropProfilePhoto';
+  static const String showDateOfBirthAndTime = 'showDateOfBirthAndTime';
+  static const String showMobileNumber = 'showMobileNumber';
+  static const String age = 'event_reg_age_hint';
 }
