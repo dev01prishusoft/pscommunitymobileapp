@@ -517,6 +517,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     title: LK.advertisements.tr,
                     onTap: () => Get.toNamed<void>(AppRouter.advertisementList),
                   ),
+                  _SettingsTile(
+                    icon: Iconsax.calendar_tick_copy,
+                    title: LK.wadiBooking.tr,
+                    onTap: () => Get.toNamed<void>(AppRouter.wadiBooking),
+                  ),
                   if (isSamajAdmin && hasDailyNotificationPermission)
                     _SettingsTile(
                       icon: Iconsax.clipboard_text_copy,
