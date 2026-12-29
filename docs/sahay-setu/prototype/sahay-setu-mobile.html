@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sahay Setu – Mobile App Prototype &amp; Developer Handoff</title>
+<style>
+:root{--p:#042563;--p2:#0d85dc;--soft:#ebeef5;--softline:#e1e5ec;--bg:#f7f8fc;--ink:#1e293b;--mut:#64748b;--line:#e5e7eb;--green:#1e8e3e;--red:#c62828;--amber:#b25f0b}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",Roboto,"Noto Sans Gujarati","Nirmala UI",system-ui,sans-serif;background:#eceff4;color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* shell */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.top h1{font-size:16px;color:var(--p)}
+.top .sp{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 13px;color:var(--mut);font-weight:600;font-size:13px}
+.seg button.on{background:var(--p);color:#fff}
+.tb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600}
+.work{display:grid;grid-template-columns:230px 380px minmax(300px,460px);gap:24px;justify-content:center;padding:20px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.idx{padding:10px;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.idx h4{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin:10px 8px 4px}
+.idx button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:7px;font-size:13px}
+.idx button:hover{background:#f3f5f9}
+.idx button.on{background:var(--soft);color:var(--p);font-weight:700}
+.idx code{color:var(--mut);font-size:11px;min-width:28px;padding-top:2px}
+.notes{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.notes h2{font-size:18px;color:var(--p)}
+.notes h3{font-size:13px;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+.notes ul,.guide ul,.guide ol{margin:0;padding-left:20px}
+.notes li,.guide li{margin:5px 0}
+.kid{display:inline-block;font:600 11px Consolas,monospace;background:var(--soft);color:var(--p);padding:2px 7px;border-radius:5px;margin-bottom:6px}
+code{font-family:Consolas,monospace;font-size:12.5px}
+.notes code,.guide td code,.guide li code{background:#f1f4f8;padding:1px 5px;border-radius:4px}
+.gallery{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px}
+.gitem{width:290px}
+.gitem h3{font-size:14px;margin:0 0 8px}
+.gframe{width:290px;height:608px;overflow:hidden;cursor:pointer;position:relative}
+.gframe .phone{transform:scale(.763);transform-origin:0 0;pointer-events:none}
+.guide{max-width:1000px;margin:20px auto;padding:28px 32px}
+.guide h2{font-size:18px;color:var(--p);margin:28px 0 10px}
+.guide h2:first-child{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f5f7fb}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #0002}
+@media(max-width:1180px){.work{grid-template-columns:220px 380px}.notes{grid-column:1/-1;position:static;max-height:none}}
+@media(max-width:700px){.work{grid-template-columns:minmax(0,1fr);padding:10px}.idx{position:static;max-height:200px}.phone{width:100%!important}.top{position:static}.guide{padding:16px;overflow:auto}}
+@media print{.top,.idx{display:none}body{background:#fff}.gitem{break-inside:avoid}}
+
+/* phone */
+.phone{width:380px;height:796px;background:var(--bg);border:8px solid #111827;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 18px 50px #0f172a2e;font-size:14px}
+.sb{height:26px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11.5px;font-weight:600;background:#fff}
+.ab{flex:none;min-height:56px;background:#fff;display:flex;align-items:center;gap:6px;padding:4px 10px;border-bottom:1px solid var(--line)}
+.ab h2{flex:1;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+.ab h2 small{display:block;font-size:11.5px;font-weight:500;color:var(--mut)}
+.ib{width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;position:relative;color:var(--ink);flex:none}
+.ib:hover{background:#f1f5f9}
+.cnt{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--green);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;box-sizing:content-box;line-height:1}
+.cnt{min-width:14px;height:14px}
+.logo{width:36px;height:36px;border-radius:50%;background:#fff3e0;border:1px solid #f3d9b5;color:#c2410c;display:grid;place-items:center;font-weight:800;margin-left:4px;flex:none}
+.lang{border:1.2px solid #04256359;color:var(--p);border-radius:12px;padding:6px 10px;font-size:12px;font-weight:700}
+.body{flex:1;overflow-y:auto;padding:14px;scrollbar-width:none}
+.body.flush{padding:0}
+.foot{flex:none;background:#fff;border-top:1px solid var(--line);padding:10px 14px}
+.nav{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px 10px}
+.nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#94a3b8;position:relative;padding:4px 0}
+.nav button.on{color:var(--p)}
+.nav .cnt{left:calc(50% + 4px);right:auto;top:-2px}
+
+.qa-t{font-size:16px;font-weight:700;margin:8px 2px 18px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 2px}
+.qa button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;font-size:11.5px;font-weight:600;line-height:1.2}
+.tile{width:52px;height:52px;border-radius:16px;background:#04256314;border:1px solid #0425631f;color:var(--p);display:grid;place-items:center;position:relative}
+.tile svg.i{width:22px;height:22px}
+.tile .cnt{top:-7px;right:-8px;min-width:16px;height:16px}
+
+.hero{background:linear-gradient(120deg,var(--p),#0b4a9a);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.hero h3{font-size:17px}
+.hero p{font-size:12.5px;opacity:.85;margin:4px 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cbd5e1;background:#fff;color:var(--p);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13.5px;min-height:40px}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.wht{border-color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.del{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dng{color:var(--red);border-color:#f0c4c4}
+.btn.sm{min-height:32px;padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.lnk{border:0;background:none;color:var(--p2);font-weight:600;font-size:12.5px;padding:4px 0}
+.lnk.dng{color:var(--red)}
+.row{display:flex;align-items:center;gap:8px}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:12px}
+
+.tabs{display:flex;background:#e9edf4;border-radius:10px;padding:3px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:none;padding:7px 2px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.tabs button.on{background:#fff;color:var(--p);box-shadow:0 1px 3px #0002}
+.srch{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;height:42px;color:var(--mut)}
+.srch input{border:0;outline:0;flex:1;min-width:0;color:var(--ink);background:none}
+.fbtn{width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;display:grid;place-items:center;position:relative;color:var(--p)}
+.fbtn .cnt{background:var(--p);top:-6px;right:-6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:600;color:#475569}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.card.tap{cursor:pointer}
+.card.tap:hover{border-color:#b6c2d9}
+.card h3{font-size:15.5px;margin:8px 0 4px;line-height:1.3;overflow-wrap:anywhere}
+.ex{color:#475569;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.full-t{white-space:pre-wrap;overflow-wrap:anywhere;color:#334155}
+.b{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#f1f5f9;color:#475569;white-space:nowrap}
+.b.Open{background:#e6f4ea;color:#17703a}
+.b.InProgress{background:#e3f0fc;color:#0a66b0}
+.b.Resolved{background:#ede9fe;color:#5b3fb5}
+.b.Pending{background:#fff1dc;color:#9a5200}
+.b.Rejected,.b.Deleted,.b.Hidden{background:#fdecec;color:#b42318}
+.cf{display:flex;align-items:center;gap:8px;border-top:1px solid #f0f2f5;margin-top:10px;padding-top:10px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--p);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.who{border:0;background:none;padding:0;text-align:left;display:flex;align-items:center;gap:8px;min-width:0}
+.who b{display:block;font-size:13px}
+.rc{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:12.5px;font-weight:600}
+.rc svg.i{width:16px;height:16px}
+
+.f{display:block;margin-bottom:14px}
+.f>span{display:flex;justify-content:space-between;font-weight:600;font-size:13px;margin-bottom:5px}
+.f em{color:var(--red);font-style:normal}
+.f small{font-weight:400;color:var(--mut)}
+.in{width:100%;border:1px solid #cfd6e0;border-radius:10px;padding:10px 12px;background:#fff;outline:0}
+.in:focus{border-color:var(--p);box-shadow:0 0 0 3px #0425631a}
+.in.err{border-color:var(--red)}
+textarea.in{resize:none;min-height:110px}
+.errt{color:var(--red);font-size:12px;margin-top:4px}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pg button{border:1.5px solid #cfd6e0;background:#fff;border-radius:10px;padding:9px 0;font-weight:700;font-size:12.5px}
+.note{background:#eef4fc;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#24456f;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note.warn{background:#fff5e3;color:#7c4a03}
+.note.bad{background:#fdeeee;color:#8f1d1d}
+.note.good{background:#e8f5ec;color:#17602f}
+.sec{font-size:15px;font-weight:700;margin:18px 0 8px}
+.rep{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.rep.kid2{margin-left:26px;background:#fbfcfe}
+.rep .av{width:28px;height:28px;font-size:11px}
+.rep p{margin:6px 0 2px;font-size:13.5px}
+.comp{display:flex;gap:8px;align-items:flex-end}
+.comp textarea{min-height:42px;height:42px;border-radius:20px;padding:10px 14px}
+.send{width:42px;height:42px;border-radius:50%;border:0;background:var(--p);color:#fff;display:grid;place-items:center;flex:none}
+.rto{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:6px}
+.rto .lnk{padding:0}
+
+.nt{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:13px 14px}
+.nt.new{background:#f1f9f3}
+.nt .ni{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--p);display:grid;place-items:center;flex:none}
+.nt .ni.bad{background:#fdecec;color:var(--red)}
+.nt .ni.good{background:#e6f4ea;color:var(--green)}
+.nt p{font-size:13px;color:#475569;margin:2px 0;overflow-wrap:anywhere}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);margin-top:6px;flex:none}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f2f5;cursor:pointer}
+.opt:last-child{border:0}
+.opt input{width:18px;height:18px;accent-color:var(--p);margin:0;flex:none}
+
+.ov{position:absolute;inset:0;background:#0f172a80;display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;max-height:86%;overflow:auto;border-radius:20px 20px 0 0;padding:10px 16px 18px}
+.grab{width:40px;height:4px;border-radius:2px;background:#d1d5db;margin:0 auto 12px}
+.sheet h3{font-size:17px;margin-bottom:4px}
+.sheet .lbl{font-weight:700;font-size:13px;margin:14px 0 6px}
+.sheet .chips{flex-wrap:wrap;padding:0}
+.mi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 4px;font-weight:600;text-align:left;border-bottom:1px solid #f0f2f5}
+.mi.dng{color:var(--red)}
+.empty{text-align:center;padding:70px 24px;color:var(--mut)}
+.empty .ei{width:72px;height:72px;border-radius:50%;background:var(--soft);color:var(--p);display:grid;place-items:center;margin:0 auto 14px}
+.empty .ei svg.i{width:32px;height:32px}
+.empty h3{color:var(--ink);font-size:16px;margin-bottom:6px}
+.empty .btn{margin-top:16px}
+.sk{background:linear-gradient(90deg,#e8ecf2 25%,#f4f6f9 50%,#e8ecf2 75%);background-size:200% 100%;animation:sh 1.3s infinite;border-radius:8px;height:14px;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#1e293b;color:#fff;padding:11px 14px;border-radius:10px;font-size:13px;z-index:9}
+.adm{border:1.5px dashed #94a3c4;background:#f8faff}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>સહાય સેતુ · Sahay Setu — Mobile Prototype</h1>
+  <div class="seg" id="modes"></div>
+  <div class="sp"></div>
+  <div class="seg" id="roles"></div>
+  <button class="tb" onclick="resetAll()">Reset demo</button>
+</div>
+<div id="root"></div>
+
+<script>
+const ICONS={
+back:'M19 12H5M12 19l-7-7 7-7',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
+search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',filter:'M4 6h16M7 12h10M10 18h4',plus:'M12 5v14M5 12h14',
+chat:'M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z',more:'M12 4.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6zM12 11.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6zM12 18.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',
+home:'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+brief:'M3 7h18v13H3zM8 7V4h8v3M3 13h18',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z',
+wallet:'M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M16 14h.01',cal:'M3 5h18v16H3zM16 3v4M8 3v4M3 10h18',
+book:'M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z',info:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',
+share:'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+phone:'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z',
+help:'M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11zM12 10v6M9 13h6',
+gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+check:'M20 6L9 17l-5-5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
+play:'M6 4l14 8-14 8z',x:'M18 6L6 18M6 6l12 12',redo:'M1 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L1 10',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+alert:'M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
+wifi:'M1 1l22 22M16.7 11.1A11 11 0 0 1 19 12.6M5 12.6a11 11 0 0 1 5.2-2.4M10.7 5.1A16 16 0 0 1 22.6 9M1.4 9a16 16 0 0 1 4.4-2.7M8.5 16.1a6 6 0 0 1 7 0M12 20h.01',
+lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',eye:'M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M1 1l22 22',
+mega:'M3 11v2a1 1 0 0 0 1 1h3l6 5V5L7 10H4a1 1 0 0 0-1 1zM17 8a5 5 0 0 1 0 8'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const CATS=['Medical & Health','Jobs & Career','Education','Business & Professional','Accommodation','Travel & Transportation','Social Support','Legal & Government','Lost & Found','Financial Assistance','General Help'].map((n,i)=>({id:'C'+(i+1),n,appr:i===9}));
+const PRIS=[{id:'LOW',n:'Low',c:'#63748b',r:1,h:'Can wait a few weeks.'},{id:'NORMAL',n:'Normal',c:'#2563a6',r:2,h:'Help needed in the usual course.'},{id:'HIGH',n:'High',c:'#b25f0b',r:3,h:'Help needed soon.'},{id:'URGENT',n:'Urgent',c:'#b4232c',r:4,h:'Help needed right away. In an emergency, call emergency services first.'}];
+const CLOSE=[['Help successfully received','Resolved'],['Information received','Resolved'],['Found a solution outside the app','Resolved'],['Help no longer required','Closed'],['Created by mistake','Closed'],['Duplicate request','Closed'],['No suitable response received','Closed'],['Other','Both',1]];
+const PEOPLE={me:'Rajesh Panchal',s:'Suresh Panchal',m:'Meena Panchal',k:'Kiran Joshi',adm:'Hetal Shah'};
+const cat=id=>CATS.find(c=>c.id===id), pri=id=>PRIS.find(p=>p.id===id);
+const LIM={title:150,desc:5000,resp:2000,reason:500};
+
+function seed(){
+  let t=100;
+  const R=(id,o,c,p,title,desc,ago,x={})=>({id,o,c,p,title,desc,ago,t:t--,st:'Open',mod:'Published',res:[],...x});
+  const S=(id,o,body,ago,parent=null)=>({id,o,body,ago,parent});
+  return {
+  reqs:[
+    R(1,'m','C1','URGENT','Need blood bank information','Please share contact details of a licensed blood bank near Civil Hospital, Ahmedabad. We need O+ blood by tomorrow morning.','20 min ago'),
+    R(2,'me','C3','NORMAL','Guidance for engineering admission','My daughter has completed 12th Science. Can someone guide us through college admission and counselling?','2 hr ago',{res:[S(11,'s','Happy to guide you. My son went through the admission process last year.','1 hr ago'),S(12,'me','Thank you! Which documents should we keep ready?','45 min ago',11)]}),
+    R(3,'s','C4','HIGH','Looking for an interior designer','Planning to renovate my office in Surat. Is anyone from our Samaj working in interior design?','5 hr ago',{st:'In Progress',res:[S(13,'me','I know a designer from our Samaj. I will share the contact this evening.','3 hr ago'),S(15,'s','That would be great, thank you.','2 hr ago',13)]}),
+    R(4,'k','C6','LOW','Shared cab to Vadodara on Sunday','Leaving Ahmedabad at 7 AM on Sunday. Two seats available for anyone travelling the same way.','Yesterday'),
+    R(5,'me','C10','HIGH','Support for medical treatment','My father needs surgery next month. Looking for guidance on Samaj support schemes.','Yesterday',{mod:'Pending Approval'}),
+    R(6,'me','C2','NORMAL','Job opening for a fresher accountant','Looking for an entry-level accounts job in Rajkot.','3 days ago',{st:'Resolved',why:'Help successfully received',res:[S(14,'k','Our firm has an opening. Please send your resume.','3 days ago')]}),
+    R(7,'me','C10','NORMAL','Help with shop rent','Need help paying shop rent for this month.','7 days ago',{mod:'Rejected',note:'Please contact the committee office directly with the required details.'}),
+    R(8,'k','C10','HIGH','School fees support','Looking for support with school fees for two children this term.','1 day ago',{mod:'Pending Approval'}),
+    R(9,'me','C11','LOW','Selling old furniture','Sofa and dining table available.','6 days ago',{mod:'Deleted',note:'Sahay Setu is for community help only. Buying and selling posts are not allowed.',delAt:'5 days ago'}),
+  ],
+  notes:[
+    {id:1,to:'me',r:2,ic:'chat',title:'New response',body:'Suresh Panchal responded to Guidance for engineering admission',ago:'1 hr ago'},
+    {id:2,to:'me',r:4,ic:'help',title:'New help request',body:'Kiran Joshi posted: Shared cab to Vadodara on Sunday',ago:'Yesterday'},
+    {id:3,to:'me',r:9,ic:'trash',k:'bad',title:'Request deleted',body:'Your request "Selling old furniture" was deleted by the Samaj admin. Reason: Sahay Setu is for community help only. Buying and selling posts are not allowed.',ago:'5 days ago'},
+    {id:4,to:'me',r:7,ic:'x',k:'bad',title:'Request rejected',body:'Help with shop rent was rejected',ago:'6 days ago',read:1},
+    {id:5,to:'adm',r:8,ic:'shield',title:'Request pending approval',body:'Review restricted request: School fees support',ago:'1 day ago'},
+    {id:6,to:'adm',r:1,ic:'alert',k:'bad',title:'Urgent request',body:'Verify: Need blood bank information',ago:'20 min ago'},
+  ],
+  prefs:{freq:'Relevant requests',cats:[]},nid:100};
+}
+const freshF=()=>({q:'',c:'',p:'',st:'',sort:'Latest'});
+const freshUI=(role='me')=>({role,stack:[{s:'home'}],tab:'all',atab:'Pending',f:freshF(),sheet:null,replyTo:null,draft:'',form:null,toast:''});
+let D=seed(),U=freshUI(),mode='play',pick='S01';
+
+const cur=()=>U.stack[U.stack.length-1];
+const isAdm=()=>U.role==='adm';
+const R=id=>D.reqs.find(r=>r.id===id);
+const live=r=>r.mod==='Published';
+const active=r=>live(r)&&['Open','In Progress'].includes(r.st);
+const count=r=>r.res.filter(x=>!x.del&&!x.hid).length;
+const myNotes=()=>D.notes.filter(n=>n.to===U.role);
+const unread=()=>myNotes().filter(n=>!n.read).length;
+const pending=()=>D.reqs.filter(r=>r.mod==='Pending Approval');
+const canSee=r=>r&&r.mod!=='Deleted'&&(live(r)||r.o===U.role||isAdm());
+
+/* ---------- actions ---------- */
+function go(s,id){U.stack.push({s,id});U.sheet=null;U.replyTo=null;U.draft='';draw(true)}
+function back(){if(U.stack.length>1)U.stack.pop();U.sheet=null;U.replyTo=null;U.draft='';draw(true)}
+function root(s){U.stack=[{s:'home'},{s}];U.sheet=null;draw(true)}
+function set(k,v){U[k]=v;draw()}
+function sheet(o){U.sheet=o;draw()}
+function toast(t){U.toast=t;draw();clearTimeout(window._t);window._t=setTimeout(()=>{U.toast='';const e=document.querySelector('.work .toast');e&&e.remove()},2600)}
+function notify(to,r,title,body,icn='bell',k=''){if(to!==U.role)D.notes.unshift({id:D.nid++,to,r:r.id,ic:icn,k,title,body,ago:'Just now'})}
+
+function openForm(id){const r=R(id);U.form=r?{id,c:r.c,title:r.title,desc:r.desc,p:r.p,e:{}}:{c:'',title:'',desc:'',p:'NORMAL',e:{}};go('form',id)}
+function saveForm(){
+  const f=U.form,e={};f.title=f.title.trim();f.desc=f.desc.trim();
+  if(!f.c)e.c='Select a category';if(!f.title)e.title='Enter a title';if(!f.desc)e.desc='Enter a description';
+  f.e=e;if(Object.keys(e).length)return draw(true);
+  const appr=cat(f.c).appr;let r=R(f.id);
+  if(r){Object.assign(r,{c:f.c,title:f.title,desc:f.desc,p:f.p,ver:0,bc:0});r.mod=appr?'Pending Approval':'Published';U.stack.pop()}
+  else{r={id:D.nid++,o:U.role,c:f.c,p:f.p,title:f.title,desc:f.desc,ago:'Just now',t:D.nid,st:'Open',mod:appr?'Pending Approval':'Published',res:[]};D.reqs.unshift(r);U.stack[U.stack.length-1]={s:'detail',id:r.id};
+    if(appr)notify('adm',r,'Request pending approval','Review restricted request: '+r.title,'shield');
+    else if(f.p==='NORMAL'||f.p==='HIGH')notify('adm',r,'New help request',PEOPLE[U.role]+' posted: '+r.title,'help')}
+  draw(true);toast(appr?'Sent to the Samaj admin for approval':f.id?'Changes saved':'Your request is published');
+}
+function sendResp(){const r=R(cur().id),b=U.draft.trim();if(!b)return;r.res.push({id:D.nid++,o:U.role,body:b,ago:'Just now',parent:U.replyTo});notify(r.o,r,'New response',PEOPLE[U.role]+' responded to '+r.title,'chat');U.draft='';U.replyTo=null;draw();const el=document.querySelector('.work .body');el.scrollTop=el.scrollHeight}
+function setStatus(st,why='',wn=''){const r=R(cur().id);Object.assign(r,{st,why,wn});U.sheet=null;U.replyTo=null;toast(st==='Open'?'Request reopened':'Request marked '+st.toLowerCase())}
+function confirmClose(){const s=U.sheet,c=CLOSE.find(x=>x[0]===s.why);if(c&&c[2]&&!(s.txt||'').trim()){s.err='Please add an explanation';return draw()}setStatus(s.st,s.why||'',(s.txt||'').trim())}
+function delOwn(){R(cur().id).mod='Deleted';back();toast('Request deleted')}
+function saveResp(){const s=U.sheet,x=R(cur().id).res.find(y=>y.id===s.id);if(!(s.txt||'').trim()){s.err='Response cannot be empty';return draw()}x.body=s.txt.trim();U.sheet=null;toast('Response updated')}
+function delResp(){R(cur().id).res.find(y=>y.id===U.sheet.id).del=1;U.sheet=null;toast('Response deleted')}
+const ADM={
+  approve:{t:'Approve request',b:'Approve & publish',cls:'ok',run:r=>{r.mod='Published';notify(r.o,r,'Request approved',r.title+' was approved','check','good')}},
+  reject:{t:'Reject request',b:'Reject',cls:'del',run:(r,n)=>{r.mod='Rejected';r.note=n;notify(r.o,r,'Request rejected',r.title+' was rejected','x','bad')}},
+  hide:{t:'Hide request',b:'Hide',cls:'pri',run:(r,n)=>{r.mod='Hidden';r.note=n;notify(r.o,r,'Request hidden',r.title+' was hidden','eye','bad')}},
+  restore:{t:'Restore request',b:'Restore',cls:'pri',run:r=>{r.mod='Published';r.note=''}},
+  verify:{t:'Verify urgency',b:'Mark verified',cls:'pri',run:r=>{r.ver=1}},
+  del:{t:'Delete request',b:'Delete & notify',cls:'del',hint:'The request is removed for all members. The owner gets a notification with this reason.',run:(r,n)=>{r.mod='Deleted';r.note=n;r.delAt='Just now';notify(r.o,r,'Request deleted',`Your request "${r.title}" was deleted by the Samaj admin. Reason: ${n}`,'trash','bad')}},
+  hideR:{t:'Hide response',b:'Hide',cls:'pri',run:(r,n,s)=>{r.res.find(y=>y.id===s.id).hid=1}}
+};
+function admRun(){const s=U.sheet,n=(s.txt||'').trim();if(!n){s.err='A reason is required';return draw()}const r=R(cur().id);ADM[s.a].run(r,n,s);U.sheet=null;if(s.a==='del')back();toast(s.a==='del'?'Request deleted and owner notified':'Done')}
+function broadcast(){const r=R(cur().id);r.bc=1;notify('me',r,'Urgent community request',r.title,'mega','bad');U.sheet=null;toast('Broadcast sent to members')}
+function openNote(id){const n=D.notes.find(x=>x.id===id);n.read=1;go('detail',n.r)}
+
+/* ---------- components ---------- */
+const ini=o=>PEOPLE[o].split(' ').map(w=>w[0]).join('');
+const who=(o,sub)=>`<button class="who" onclick="event.stopPropagation();toast('Opens the existing member profile of ${PEOPLE[o]}')"><span class="av">${ini(o)}</span><span><b>${PEOPLE[o]}${o===U.role?' (You)':''}</b><span class="mut">${sub}</span></span></button>`;
+const pb=id=>{const p=pri(id);return `<span class="b" style="color:${p.c};background:${p.c}18">${p.n}</span>`};
+const sb=r=>{const v=live(r)?r.st:r.mod;return `<span class="b ${v.replace(' ','')}">${v}</span>`};
+const badges=r=>`<div class="row wrap" style="gap:6px"><span class="b">${E(cat(r.c).n)}</span>${pb(r.p)}${sb(r)}${r.ver?'<span class="b Open">Verified</span>':''}</div>`;
+const card=r=>`<div class="card tap" role="button" tabindex="0" onclick="go('detail',${r.id})">${badges(r)}<h3>${E(r.title)}</h3><p class="ex">${E(r.desc)}</p><div class="cf"><div class="grow">${who(r.o,r.ago)}</div><span class="rc">${ic('chat')}${count(r)}</span></div></div>`;
+const bar=(t,right='',sub='')=>`<div class="ab"><button class="ib" aria-label="Back" onclick="back()">${ic('back')}</button><h2>${t}${sub?`<small>${sub}</small>`:''}</h2>${right}</div>`;
+const cnt=n=>n?`<span class="cnt">${n>9?'9+':n}</span>`:'';
+const empty=(i,t,d,btn='')=>`<div class="empty"><div class="ei">${ic(i)}</div><h3>${t}</h3><p>${d}</p>${btn}</div>`;
+const nav=on=>`<div class="nav">${[['feed','help','Help Feed'],...(isAdm()?[['manage','shield','Manage',pending().length]]:[]),['notes','bell','Alerts',unread()],['prefs','gear','Preferences']].map(([s,i,l,n])=>`<button class="${on===s?'on':''}" onclick="root('${s}')">${ic(i)}${cnt(n)}${l}</button>`).join('')}</div>`;
+const field=(l,inner,err,ctr='')=>`<label class="f"><span><b style="font-weight:600">${l}</b><small>${ctr}</small></span>${inner}${err?`<div class="errt">${err}</div>`:''}</label>`;
+
+/* ---------- screens ---------- */
+const V={};
+V.home=()=>({h:`<div class="ab"><div class="logo">P</div><h2>Panchal Samaj</h2><button class="ib" style="color:var(--p)" aria-label="Notifications" onclick="toast('Existing app notifications')">${ic('bell')}</button><span class="lang">EN ▾</span></div>`,
+ b:`<div class="qa-t">Quick Access</div><div class="qa">${[['users','Family'],['search','Find Member'],['brief','Occupation Directory'],['heart','Marital'],['users','Committee'],['wallet','Payments'],['cal','Events'],['book','Library'],['info','Samaj Profile'],['share','Share App'],['phone','Customer Support']].map(([i,l])=>`<button onclick="toast('Existing ${l} screen')"><span class="tile">${ic(i)}</span>${l}</button>`).join('')}<button onclick="root('feed')"><span class="tile">${ic('help')}${cnt(unread())}</span>Sahay Setu</button></div>`,
+ f:`<div class="nav">${[['home','Home'],['users','My Member List'],['cal','Events'],['gear','Setting']].map(([i,l],k)=>`<button class="${k?'':'on'}">${ic(i)}${l}</button>`).join('')}</div>`});
+
+function list(){const f=U.f,q=f.q.toLowerCase();return D.reqs.filter(r=>r.mod!=='Deleted'&&(U.tab==='all'?live(r):U.tab==='mine'?r.o===U.role:live(r)&&r.res.some(x=>x.o===U.role&&!x.del&&!x.hid))&&(!q||(r.title+' '+r.desc+' '+PEOPLE[r.o]).toLowerCase().includes(q))&&(!f.c||r.c===f.c)&&(!f.p||r.p===f.p)&&(!f.st||r.st===f.st)).sort((a,b)=>f.sort==='Oldest'?a.t-b.t:f.sort==='Priority'?pri(b.p).r-pri(a.p).r||b.t-a.t:b.t-a.t)}
+function listHTML(){const l=list(),filtered=U.f.q||fcount();
+  if(l.length)return `<p class="mut" style="margin-top:10px">${l.length} request${l.length>1?'s':''} · ${U.f.sort}</p>`+l.map(card).join('');
+  if(filtered)return empty('search','No matching requests','Try a different search or clear the filters.',`<button class="btn" onclick="U.f=freshF();draw()">Clear filters</button>`);
+  return U.tab==='resp'?empty('chat','No responses yet','Requests you respond to will appear here.'):empty('help','No requests yet','Be the first to ask your Samaj for help.',`<button class="btn pri" onclick="openForm()">Raise a request</button>`)}
+const fcount=()=>['c','p','st'].filter(k=>U.f[k]).length+(U.f.sort!=='Latest'?1:0);
+const feedBar=()=>bar('Sahay Setu','','સહાય સેતુ · Community Help');
+V.feed=()=>({h:feedBar(),b:`<div class="hero"><h3>Need help from your Samaj?</h3><p>Ask for guidance or support someone in your community.</p><button class="btn wht full" onclick="openForm()">${ic('plus')}Raise a help request</button></div>
+<div class="tabs">${[['all','All Requests'],['mine','My Requests'],['resp','My Responses']].map(([k,l])=>`<button class="${U.tab===k?'on':''}" onclick="set('tab','${k}')">${l}</button>`).join('')}</div>
+<div class="row"><div class="srch grow">${ic('search')}<input placeholder="Search requests or members" aria-label="Search" value="${E(U.f.q)}" oninput="U.f.q=this.value;document.querySelector('.work .list').innerHTML=listHTML()"></div><button class="fbtn" aria-label="Filters" onclick="sheet({t:'filter',f:{...U.f}})">${ic('filter')}${cnt(fcount())}</button></div>
+<div class="list">${listHTML()}</div>`,f:nav('feed')});
+
+V.form=()=>{const f=U.form,c=cat(f.c),p=pri(f.p);return{h:bar(f.id?'Edit request':'Raise a help request'),b:`
+${field('Category <em>*</em>',`<select class="in ${f.e.c?'err':''}" onchange="U.form.c=this.value;delete U.form.e.c;draw()"><option value="">Select category</option>${CATS.map(x=>`<option value="${x.id}" ${x.id===f.c?'selected':''}>${E(x.n)}</option>`).join('')}</select>`,f.e.c)}
+${field('Title <em>*</em>',`<input class="in ${f.e.title?'err':''}" maxlength="${LIM.title}" placeholder="What do you need help with?" value="${E(f.title)}" oninput="U.form.title=this.value;this.previousElementSibling.lastChild.textContent=this.value.length+'/${LIM.title}'">`,f.e.title,f.title.length+'/'+LIM.title)}
+${field('Description <em>*</em>',`<textarea class="in ${f.e.desc?'err':''}" style="height:140px" maxlength="${LIM.desc}" placeholder="Explain the help you need. Add place or timing here if relevant." oninput="U.form.desc=this.value;this.previousElementSibling.lastChild.textContent=this.value.length+'/${LIM.desc}'">${E(f.desc)}</textarea>`,f.e.desc,f.desc.length+'/'+LIM.desc)}
+<div class="f"><span><b style="font-weight:600">Priority <em>*</em></b></span><div class="pg">${PRIS.map(x=>`<button style="color:${x.c};${x.id===f.p?`border-color:${x.c};background:${x.c}18`:''}" onclick="U.form.p='${x.id}';draw()">${x.n}</button>`).join('')}</div><p class="mut" style="margin-top:6px">${p.h}</p></div>
+${c&&c.appr?'<div class="note warn"><b>Needs approval.</b> The Samaj admin will review this request before other members can see it.</div>':'<div class="note">Your name and this request will be visible to all members of your Samaj. Do not share sensitive personal details.</div>'}`,
+f:`<div class="foot"><button class="btn pri full" onclick="saveForm()">${c&&c.appr?'Submit for approval':f.id?'Save changes':'Publish request'}</button></div>`}};
+
+V.detail=()=>{const r=R(cur().id);
+  if(r&&r.mod==='Deleted'&&r.note&&r.o===U.role)return{h:bar('Request deleted'),b:`<div class="empty" style="padding:40px 10px 10px"><div class="ei" style="background:#fdecec;color:var(--red)">${ic('trash')}</div><h3>${E(r.title)}</h3><p>The Samaj admin deleted this request · ${r.delAt}</p></div><div class="note bad"><b>Reason</b>\n${E(r.note)}</div><p class="mut" style="text-align:center">This request is no longer visible to members.</p>`};
+  if(!canSee(r))return V.state('gone');
+  const own=r.o===U.role,act=active(r),res=r.res.filter(x=>!x.hid&&!(x.parent&&r.res.find(y=>y.id===x.parent).hid));
+  const one=x=>`<div class="rep ${x.parent?'kid2':''}">${who(x.o,x.ago)}<p class="full-t ${x.del?'mut':''}">${x.del?'<i>This response was removed</i>':E(x.body)}</p>${!x.del&&act?`<div class="row" style="gap:16px">${!x.parent?`<button class="lnk" onclick="set('replyTo',${x.id})">Reply</button>`:''}${x.o===U.role?`<button class="lnk" onclick="sheet({t:'editR',id:${x.id},txt:R(cur().id).res.find(y=>y.id===${x.id}).body})">Edit</button><button class="lnk dng" onclick="sheet({t:'delR',id:${x.id}})">Delete</button>`:isAdm()?`<button class="lnk dng" onclick="sheet({t:'adm',a:'hideR',id:${x.id}})">Hide</button>`:''}</div>`:''}</div>`;
+  const thread=res.filter(x=>!x.parent).map(x=>one(x)+res.filter(y=>y.parent===x.id).map(one).join('')).join('');
+  const msg={'Pending Approval':'<div class="note warn"><b>Waiting for approval.</b> Only you and the Samaj admin can see this request.</div>',Rejected:`<div class="note bad"><b>Rejected by Samaj admin</b>\n${E(r.note)}</div>`,Hidden:`<div class="note bad"><b>Hidden by Samaj admin</b>\n${E(r.note)}</div>`}[r.mod]||'';
+  const A=(a,l,c='')=>`<button class="btn sm ${c}" onclick="sheet({t:'adm',a:'${a}'})">${l}</button>`;
+  const adm=isAdm()?`<div class="card adm"><b class="row">${ic('shield')}Samaj admin actions</b><div class="row wrap" style="margin-top:10px">${r.mod==='Pending Approval'?A('approve','Approve','ok')+A('reject','Reject','dng'):''}${live(r)?A('hide','Hide'):''}${r.mod==='Hidden'?A('restore','Restore'):''}${act&&r.p==='URGENT'?(!r.ver?A('verify','Verify urgency'):!r.bc?`<button class="btn sm pri" onclick="sheet({t:'bc'})">Send broadcast</button>`:'<span class="b Open">Broadcast sent</span>'):''}${A('del','Delete','dng')}</div></div>`:'';
+  const rt=r.res.find(x=>x.id===U.replyTo);
+  return{h:bar('Request details',own?`<button class="ib" aria-label="More actions" onclick="sheet({t:'menu'})">${ic('more')}</button>`:''),
+  b:`${msg}<div class="card" style="margin-top:0">${badges(r)}<h3 style="font-size:18px">${E(r.title)}</h3><p class="full-t">${E(r.desc)}</p><div class="cf">${who(r.o,'Posted '+r.ago.toLowerCase())}</div></div>
+  ${!act&&live(r)?`<div class="note good"><b>${r.st}</b>${r.why?' · '+E(r.why):''}${r.wn?'\n'+E(r.wn):''}</div>`:''}
+  ${own&&act?`<div class="row" style="margin-top:10px">${r.st==='Open'?`<button class="btn grow" onclick="setStatus('In Progress')">In progress</button>`:''}<button class="btn ok grow" onclick="sheet({t:'close',st:'Resolved'})">${ic('check')}Mark resolved</button></div>`:''}
+  ${own&&live(r)&&!act?`<button class="btn full" onclick="setStatus('Open')">${ic('redo')}Reopen request</button>`:''}${adm}
+  ${live(r)?`<div class="sec">Discussion (${count(r)})</div>${thread||`<p class="mut">${act?'No responses yet. Be the first to help.':'No responses.'}</p>`}`:''}`,
+  f:act?`<div class="foot">${rt?`<div class="rto"><span>Replying to <b>${PEOPLE[rt.o]}</b></span><button class="lnk" onclick="set('replyTo',null)">Cancel</button></div>`:''}<div class="comp"><textarea class="in" maxlength="${LIM.resp}" aria-label="Your response" placeholder="Write a response…" oninput="U.draft=this.value">${E(U.draft)}</textarea><button class="send" aria-label="Send" onclick="sendResp()">${ic('send')}</button></div></div>`:live(r)?`<div class="foot mut" style="text-align:center">This request is ${r.st.toLowerCase()}. Discussion is read-only.</div>`:''}};
+
+V.notes=()=>{const n=myNotes();return{h:bar('Notifications',unread()?`<button class="lnk" style="padding:8px" onclick="myNotes().forEach(n=>n.read=1);draw()">Mark all read</button>`:''),flush:1,
+ b:n.length?n.map(x=>`<button class="nt ${x.read?'':'new'}" onclick="openNote(${x.id})"><span class="ni ${x.k||''}">${ic(x.ic)}</span><span class="grow"><b>${E(x.title)}</b><p>${E(x.body)}</p><span class="mut">${x.ago}</span></span>${x.read?'':'<span class="dot"></span>'}</button>`).join(''):empty('bell','No notifications','Updates about help requests will appear here.'),f:nav('notes')}};
+
+V.prefs=()=>({h:bar('Notification preferences'),b:`<div class="note" style="margin-top:0">These settings only change alerts for new requests. You will still see every request in the feed and get updates on your own requests.</div>
+<div class="sec">New request alerts</div><div class="card" style="padding:2px 14px">${[['Relevant requests','Get an alert when a request is posted'],['Daily digest','One summary each day'],['Off','No alerts for new requests']].map(([k,d])=>`<label class="opt"><input type="radio" name="fq${U.g||''}" ${D.prefs.freq===k?'checked':''} onchange="D.prefs.freq='${k}';draw()"><span><b>${k}</b><br><span class="mut">${d}</span></span></label>`).join('')}</div>
+${D.prefs.freq!=='Off'?`<div class="sec">Categories</div><p class="mut">Leave all unticked to get alerts for every category.</p><div class="card" style="padding:2px 14px">${CATS.map(c=>`<label class="opt"><input type="checkbox" ${D.prefs.cats.includes(c.id)?'checked':''} onchange="D.prefs.cats=this.checked?[...D.prefs.cats,'${c.id}']:D.prefs.cats.filter(x=>x!=='${c.id}')">${E(c.n)}</label>`).join('')}</div>`:''}
+<button class="btn pri full" style="margin-top:16px" onclick="toast('Preferences saved')">Save preferences</button>`,f:nav('prefs')});
+
+V.manage=()=>{const T={Pending:pending(),Urgent:D.reqs.filter(r=>live(r)&&r.p==='URGENT'),All:D.reqs.filter(r=>r.mod!=='Deleted')};
+ return{h:bar('Manage requests','','Samaj admin'),b:`<div class="tabs">${Object.keys(T).map(k=>`<button class="${U.atab===k?'on':''}" onclick="set('atab','${k}')">${k} (${T[k].length})</button>`).join('')}</div>${T[U.atab].map(card).join('')||empty('check','All caught up','Nothing is waiting for review.')}`,f:nav('manage')}};
+
+V.state=k=>{k=k||cur().id;const S={
+ load:{h:feedBar(),b:[1,2,3].map(()=>'<div class="card"><div class="sk" style="width:45%"></div><div class="sk" style="width:85%;height:18px"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div>').join(''),f:nav('feed')},
+ none:{h:feedBar(),b:empty('help','No requests yet','Be the first to ask your Samaj for help.',`<button class="btn pri" onclick="openForm()">Raise a request</button>`),f:nav('feed')},
+ err:{h:feedBar(),b:empty('wifi','Could not load requests','Check your internet connection and try again.',`<button class="btn pri" onclick="root('feed')">Retry</button>`),f:nav('feed')},
+ gone:{h:bar('Request details'),b:empty('info','Request unavailable','This request was removed or is no longer available.',`<button class="btn" onclick="root('feed')">Back to feed</button>`)},
+ off:{h:bar('Sahay Setu'),b:empty('lock','Sahay Setu is not available','Only active members can use Sahay Setu. Please contact your Samaj admin.')}};return S[k]};
+
+/* ---------- sheets ---------- */
+const area=(ph,max=LIM.reason)=>`<textarea class="in ${U.sheet.err?'err':''}" maxlength="${max}" placeholder="${ph}" oninput="U.sheet.txt=this.value">${E(U.sheet.txt)}</textarea>${U.sheet.err?`<div class="errt">${U.sheet.err}</div>`:''}`;
+const two=(l,fn,c='pri')=>`<div class="row" style="margin-top:16px"><button class="btn grow" onclick="sheet(null)">Cancel</button><button class="btn ${c} grow" onclick="${fn}">${l}</button></div>`;
+const SH={
+ filter:s=>{const ch=(k,v,l)=>`<button class="chip ${s.f[k]===v?'on':''}" onclick="U.sheet.f.${k}='${v}';draw()">${l}</button>`;
+  return `<div class="row"><h3 class="grow">Filter &amp; sort</h3><button class="lnk" onclick="U.sheet.f={...freshF(),q:U.f.q};draw()">Reset</button></div>
+  <div class="lbl">Sort by</div><div class="chips">${['Latest','Priority','Oldest'].map(v=>ch('sort',v,v)).join('')}</div>
+  <div class="lbl">Category</div><select class="in" aria-label="Category" onchange="U.sheet.f.c=this.value"><option value="">All categories</option>${CATS.map(c=>`<option value="${c.id}" ${c.id===s.f.c?'selected':''}>${E(c.n)}</option>`).join('')}</select>
+  <div class="lbl">Priority</div><div class="chips">${ch('p','','All')}${PRIS.map(p=>ch('p',p.id,p.n)).join('')}</div>
+  <div class="lbl">Status</div><div class="chips">${ch('st','','All')}${['Open','In Progress','Resolved','Closed'].map(v=>ch('st',v,v)).join('')}</div>
+  <button class="btn pri full" style="margin-top:20px" onclick="U.f=U.sheet.f;sheet(null)">Show results</button>`},
+ menu:()=>{const r=R(cur().id),m=(i,l,fn,c='')=>`<button class="mi ${c}" onclick="${fn}">${ic(i)}${l}</button>`;
+  return `<h3>Manage my request</h3>${['Open','In Progress'].includes(r.st)&&['Published','Pending Approval'].includes(r.mod)?m('edit','Edit request',`openForm(${r.id})`):''}${active(r)&&r.st==='Open'?m('play','Mark in progress',"setStatus('In Progress')"):''}${active(r)?m('check','Mark resolved',"sheet({t:'close',st:'Resolved'})")+m('x','Close request',"sheet({t:'close',st:'Closed'})"):''}${live(r)&&!active(r)?m('redo','Reopen request',"setStatus('Open')"):''}${m('trash','Delete request',"sheet({t:'del'})",'dng')}`},
+ close:s=>{const c=CLOSE.find(x=>x[0]===s.why);return `<h3>${s.st==='Resolved'?'Mark as resolved':'Close request'}</h3><p class="mut">Members will no longer be able to respond.</p><div class="lbl">Reason (optional)</div>${CLOSE.filter(x=>x[1]===s.st||x[1]==='Both').map(x=>`<label class="opt" style="padding:8px 0"><input type="radio" name="cr${U.g||''}" ${s.why===x[0]?'checked':''} onchange="U.sheet.why='${x[0]}';U.sheet.err='';draw()">${x[0]}</label>`).join('')}<div class="lbl">Explanation ${c&&c[2]?'(required)':'(optional)'}</div>${area('Add a short note')}${two('Confirm','confirmClose()','ok')}`},
+ del:()=>`<h3>Delete this request?</h3><p class="mut">It will be removed for everyone in your Samaj.</p>${two('Delete','delOwn()','del')}`,
+ delR:()=>`<h3>Delete this response?</h3><p class="mut">It will show as removed in the discussion.</p>${two('Delete','delResp()','del')}`,
+ editR:()=>`<h3 style="margin-bottom:12px">Edit response</h3>${area('Your response',LIM.resp)}${two('Save','saveResp()')}`,
+ adm:s=>{const a=ADM[s.a];return `<h3>${a.t}</h3><p class="mut" style="margin-bottom:12px">${a.hint||'Add a reason for this action.'}</p><div class="lbl">Reason <span style="color:var(--red)">*</span></div>${area('Write the reason')}${two(a.b,'admRun()',a.cls)}`},
+ bc:()=>`<h3>Send urgent broadcast?</h3><p class="mut">All eligible members of the Samaj will be notified. This can be sent once.</p>${two('Send','broadcast()')}`};
+
+function phone(){const v=V[cur().s]();return `<div class="phone"><div class="sb"><span>9:41</span><span>5G ▮</span></div>${v.h}<div class="body ${v.flush?'flush':''}">${v.b}</div>${v.f||''}${U.sheet?`<div class="ov" onclick="if(event.target===this)sheet(null)"><div class="sheet"><div class="grab"></div>${SH[U.sheet.t](U.sheet)}</div></div>`:''}${U.toast?`<div class="toast" role="status">${E(U.toast)}</div>`:''}</div>`}
+
+/* ---------- screen catalogue ---------- */
+const F={s:'feed'};
+const at=(stack,x={})=>Object.assign(freshUI(x.role||'me'),{stack:[{s:'home'},...stack]},x);
+const det=(id,x)=>at([F,{s:'detail',id}],x);
+const SC=[
+['S01','App home entry','Member',()=>freshUI(),['Add one <b>Sahay Setu</b> tile at the end of the existing Quick Access grid.','Show a <b>green badge</b> with the unread Sahay Setu count. Hide it at 0 and show 9+ above 9.','Refresh the count on home load, app resume, incoming push, and when returning from Sahay Setu.','If the grid is collapsed behind More (ad banner present), show the badge on More too.','Tap opens the Help Feed.'],['Get unread count']],
+['S02','Help feed','Member',()=>at([F]),['Tabs: All Requests, My Requests, My Responses.','All Requests shows only Published requests from the same Samaj.','Card shows category, priority, status, title, 2-line excerpt, member, time and response count.','Search by title, description or member name.','Paginate the list and support pull to refresh.','Tapping the member opens the existing member profile.'],['Get masters','List requests']],
+['S03','Filter & sort','Member',()=>at([F],{sheet:{t:'filter',f:freshF()}}),['Bottom sheet with Sort, Category, Priority and Status.','Sort options: Latest (default), Priority, Oldest.','The filter button shows how many filters are applied.','Reset clears filters and keeps the search text.'],['Get masters','List requests']],
+['S04','Raise / edit request','Member',()=>at([F,{s:'form'}],{form:{c:'C10',title:'',desc:'',p:'NORMAL',e:{}}}),['Only four fields: Category, Title, Description, Priority.','Load Category and Priority from the masters API. Do not hardcode them.','Preselect the default priority (Normal). Use the colour from the master.','If the category needs approval, show the warning and change the button to <b>Submit for approval</b>.','Show field errors inline. Disable the button while saving.','After saving, open the request detail with a confirmation message.','The same screen is reused for Edit.'],['Get masters','Create request','Update request']],
+['S05','Request detail & discussion','Member',()=>det(3),['Full description, member, time and badges.','The response box stays fixed at the bottom.','Reply is allowed one level deep. Nested replies have no Reply link.','Members can edit or delete only their own responses.','A deleted response shows “This response was removed” so replies under it stay.','There is no Report option.'],['Get request','Add / edit / delete response']],
+['S06','My request (owner)','Member',()=>det(2),['Owner sees quick actions: In progress and Mark resolved.','The ⋮ menu holds Edit, Close and Delete.','Edit is available only while Open or In Progress.'],['Change status','Delete request']],
+['S07','Owner actions menu','Member',()=>det(2,{sheet:{t:'menu'}}),['Open → In Progress, Resolved, Closed.','In Progress → Resolved, Closed.','Resolved / Closed → Open (Reopen).','Delete always asks for confirmation.'],['Change status','Delete request']],
+['S08','Resolve / close','Member',()=>det(2,{sheet:{t:'close',st:'Resolved',why:'Help successfully received'}}),['Show only closure reasons that apply to the chosen outcome.','Reason is optional. Explanation is required when the master says so (for example “Other”).'],['Get masters','Change status']],
+['S09','My requests','Member',()=>at([F],{tab:'mine'}),['Includes the member’s own Pending Approval, Rejected and Hidden requests.','For those, the moderation badge replaces the status badge.','Deleted requests are excluded.'],['List requests']],
+['S10','Pending / rejected','Member',()=>det(7),['Pending: amber banner. Owner can still edit or delete.','Rejected or Hidden: red banner with the admin’s reason. Owner can only delete.','No discussion until the request is published.'],['Get request']],
+['S11','Resolved / closed','Member',()=>det(6),['Show the outcome and reason.','Discussion is read-only.','Only the owner sees Reopen.'],['Change status']],
+['S12','Notifications','Member',()=>at([{s:'notes'}]),['Unread rows have a light green background and a green dot.','Tapping a row marks it read and opens the request.','Mark all read clears the green badge on home.','A push notification opens the same destination.'],['List notifications','Mark read / mark all read']],
+['S13','Deleted by admin','Member',()=>at([{s:'notes'},{s:'detail',id:9}]),['Opened from the “Request deleted” notification.','Only the owner sees the title, the time and the admin’s reason.','Any other member opening that link sees Request unavailable.'],['Get request']],
+['S14','Preferences','Member',()=>at([{s:'prefs'}]),['Frequency: Relevant requests, Daily digest, Off.','No category selected means all categories.','Preferences never hide requests from the feed.'],['Get / save preferences']],
+['S15','Loading','States',()=>at([{s:'state',id:'load'}]),['Show skeleton cards on first load.'],[]],
+['S16','Empty','States',()=>at([{s:'state',id:'none'}]),['Separate messages for no requests, no responses and no search results.'],[]],
+['S17','Error / offline','States',()=>at([{s:'state',id:'err'}]),['Reuse the app’s existing network error handling and offer Retry.'],[]],
+['S18','Unavailable','States',()=>at([{s:'state',id:'gone'}]),['Shown when a link points to a hidden, deleted or other-Samaj request.'],[]],
+['S19','No access','States',()=>at([{s:'state',id:'off'}]),['Shown to inactive members.'],[]],
+['A01','Manage requests','Samaj admin',()=>at([{s:'manage'}],{role:'adm'}),['Extra <b>Manage</b> tab only when the logged-in user is a Samaj admin.','Tabs: Pending, Urgent, All. The badge shows the pending count.','Masters and analytics stay on the admin website.'],['Admin: list requests']],
+['A02','Approve / reject','Samaj admin',()=>at([{s:'manage'},{s:'detail',id:8}],{role:'adm'}),['Every admin action needs a reason.','Approve publishes the request and notifies the owner.'],['Admin: moderate request']],
+['A03','Urgent broadcast','Samaj admin',()=>at([{s:'manage'},{s:'detail',id:1}],{role:'adm'}),['Step 1: Verify urgency. This sends nothing.','Step 2: Send broadcast, once only.','An urgent request is visible in the feed even before verification.'],['Admin: verify urgency','Admin: send broadcast']],
+['A04','Delete with reason','Samaj admin',()=>at([{s:'manage'},{s:'detail',id:3}],{role:'adm',sheet:{t:'adm',a:'del',txt:'This looks like a commercial advertisement.'}}),['Admin can delete any request at any time, in any status.','Reason is mandatory.','The owner is always notified, even if their alerts are Off.'],['Admin: delete request']],
+];
+
+/* ---------- shell ---------- */
+function which(){const c=cur(),r=R(c.id),s=U.sheet&&U.sheet.t;
+  if(s==='filter')return'S03';if(s==='menu'||s==='del')return'S07';if(s==='close')return'S08';if(s==='adm'&&U.sheet.a==='del')return'A04';
+  if(c.s==='state')return{load:'S15',none:'S16',err:'S17',gone:'S18',off:'S19'}[c.id];
+  if(c.s==='detail'){if(r&&r.mod==='Deleted'&&r.note&&r.o===U.role)return'S13';if(!canSee(r))return'S18';if(isAdm()&&r.o!==U.role)return r.mod==='Pending Approval'?'A02':r.p==='URGENT'?'A03':'S05';if(!live(r))return'S10';if(!active(r))return'S11';return r.o===U.role?'S06':'S05'}
+  return{home:'S01',feed:U.tab==='mine'?'S09':'S02',form:'S04',notes:'S12',prefs:'S14',manage:'A01'}[c.s]}
+function openSc(id){const s=SC.find(x=>x[0]===id);U=s[3]();const c=cur();if(c.s==='detail'&&which()!==id){D=seed();U=s[3]()}mode='play';draw(true)}
+function setRole(r){U=freshUI(r);draw(true)}
+function resetAll(){D=seed();U=freshUI(U.role);draw(true)}
+function draw(top){
+  $('modes').innerHTML=[['play','Interactive'],['all','All screens'],['guide','Developer guide']].map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="mode='${k}';draw(true)">${l}</button>`).join('');
+  $('roles').style.display=mode==='play'?'flex':'none';
+  $('roles').innerHTML=[['me','Member'],['adm','Samaj admin']].map(([k,l])=>`<button class="${U.role===k?'on':''}" onclick="setRole('${k}')">${l}</button>`).join('');
+  if(mode==='guide'){$('root').innerHTML=GUIDE;return}
+  if(mode==='all'){const kD=D,kU=U;D=seed();$('root').innerHTML='<div class="gallery">'+SC.map(s=>{U=s[3]();U.g=s[0];return `<div class="gitem"><h3><span class="kid">${s[0]}</span> ${s[1]}</h3><div class="gframe" onclick="openSc('${s[0]}')">${phone()}</div></div>`}).join('')+'</div>';D=kD;U=kU;return}
+  const old=document.querySelector('.work .body'),y=old&&!top?old.scrollTop:0,os=document.querySelector('.work .sheet'),sy=os&&!top?os.scrollTop:0,ix=document.querySelector('.idx'),iy=ix?ix.scrollTop:0;
+  pick=which();const s=SC.find(x=>x[0]===pick);
+  $('root').innerHTML=`<div class="work"><nav class="panel idx">${['Member','States','Samaj admin'].map(g=>`<h4>${g}</h4>`+SC.filter(x=>x[2]===g).map(x=>`<button class="${x[0]===pick?'on':''}" onclick="openSc('${x[0]}')"><code>${x[0]}</code>${x[1]}</button>`).join('')).join('')}</nav><div>${phone()}</div>
+  <aside class="panel notes"><span class="kid">${s[0]}</span><h2>${s[1]}</h2><h3>Developer notes</h3><ul>${s[4].map(n=>`<li>${n}</li>`).join('')}</ul>${s[5].length?`<h3>API needed</h3><ul>${s[5].map(n=>`<li>${n}</li>`).join('')}</ul>`:''}<h3>Tip</h3><p class="mut">The phone is clickable. Switch to Samaj admin, delete a request from Rajesh Panchal, then switch back to Member to see the notification.</p></aside></div>`;
+  document.querySelector('.work .body').scrollTop=y;const ns=document.querySelector('.work .sheet');if(ns)ns.scrollTop=sy;document.querySelector('.idx').scrollTop=iy;
+}
+const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const GUIDE=`<div class="panel guide">
+<h2>1. What to build</h2><p>Sahay Setu is a help module inside the existing community mobile app. A member posts a help request and other members of the same Samaj respond. It opens from a new tile on the Home screen.</p>
+<h2>2. Out of scope</h2><p style="margin-bottom:8px">The original Word specification includes some items that were dropped later. Follow this prototype where they differ.</p>
+${ul(['<b>No attachments</b> (no photos or PDFs).','<b>No reporting.</b> Members cannot report requests or responses. The Samaj admin deletes unsuitable requests with a reason.','No location/GPS, deadline, anonymous posting, private chat, payments or cross-Samaj sharing.','Master setup and analytics are on the admin website only.'])}
+<h2>3. Setup steps</h2><ol><li>Create a <code>sahay_setu</code> feature folder with the same controller, repository and pages structure as the existing features.</li><li>Add routes, register the controller, and add English and Gujarati strings (સહાય સેતુ).</li><li>Build the screens against mock data behind a repository interface, so the real API can replace it later.</li><li>Add the Home tile and green badge.</li><li>Connect the API, then push notifications and deep links.</li></ol>
+<h2>4. Form rules</h2>${tbl(['Field','Control','Rule'],[['Category','Dropdown','Required. Active categories from the API.'],['Title','Text','Required. Trim spaces. Max 150 characters.'],['Description','Multiline text','Required. Trim spaces. Max 5,000 characters.'],['Priority','Choice buttons','Required. Preselect the default from the API (Normal).'],['Response','Multiline text','Required. Max 2,000 characters.'],['Admin reason','Multiline text','Required for every admin action. Max 500 characters.']])}
+<h2>5. Status rules</h2>${tbl(['Status','Next allowed','Discussion'],[['Open','In Progress, Resolved, Closed','Open'],['In Progress','Resolved, Closed','Open'],['Resolved','Open','Read-only'],['Closed','Open','Read-only']])}
+<p style="margin:12px 0 8px">Approval state is separate from status:</p>${tbl(['State','Who can see it','Owner can'],[['Published','All members of the Samaj','Edit, change status, delete'],['Pending Approval','Owner and admin','Edit, delete'],['Rejected / Hidden','Owner and admin','View reason, delete'],['Deleted','Admin. The owner sees only the reason from the notification','Nothing']])}
+<p style="margin-top:8px">If the owner edits a request in an approval category, it goes back to Pending Approval.</p>
+<h2>6. Default master data (for mock data)</h2>${tbl(['Master','Values'],[['Categories',CATS.map(c=>E(c.n)+(c.appr?' <b>(needs approval)</b>':'')).join(', ')],['Priorities',PRIS.map(p=>`<span class="sw" style="background:${p.c}"></span>${p.n} <code>${p.c}</code>`).join(' &nbsp; ')],['Resolved reasons',CLOSE.filter(c=>c[1]!=='Closed').map(c=>c[0]).join(', ')],['Closed reasons',CLOSE.filter(c=>c[1]!=='Resolved').map(c=>c[0]).join(', ')]])}
+<h2>7. Notifications</h2>${tbl(['Event','Who receives it'],[['New request','Other members, based on their preferences'],['New response / reply','Request owner / author of the parent response'],['Resolved, closed, reopened','Owner and participants, except the person who did it'],['Approved, rejected, hidden','Request owner'],['Deleted by admin (with reason)','Request owner, always'],['Urgent broadcast','Members, after admin verification'],['Pending approval, high or urgent request','Samaj admin']])}
+<h2>8. API needed</h2><p style="margin-bottom:8px">The mobile API is not built yet. These are the operations the app needs. Final paths will follow the existing API conventions.</p>
+${tbl(['Operation','Input','Returns'],[['Get masters','—','Categories (with approval flag), priorities (with colour, default), closure reasons'],['List requests','tab, search, category, priority, status, sort, page','Request cards and total'],['Get request','id','Full request, responses, allowed actions'],['Create / update request','category, title, description, priority','Saved request'],['Delete own request','id','Success'],['Change status','id, status, reason, explanation','Updated request'],['Add / edit / delete response','request id, text, optional parent id','Saved response'],['Notifications','—','List, unread count, mark read, mark all read'],['Preferences','frequency, categories','Saved preferences'],['Admin actions','id, action, reason','Updated request']])}
+<p style="margin-top:8px">The server takes the Samaj and member from the login token. Handle 404 as Request unavailable and 409 by reloading the request.</p>
+<h2>9. Design</h2>${ul(['Use the existing app theme. The primary colour comes from each Samaj; <code>#042563</code> is only the default.','Alert badge green: <code>#1E8E3E</code>. Priority colours come from the API.','Reuse the existing app bar, buttons, dialogs and bottom sheets.','Support English and Gujarati, and allow longer text to wrap.'])}
+<h2>10. Acceptance checklist</h2>${ul(['Green badge appears for a new notification and clears after reading.','A normal request appears in the feed immediately.','A Financial Assistance request is visible only to its owner until approved.','Replies cannot go deeper than one level.','Resolved and closed requests are read-only and can be reopened by the owner.','An admin deletion reaches the owner with the reason.','Normal members never see admin actions.','A member of another Samaj cannot open the request.'])}
+</div>`;
+draw();
+</script>
+</body>
+</html>
