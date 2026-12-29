@@ -29,3 +29,5 @@ All cases are blocking. Run them before release with two test Samaj, at least tw
 | MOB-T23 | Session | Log out and log in as another member | No previous data | | |
 | MOB-T24 | Admin | Log in as an ordinary member | No admin UI | | |
 | MOB-T25 | Regression | Tap an existing notice push | Opens the notice screen | | |
+| MOB-T26 | Access | SuperAdmin enables the module for Samaj A only, then disables it | Only Samaj A gains access; after disabling, access stops and data remains | | |
+| MOB-T27 | Masters | Add a category with English only, then add Gujarati and Hindi | Each language shows its own text; missing translations show English | | |

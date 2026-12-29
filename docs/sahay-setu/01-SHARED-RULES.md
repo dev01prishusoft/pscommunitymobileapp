@@ -49,26 +49,27 @@ Every piece of text belongs to exactly one of four groups.
 
 | Group | Examples | Where it lives | How it is chosen |
 |---|---|---|---|
-| Master data | Category name, priority name, closure reason, template text | Two columns: `Name` (native) and `NameEnglish` | Server picks by `Accept-Language` |
+| Master data | Category name, priority name, closure reason, template text | Base table holds the English text; one translation table per master holds every other language | Server picks by `Accept-Language` |
 | Member names | Requester, responder | Existing `samaj.Member` columns `FirstName`/`LastName` and `FirstNameEnglish`/`LastNameEnglish` | Server picks by `Accept-Language` |
 | Fixed UI text | Buttons, statuses, empty states, validation | Web i18n JSON; mobile locale JSON plus `LanguageResource` | Client picks by current language |
 | Member content | Request title, description, responses, reasons typed by people | One `NVARCHAR` column | Shown exactly as typed |
 
-This follows the pattern already used by `samaj.NotificationGroup` (`GroupName`, `GroupNameEnglish`) and `samaj.Member`.
+Master data follows the translation-table pattern already used by Marital Status, Gender and Blood Group. Member names use the existing `samaj.Member` columns.
 
 ### 4.2 Rules
 1. **Native** means the Samaj's own language, from `samaj.Samaj.DefaultLanguageId` → `lookup.Language`. Each Samaj has one native language.
-2. `Accept-Language` starting with `en`, or missing, selects English. Any other value selects native.
-3. If the chosen value is blank, fall back to the other language. A user never sees an empty label.
-4. If the Samaj's default language is English, the form shows one field and the server stores the same value in both columns.
-5. Business logic uses codes only (`URGENT`, `IN_PROGRESS`, `PREFERENCES`). Never compare display text.
-6. Search matches both native and English values, whichever language is active.
-7. All text columns are `NVARCHAR`. SQL literals use the `N'...'` prefix. Scripts are saved as UTF-8.
-8. Length limits count UTF-16 code units, which is what SQL Server `LEN`/`NVARCHAR`, .NET `string.Length`, JavaScript `length` and Dart `length` measure.
-9. Layouts allow native text to wrap and grow. No fixed-height containers around translated text.
-10. Dates and relative times ("2 hours ago") are formatted on the client in the current language.
-11. Notifications store the event code and parameters. The inbox renders them in the reader's current language. Push uses the language the member last used in Sahay Setu, falling back to the Samaj default.
-12. Every chunk that shows text is verified in English and in the native language.
+2. The base column (`Name`, `Description`, `Title`, `Body`) always holds English. Each other active language has one row in the master's translation table.
+3. `Accept-Language` starting with `en`, or missing, selects English. Any other value selects that language's translation.
+4. If a translation is missing or blank, fall back to English. A user never sees an empty label.
+5. A master form shows one text field per active language: English (required) plus each other active language (optional). If only English is active, it shows one field.
+6. Business logic uses codes only (`URGENT`, `IN_PROGRESS`, `PREFERENCES`). Never compare display text.
+7. Search matches the base text and every translation, whichever language is active.
+8. All text columns are `NVARCHAR`. SQL literals use the `N'...'` prefix. Scripts are saved as UTF-8.
+9. Length limits count UTF-16 code units, which is what SQL Server `LEN`/`NVARCHAR`, .NET `string.Length`, JavaScript `length` and Dart `length` measure.
+10. Layouts allow native text to wrap and grow. No fixed-height containers around translated text.
+11. Dates and relative times ("2 hours ago") are formatted on the client in the current language.
+12. Notifications store the event code and parameters. The inbox renders them in the reader's current language. Push uses the language the member last used in Sahay Setu, falling back to the Samaj default.
+13. Every chunk that shows text is verified in English and in the native language.
 
 ### 4.3 Fixed status labels (draft native text, to be proofread)
 
@@ -98,7 +99,18 @@ This follows the pattern already used by `samaj.NotificationGroup` (`GroupName`,
 
 - Web admin: a `security.User` with role `Samaj` and a Samaj ID.
 - Mobile admin: a member linked to an active, non-deleted `security.User` of the same Samaj that holds the `Samaj` role. The server checks this on every admin call.
-- SuperAdmin enables the module for a Samaj through the existing module screen and has no access to a Samaj's requests.
+- SuperAdmin turns the module on or off for each Samaj with the existing module screen (see section 5.1). SuperAdmin has no access to a Samaj's requests.
+
+## 5.1 Enabling the module for a Samaj
+
+Sahay Setu uses the same per-Samaj switch as Library, Advertisement and the other modules. No new screen is needed.
+
+1. API-01 inserts `SAHAY_SETU` into `lookup.Module` as an active module. It does not enable it for any Samaj.
+2. SuperAdmin opens Module Management, selects a Samaj, and switches Sahay Setu on or off. Optional Valid From and Valid To dates work as for other modules.
+3. The module is available to a Samaj only when the module is active, the Samaj row is enabled, and today is inside the validity dates.
+4. When it is off, the API returns 403 for every Sahay Setu call from that Samaj. The website hides the menu and masters, and the mobile app hides the tile.
+5. Turning it off keeps all data. Turning it back on shows the same data.
+6. The first time a Samaj uses the module, the API creates its default masters and templates in one transaction.
 
 ## 6. Field rules
 
@@ -113,9 +125,9 @@ This follows the pattern already used by `samaj.NotificationGroup` (`GroupName`,
 | Closure explanation | Only if the reason requires it | 500 | Trim |
 | Admin reason | Yes, for every admin action except broadcast | 500 | Broadcast uses a confirmation because verification already recorded a reason |
 | Master code | Yes | 50 | `A-Z`, `0-9`, `_`. Fixed after creation |
-| Master name (each language) | Yes | 200 | Unique per Samaj in each language |
+| Master name | English: yes. Other languages: no | 200 | Unique per Samaj within each language |
 | Master description (each language) | No | 500 | |
-| Template body (each language) | Yes | 500 | Only `{title}`, `{member}`, `{reason}` |
+| Template title and body | English: yes. Other languages: no | 200 / 500 | Only `{title}`, `{member}`, `{reason}` |
 
 ## 7. Lifecycle and moderation
 
@@ -184,7 +196,7 @@ Status can change only while the request is `PUBLISHED`. Reopening clears the cu
 
 ## 9. Default master data
 
-Native text below is a draft for Gujarati and Hindi. Have a native speaker proofread it before seeding. For any other native language, seed the English text in both columns.
+Seeding writes the English text to the base table and one translation row per active language. The Gujarati and Hindi text below is a draft; have a native speaker proofread it before seeding. For any other active language, seed the English text until a translation is provided.
 
 ### 9.1 Categories
 
@@ -246,7 +258,7 @@ Exactly one active default per Samaj. `VERIFIED_BROADCAST` always requires `Noti
 | `DELETED` | Request deleted | Your request "{title}" was deleted by the Samaj admin. Reason: {reason} |
 | `DAILY_DIGEST` | New help requests today | New help requests in your Samaj, including: {title} |
 
-Admins edit templates but cannot add or delete them. `DELETED` must contain `{reason}` in both languages.
+Admins edit templates but cannot add or delete them. `DELETED` must contain `{reason}` in English and in every translation.
 
 ## 10. Decisions to confirm before API-01
 
@@ -256,7 +268,7 @@ Each has a default, so work can continue unless the product owner objects.
 |---|---|---|
 | D-01 | Keep the mobile admin screens A01 to A04? | Yes. To drop them, skip API-21, MOB-14 and MOB-15 |
 | D-02 | Keep hide and restore alongside admin delete? | Yes, both prototypes have them |
-| D-03 | Store masters as native + English columns? | Yes. A third language per Samaj would later need translation tables |
+| D-03 | Master data storage | Translation tables, as for Marital Status and Gender |
 | D-04 | Automatic escalation of unanswered requests? | Not built, because its settings screen is hidden. The dashboard lists unanswered requests |
 | D-05 | Rate limits | 5 requests per member per day, 30 responses per hour, 3 broadcasts per Samaj per day |
 | D-06 | Digest time | 19:00 IST |

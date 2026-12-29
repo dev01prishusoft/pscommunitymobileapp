@@ -13,6 +13,7 @@ One chunk = one branch = one push or pull request = one report. See `QUALITY-GAT
 **Verify**
 - [ ] `flutter analyze` and `flutter test` pass.
 - [ ] Routes are blocked when the module is off.
+- [ ] The tile is hidden when the module is off and appears after SuperAdmin enables it and the app refreshes modules.
 - [ ] Text added in this chunk works in English and native, or the chunk adds no text.
 
 **Security focus:** Every route has `AuthGuard` and `ModuleGuard`.
@@ -23,7 +24,7 @@ One chunk = one branch = one push or pull request = one report. See `QUALITY-GAT
 
 **Build**
 - Models matching `02-API-CONTRACT.md`.
-- Repository interface and an in-memory mock with bilingual data and switchable errors.
+- Repository interface and an in-memory mock with localized master names and switchable errors.
 
 **Verify**
 - [ ] Parsing tests for every shape, including nulls and unknown codes.

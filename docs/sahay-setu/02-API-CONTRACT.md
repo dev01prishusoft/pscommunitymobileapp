@@ -74,16 +74,22 @@
 | GET | `/template/list` | All templates |
 | GET | `/template/{id}` | One template |
 | POST | `/template/update` | Edit text and `isActive` |
-| GET | `/language-info` | `{ nativeLanguageCode, nativeLanguageName, isBilingual }` |
+| GET | `/language-info` | Active languages for master forms (see below) |
 
 Common master fields:
 
 ```json
-{ "id": 0, "code": "MEDICAL", "name": "આરોગ્ય અને તબીબી", "nameEnglish": "Medical & Health",
-  "description": null, "descriptionEnglish": null, "sortOrder": 1, "isActive": true,
-  "rowVersion": null }
+{ "id": 0, "code": "MEDICAL", "name": "Medical & Health", "description": null,
+  "translations": [
+    { "languageId": 11, "languageCode": "gu", "name": "આરોગ્ય અને તબીબી", "description": null },
+    { "languageId": 12, "languageCode": "hi", "name": "चिकित्सा और स्वास्थ्य", "description": null } ],
+  "sortOrder": 1, "isActive": true, "rowVersion": null }
 ```
-Read responses add `displayName` (localized) and `isInUse`.
+- `name` and `description` are the English base values.
+- `translations` holds one entry per active non-English language. On upsert, send the full list; an entry with a blank `name` removes that translation.
+- List and get-by-id responses add `displayName` and `displayDescription` (localized by `Accept-Language`) and `isInUse`.
+
+`GET /language-info` returns `{ "languages": [{ "languageId": 1, "languageCode": "en", "languageName": "English", "nativeName": "English", "isEnglish": true }] }`, listing active languages with English first. Master forms build one field per entry.
 
 | Master | Extra fields |
 |---|---|
@@ -91,7 +97,7 @@ Read responses add `displayName` (localized) and `isInUse`.
 | priority | `priorityLevel` (1–99, higher is more urgent), `colorHex` (`#RRGGBB`), `iconName`, `isDefault`, `notifyAdmin`, `pushPolicy` |
 | closure-reason | `applicableStatus`, `requiresExplanation` |
 
-Template: `{ id, eventCode, title, titleEnglish, body, bodyEnglish, isActive, canDeactivate, rowVersion }`.
+Template: `{ id, eventCode, title, body, translations: [{ languageId, languageCode, title, body }], isActive, canDeactivate, rowVersion }`. `title` and `body` are English. Placeholder and `{reason}` rules apply to every language that is filled in.
 
 Dropdown item: `{ id, code, name }` plus the master's extra fields.
 
