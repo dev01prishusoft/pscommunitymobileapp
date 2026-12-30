@@ -635,5 +635,22 @@
   "memberIsDemised": "Member is demised",
   "demisedDate": "Demised Date",
   "notice_size": "Size",
-  "notice_color": "Color"
+  "notice_color": "Color",
+  "wadiBooking": "Wadi Booking",
+  "today": "Today",
+  "allWadi": "All Wadis",
+  "wadi": "Wadi",
+  "sun": "Sun",
+  "mon": "Mon",
+  "tue": "Tue",
+  "wed": "Wed",
+  "thu": "Thu",
+  "fri": "Fri",
+  "sat": "Sat",
+  "booking": "Booking",
+  "bookings": "Bookings",
+  "available": "Available",
+  "noWadiBooking": "No bookings on this date",
+  "guest": "Guest",
+  "guests": "Guests"
 }

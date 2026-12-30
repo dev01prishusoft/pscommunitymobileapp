@@ -984,4 +984,21 @@ class LK {
   static const String demisedDate = 'demisedDate';
   static const String notice_size = 'notice_size';
   static const String notice_color = 'notice_color';
+  static const String wadiBooking = 'wadiBooking';
+  static const String today = "today";
+  static const String allWadi = "allWadi";
+  static const String wadi = "wadi";
+  static const String sun = "sun";
+  static const String mon = "mon";
+  static const String tue = "tue";
+  static const String wed = "wed";
+  static const String thu = "thu";
+  static const String fri = "fri";
+  static const String sat = "sat";
+  static const String booking = "booking";
+  static const String bookings = "bookings";
+  static const String available = "available";
+  static const String noWadiBooking = "noWadiBooking";
+  static const String guest = "guest";
+  static const String guests = "guests";
 }

@@ -111,4 +111,8 @@ class ApiEndpoints {
   static String memberAddressList = '/api/v1/member-address/list';
   static String memberAddressDelete(int memberID) =>
       '/api/v1/member-address/member/$memberID';
+  static String samajWadiDropdown = "/api/v1/samaj-wadi/mobile/dropdown";
+  static String wadiCalendar = "/api/v1/samaj-wadi-booking/mobile/calendar";
+  static String WadiMonthlyAvailability =
+      "/api/v1/samaj-wadi-booking/mobile/monthly-availability";
 }

@@ -517,6 +517,15 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     title: LK.advertisements.tr,
                     onTap: () => Get.toNamed<void>(AppRouter.advertisementList),
                   ),
+                  if (!Get.isRegistered<ModulePermissionService>() ||
+                      ModulePermissionService.to.isAccessible(
+                        AppModule.hallBooking,
+                      ))
+                    _SettingsTile(
+                      icon: Iconsax.calendar_tick_copy,
+                      title: LK.wadiBooking.tr,
+                      onTap: () => Get.toNamed<void>(AppRouter.wadiBooking),
+                    ),
                   if (isSamajAdmin && hasDailyNotificationPermission)
                     _SettingsTile(
                       icon: Iconsax.clipboard_text_copy,
@@ -1017,6 +1026,15 @@ class _HomePageState extends State<HomePage> with RouteAware {
             label: LK.library_categories_title.tr,
             icon: Icons.menu_book_rounded,
             onTap: () => Get.toNamed<void>(AppRouter.libraryCategories),
+          ),
+        if (!Get.isRegistered<ModulePermissionService>() ||
+            ModulePermissionService.to.isAccessible(
+              AppModule.hallBooking,
+            ))
+          _QuickAccessItem(
+            label: LK.wadiBooking.tr,
+            icon: Iconsax.calendar_tick_copy,
+            onTap: () => Get.toNamed<void>(AppRouter.wadiBooking),
           ),
         _QuickAccessItem(
           label: LK.samajInfo.tr,

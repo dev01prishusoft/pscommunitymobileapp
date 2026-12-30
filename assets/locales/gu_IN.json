@@ -636,5 +636,22 @@
   "memberIsDemised": "સભ્ય સ્વર્ગવાસી છે",
   "demisedDate": "સ્વર્ગવાસ તારીખ",
   "notice_size": "સાઇઝ",
-  "notice_color": "રંગ"
+  "notice_color": "રંગ",
+  "wadiBooking": "વાડી બુકિંગ",
+  "today": "આજે",
+  "allWadi": "બધી વાડી",
+  "wadi": "વાડી",
+  "sun": "રવિ",
+  "mon": "સોમ",
+  "tue": "મંગળ",
+  "wed": "બુધ",
+  "thu": "ગુરુ",
+  "fri": "શુક્ર",
+  "sat": "શનિ",
+  "booking": "બુકિંગ",
+  "bookings": "બુકિંગ",
+  "available": "ઉપલબ્ધ",
+  "noWadiBooking": "આ તારીખે કોઈ બુકિંગ નથી",
+  "guest": "મહેમાન",
+  "guests": "મહેમાનો"
 }
