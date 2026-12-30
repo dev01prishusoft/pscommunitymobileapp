@@ -55,6 +55,9 @@ import 'package:pscommunitymobileapp/features/library/repositories/library_repos
 import 'package:pscommunitymobileapp/features/notice_board/controllers/notice_board_controller.dart';
 import 'package:pscommunitymobileapp/features/notice_board/repositories/notice_board_repository.dart';
 import 'package:pscommunitymobileapp/features/notice_board/repositories/notice_board_repository_impl.dart';
+import 'package:pscommunitymobileapp/features/wadi_booking/controllers/wadi_booking_controller.dart';
+import 'package:pscommunitymobileapp/features/wadi_booking/repositories/wadi_booking_repository.dart';
+import 'package:pscommunitymobileapp/features/wadi_booking/repositories/wadi_booking_repository_impl.dart';
 
 class DI {
   static Future<void> bootstrap() async {
@@ -195,6 +198,16 @@ class DI {
           fenix: true,
         );
         Get.lazyPut(() => NoticeBoardController(noticeBoardRepository), fenix: true);
+
+        final wadiBookingRepository = WadiBookingRepositoryImpl(apiClient);
+        Get.lazyPut<WadiBookingRepository>(
+          () => wadiBookingRepository,
+          fenix: true,
+        );
+        Get.lazyPut(
+          () => WadiBookingController(wadiBookingRepository),
+          fenix: true,
+        );
 
         if (authState.isAuthenticated.value) {
           unawaited(samajController.fetchAll());

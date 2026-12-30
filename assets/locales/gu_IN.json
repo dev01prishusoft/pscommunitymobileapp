@@ -630,5 +630,21 @@
   "notice_select_future_time": "કૃપા કરીને ભવિષ્યનો સમય પસંદ કરો.",
   "profilePicture": "પ્રોફાઇલ ફોટો",
   "cropProfilePhoto": "પ્રોફાઇલ ફોટો ક્રોપ કરો",
-  "wadiBooking": "વાડી બુકિંગ"
+  "wadiBooking": "વાડી બુકિંગ",
+  "today": "આજે",
+  "allWadi": "બધી વાડી",
+  "wadi": "વાડી",
+  "sun": "રવિ",
+  "mon": "સોમ",
+  "tue": "મંગળ",
+  "wed": "બુધ",
+  "thu": "ગુરુ",
+  "fri": "શુક્ર",
+  "sat": "શનિ",
+  "booking": "બુકિંગ",
+  "bookings": "બુકિંગ",
+  "available": "ઉપલબ્ધ",
+  "noWadiBooking": "આ તારીખે કોઈ બુકિંગ નથી",
+  "guest": "મહેમાન",
+  "guests": "મહેમાનો"
 }

@@ -10,7 +10,8 @@ enum AppModule {
   event('EVENT'),
   dailyNotification('DAILY_NOTIFICATION'),
   advertisement('ADVERTISEMENT'),
-  library('LIBRARY');
+  library('LIBRARY'),
+  hallBooking('HALLBOOKING');
 
   final String code;
   const AppModule(this.code);
@@ -32,6 +33,8 @@ enum AppModule {
         return LK.advertisements;
       case AppModule.library:
         return LK.library_categories_title;
+      case AppModule.hallBooking:
+        return LK.wadiBooking;
     }
   }
 

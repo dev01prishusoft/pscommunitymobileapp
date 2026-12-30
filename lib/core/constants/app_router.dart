@@ -330,7 +330,7 @@ class AppRouter {
     GetPage<void>(
       name: wadiBooking,
       page: () => const WadiBookingCalendarPage(),
-      middlewares: [AuthGuard()],
+      middlewares: [AuthGuard(), ModuleGuard(AppModule.hallBooking)],
     ),
   ];
 }
