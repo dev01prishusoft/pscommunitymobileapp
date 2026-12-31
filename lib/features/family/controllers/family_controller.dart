@@ -555,39 +555,57 @@ class FamilyController extends GetxController {
     return dobStr;
   }
 
-  String getCalculatedAge(Member member) {
-    final raw = member.dateOfBirth?.trim();
-    if (raw == null || raw.isEmpty) return LK.na;
+  DateTime? _parseDate(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
 
-    DateTime? dob = DateTime.tryParse(raw);
-    if (dob == null) {
-      final datePart = raw.split('T').first;
-      final dashParts = datePart.split('-');
-      if (dashParts.length == 3) {
-        final y = int.tryParse(dashParts[0]);
-        final m = int.tryParse(dashParts[1]);
-        final d = int.tryParse(dashParts[2]);
-        if (y != null && m != null && d != null) {
-          dob = DateTime(y, m, d);
-        }
-      } else {
-        final slashParts = datePart.split('/');
-        if (slashParts.length == 3) {
-          final d = int.tryParse(slashParts[0]);
-          final m = int.tryParse(slashParts[1]);
-          final y = int.tryParse(slashParts[2]);
-          if (y != null && m != null && d != null) {
-            dob = DateTime(y, m, d);
-          }
-        }
-      }
+    final parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) return parsed;
+
+    final datePart = trimmed.split('T').first;
+    final separator = datePart.contains('-')
+        ? '-'
+        : (datePart.contains('/') ? '/' : null);
+    if (separator == null) return null;
+
+    final parts = datePart.split(separator);
+    if (parts.length != 3) return null;
+
+    int? y;
+    int? m;
+    int? d;
+    if (parts[0].length == 4) {
+      y = int.tryParse(parts[0]);
+      m = int.tryParse(parts[1]);
+      d = int.tryParse(parts[2]);
+    } else if (parts[2].length == 4) {
+      d = int.tryParse(parts[0]);
+      m = int.tryParse(parts[1]);
+      y = int.tryParse(parts[2]);
     }
+    if (y == null || m == null || d == null) return null;
+
+    final dt = DateTime(y, m, d);
+    if (dt.year == y && dt.month == m && dt.day == d) return dt;
+    return null;
+  }
+
+  String getCalculatedAge(Member member) {
+    final dob = _parseDate(member.dateOfBirth);
     if (dob == null) return LK.na;
 
-    final now = DateTime.now();
-    int age = now.year - dob.year;
-    if (now.month < dob.month ||
-        (now.month == dob.month && now.day < dob.day)) {
+    final DateTime referenceDate;
+    if (member.isDemised == true) {
+      final demised = _parseDate(member.demisedDate);
+      if (demised == null) return LK.na;
+      referenceDate = demised;
+    } else {
+      referenceDate = DateTime.now();
+    }
+
+    int age = referenceDate.year - dob.year;
+    if (referenceDate.month < dob.month ||
+        (referenceDate.month == dob.month && referenceDate.day < dob.day)) {
       age--;
     }
     if (age < 0) age = 0;
@@ -618,15 +636,10 @@ class FamilyController extends GetxController {
   String formatDemisedDate(Member member) {
     final raw = member.demisedDate?.trim();
     if (raw == null || raw.isEmpty) return LK.na;
-    try {
-      final dt = DateTime.parse(raw);
+    final dt = _parseDate(raw);
+    if (dt != null) {
       return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
-    } catch (_) {
-      final parts = raw.split('T')[0].split('-');
-      if (parts.length == 3) {
-        return '${parts[2]}/${parts[1]}/${parts[0]}';
-      }
-      return raw;
     }
+    return raw;
   }
 }
