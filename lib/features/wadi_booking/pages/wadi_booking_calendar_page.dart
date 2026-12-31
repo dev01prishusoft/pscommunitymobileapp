@@ -899,7 +899,7 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                     Expanded(
                       child: Text(
                         wadiName,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodyMedium.copyWith(
                           color: statusColor,
