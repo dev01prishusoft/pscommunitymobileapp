@@ -31,12 +31,8 @@ class ShareController extends GetxController {
   String get _shareBody {
     final samajName =
         Get.find<SamajController>().samaj.value?.name ?? LK.samajName.tr;
-
-    return '''
-      ${LK.shareMessageTemplate.tr.replaceFirst('@samaj', samajName)}
-
-      $_allLinksText
-      ''';
+    final header = LK.shareMessageTemplate.tr.replaceFirst('@samaj', samajName);
+    return '$header\n\n$_allLinksText'.trim();
   }
 
   Future<void> fetchAppLinks() async {
@@ -108,14 +104,8 @@ class ShareController extends GetxController {
   void shareSelectedLink(AppLinkModel link, {Rect? sharePositionOrigin}) {
     final samajName =
         Get.find<SamajController>().samaj.value?.name ?? LK.samajName.tr;
-
-    final text =
-        '''
-    ${LK.shareMessageTemplate.tr.replaceFirst('@samaj', samajName)}
-
-    ${link.appType}
-    ${link.appLink}
-    ''';
+    final header = LK.shareMessageTemplate.tr.replaceFirst('@samaj', samajName);
+    final text = '$header\n\n${link.appType}\n${link.appLink}'.trim();
 
     SharePlus.instance.share(
       ShareParams(
