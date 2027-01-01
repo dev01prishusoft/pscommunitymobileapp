@@ -12,6 +12,7 @@ import 'package:pscommunitymobileapp/core/services/app_setting_service.dart';
 import 'package:pscommunitymobileapp/core/services/global_network_error_service.dart';
 import 'package:pscommunitymobileapp/core/module_permission/module_permission.dart';
 import 'package:pscommunitymobileapp/core/services/push_notification_service.dart';
+import 'package:pscommunitymobileapp/core/utils/device_identity.dart';
 import 'package:pscommunitymobileapp/core/utils/secure_storage_service.dart';
 import 'package:pscommunitymobileapp/core/utils/token_manager.dart';
 import 'package:pscommunitymobileapp/core/theme/app_theme.dart';
@@ -101,10 +102,14 @@ class DI {
         final authState = AuthState(tokenManager);
         Get.put(authState, permanent: true);
         
+        final deviceIdentity = DeviceIdentity(secureStorage);
+        Get.put(deviceIdentity, permanent: true);
+
         final apiClient = ApiClient(
           tokenManager: tokenManager,
           connectivity: connectivity,
           onAuthFailure: authState.logoutAndRedirect,
+          deviceIdentity: deviceIdentity,
         );
         Get.put(apiClient, permanent: true);
 

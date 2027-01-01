@@ -4,10 +4,13 @@ import 'package:pscommunitymobileapp/core/constants/failures.dart';
 import 'package:pscommunitymobileapp/core/network/api_response.dart';
 import 'package:pscommunitymobileapp/core/network/auth_interceptor.dart';
 import 'package:pscommunitymobileapp/core/network/connectivity_service.dart';
+import 'package:pscommunitymobileapp/core/network/device_headers_interceptor.dart';
 import 'package:pscommunitymobileapp/core/network/error_mapping_interceptor.dart';
 import 'package:pscommunitymobileapp/core/network/language_interceptor.dart';
 import 'package:pscommunitymobileapp/core/network/network_exception_mapper.dart';
 import 'package:pscommunitymobileapp/core/network/retry_interceptor.dart';
+import 'package:pscommunitymobileapp/core/utils/device_identity.dart';
+import 'package:pscommunitymobileapp/core/utils/secure_storage_service.dart';
 import 'package:pscommunitymobileapp/core/utils/token_manager.dart';
 
 class ApiClient {
@@ -15,6 +18,7 @@ class ApiClient {
     required TokenManager tokenManager,
     required ConnectivityService connectivity,
     required VoidCallback onAuthFailure,
+    DeviceIdentity? deviceIdentity,
   }) : connectivity = connectivity,
        _dio = Dio(
          BaseOptions(
@@ -24,12 +28,18 @@ class ApiClient {
          ),
        ),
        _refreshDio = Dio(BaseOptions(baseUrl: AppEnvironment.I.apiBaseUrl)) {
-    _refreshDio.interceptors.add(
-      RetryInterceptor(dio: _refreshDio, maxRetries: 3),
+    final deviceHeadersInterceptor = DeviceHeadersInterceptor(
+      deviceIdentity: deviceIdentity ?? DeviceIdentity(SecureStorageService()),
     );
+
+    _refreshDio.interceptors.addAll([
+      deviceHeadersInterceptor,
+      RetryInterceptor(dio: _refreshDio, maxRetries: 3),
+    ]);
 
     _dio.interceptors.addAll([
       LanguageInterceptor(),
+      deviceHeadersInterceptor,
       AuthInterceptor(
         tokenManager: tokenManager,
         refreshDio: _refreshDio,
