@@ -47,6 +47,7 @@ import 'package:pscommunitymobileapp/features/library/pages/library_text_viewer_
 import 'package:pscommunitymobileapp/features/library/pages/library_video_player_page.dart';
 import 'package:pscommunitymobileapp/features/library/pages/library_image_viewer_page.dart';
 import 'package:pscommunitymobileapp/features/library/pages/library_audio_player_page.dart';
+import 'package:pscommunitymobileapp/features/wadi_booking/pages/wadi_booking_calendar_page.dart';
 
 class AppRouter {
   static final RouteObserver<PageRoute> routeObserver =
@@ -95,6 +96,7 @@ class AppRouter {
   static String libraryVideo = '/library-video';
   static String libraryImage = '/library-image';
   static String libraryAudio = '/library-audio';
+  static String wadiBooking = '/wadi-booking';
 
   static List<GetPage<dynamic>> get pages => _rawPages;
 
@@ -324,6 +326,11 @@ class AppRouter {
       name: libraryAudio,
       page: () => const LibraryAudioPlayerPage(),
       middlewares: [AuthGuard(), ModuleGuard(AppModule.library)],
+    ),
+    GetPage<void>(
+      name: wadiBooking,
+      page: () => const WadiBookingCalendarPage(),
+      middlewares: [AuthGuard(), ModuleGuard(AppModule.hallBooking)],
     ),
   ];
 }
