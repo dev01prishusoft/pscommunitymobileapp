@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pscommunitymobileapp/core/models/ads_screen_config_model.dart';
+import 'package:pscommunitymobileapp/core/utils/uuid_generator.dart';
 import '../models/advertisement_tracking_event.dart';
 import '../models/sdui_ad_model.dart';
 import '../models/sdui_screen_config.dart';
@@ -37,7 +37,7 @@ class SduiAdService extends GetxService {
   final List<AdvertisementTrackingEvent> _eventQueue =
       <AdvertisementTrackingEvent>[];
 
-  late String _sessionId = _generateUuidV4();
+  late String _sessionId = generateUuidV4();
   int _sessionEpoch = 0;
   String? _appVersion;
   Timer? _flushTimer;
@@ -67,15 +67,6 @@ class SduiAdService extends GetxService {
       default:
         return 'android';
     }
-  }
-
-  static String _generateUuidV4() {
-    final rnd = Random.secure();
-    final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20, 32)}';
   }
 
   void _startPeriodicFlush() {
@@ -358,7 +349,7 @@ class SduiAdService extends GetxService {
 
     _enqueueEvent(
       AdvertisementTrackingEvent(
-        clientEventId: _generateUuidV4(),
+        clientEventId: generateUuidV4(),
         advertisementId: adId,
         placement: ad.placementCode,
         type: 'impression',
@@ -380,7 +371,7 @@ class SduiAdService extends GetxService {
 
     _enqueueEvent(
       AdvertisementTrackingEvent(
-        clientEventId: _generateUuidV4(),
+        clientEventId: generateUuidV4(),
         advertisementId: adId,
         placement: ad.placementCode,
         type: 'click',
@@ -397,7 +388,7 @@ class SduiAdService extends GetxService {
 
   void clearSession() {
     _sessionEpoch++;
-    _sessionId = _generateUuidV4();
+    _sessionId = generateUuidV4();
     _adsByPlacement.clear();
     screenConfigResponse.value = null;
     _screensByRoute.clear();

@@ -122,7 +122,16 @@ class TokenManager {
 
   Future<void> clearTokens() async {
     try {
-      await _storage.deleteAll();
+      await Future.wait([
+        _storage.delete(_accessKey),
+        _storage.delete(_refreshKey),
+        _storage.delete(_deviceUniqueKey),
+        _storage.delete(_defaultPwdKey),
+        _storage.delete(_mobileKey),
+        _storage.delete(_primaryColorKey),
+        _storage.delete(_secondaryColorKey),
+        _storage.delete(_isSamajAdminKey),
+      ]);
       authState.value = TokenPair();
       userPhoneRx.value = '';
 
