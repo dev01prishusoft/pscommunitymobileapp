@@ -501,6 +501,10 @@ class WadiBookingController extends GetxController {
     }
 
     if (prev != normalized || dayBookingsError.value.isNotEmpty) {
+      if (prev != normalized) {
+        final cached = dayBookingsCacheByDate[formatApiDate(normalized)];
+        selectedDateBookings.assignAll(cached ?? const <day_model.Bookings>[]);
+      }
       unawaited(fetchDateWiseBookings());
     }
   }

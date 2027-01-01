@@ -236,7 +236,6 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                   return false;
                 },
                 child: ListView.builder(
-                  reverse: true,
                   controller: _scrollCtrl,
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 16.h),
@@ -289,13 +288,12 @@ class _NoticeChannelPageState extends State<NoticeChannelPage>
                     }
                     final notice = items[index];
                     final pillDate = notice.sentDateTime ?? notice.displayDate;
-                    final nextDate = index < items.length - 1
-                        ? (items[index + 1].sentDateTime ??
-                              items[index + 1].displayDate)
+                    final prevDate = index > 0
+                        ? (items[index - 1].sentDateTime ??
+                              items[index - 1].displayDate)
                         : null;
                     final showDateHeader =
-                        index == items.length - 1 ||
-                        !_isSameDay(nextDate!, pillDate);
+                        index == 0 || !_isSameDay(prevDate!, pillDate);
                     return Column(
                       children: [
                         if (showDateHeader) _buildDatePill(pillDate),

@@ -109,7 +109,6 @@ class NoticeBoardRepositoryImpl implements NoticeBoardRepository {
       'Page': page,
       'PageSize': pageSize,
       'SortBy': 'sentAt',
-      'SortDirection': 'desc',
     };
     if (search != null && search.trim().isNotEmpty) {
       query['Search'] = search.trim();

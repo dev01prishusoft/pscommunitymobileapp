@@ -360,7 +360,6 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
       _controller.monthlyAvailabilityMap.length;
       _controller.selectedWadiId.value;
       _controller.dayBookingsCacheByDate.length;
-      final selectedDayBookings = _controller.selectedDateBookings.toList();
 
       final firstDayOfMonth = DateTime(
         focusedMonth.year,
@@ -522,16 +521,10 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                 final isSelected = cellDate == selectedDate;
                 final isToday = cellDate == today;
                 final entries = _controller.entriesForDate(cellDate);
-                final overallStatus = _controller.overallStatusForDate(
-                  cellDate,
-                );
-                final isBookedOrPartial =
-                    overallStatus == CalendarAvailabilityStatus.fullyBooked ||
-                    overallStatus == CalendarAvailabilityStatus.partiallyBooked;
 
-                // Show tiny circular status-colored dots on BOTH selected and
-                // unselected dates whenever MonthlyWadiBookingCalendarModel has
-                // any booking, matching the 6 booking status colors below.
+                // Pick status-colored entries for the date; when multiple
+                // bookings exist, the 1st sorted entry's color becomes the
+                // full cell background color.
                 final bookedEntries =
                     entries.where((e) {
                       final st = WadiBookingController.statusOfEntry(e);
@@ -551,14 +544,11 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                       ).compareTo(_statusDotPriority(b.status)),
                     );
 
-                // Use cached day-wise bookings (whether selected or unselected)
-                // when available so dates with multiple bookings in the same
-                // Wadi always display all dots (up to 4).
+                // Use cached day-wise bookings keyed by dateKey so selecting a
+                // new date never briefly renders the previous date's bookings.
                 final dateKey = WadiBookingController.formatApiDate(cellDate);
                 final dayBookingsForDots =
-                    (isSelected && selectedDayBookings.isNotEmpty)
-                    ? selectedDayBookings
-                    : _controller.dayBookingsCacheByDate[dateKey];
+                    _controller.dayBookingsCacheByDate[dateKey];
                 final List<Color> dotColors;
                 if (dayBookingsForDots != null &&
                     dayBookingsForDots.isNotEmpty) {
@@ -579,6 +569,19 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                       .toList();
                 }
                 final hasBookings = dotColors.isNotEmpty;
+                final Color cellBgColor = hasBookings
+                    ? dotColors.first
+                    : isSelected
+                    ? AppColors.primary
+                    : Colors.transparent;
+                final bool hasColoredBg = hasBookings || isSelected;
+                final Color dayTextColor = hasColoredBg
+                    ? (cellBgColor.computeLuminance() > 0.55
+                          ? AppColors.black
+                          : AppColors.white)
+                    : cellDate.weekday == DateTime.sunday
+                    ? AppColors.error
+                    : AppColors.black;
 
                 return GestureDetector(
                   onTap: () {
@@ -588,21 +591,26 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primary
-                          : isBookedOrPartial
-                          ? AppColors.primary.withValues(alpha: 0.06)
-                          : Colors.transparent,
+                      color: cellBgColor,
                       borderRadius: BorderRadius.circular(12.r),
-                      border: isToday && !isSelected
-                          ? Border.all(color: AppColors.primary, width: 1.4)
+                      border: isSelected && hasBookings
+                          ? Border.all(color: AppColors.primary, width: 2.2)
+                          : isToday && !isSelected
+                          ? Border.all(
+                              color: hasBookings
+                                  ? AppColors.white
+                                  : AppColors.primary,
+                              width: 1.4,
+                            )
                           : null,
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: AppColors.primary.withValues(
-                                  alpha: 0.28,
-                                ),
+                                color:
+                                    (hasBookings
+                                            ? dotColors.first
+                                            : AppColors.primary)
+                                        .withValues(alpha: 0.32),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -618,14 +626,10 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                             fontWeight: isSelected || isToday || hasBookings
                                 ? FontWeight.w700
                                 : FontWeight.w500,
-                            color: isSelected
-                                ? AppColors.white
-                                : cellDate.weekday == DateTime.sunday
-                                ? AppColors.error
-                                : AppColors.black,
+                            color: dayTextColor,
                           ),
                         ),
-                        if (hasBookings) ...[
+                        if (dotColors.length > 1) ...[
                           SizedBox(height: 3.h),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -637,12 +641,10 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                                 decoration: BoxDecoration(
                                   color: dotColor,
                                   shape: BoxShape.circle,
-                                  border: isSelected
-                                      ? Border.all(
-                                          color: AppColors.white,
-                                          width: 0.7,
-                                        )
-                                      : null,
+                                  border: Border.all(
+                                    color: AppColors.white,
+                                    width: 0.7,
+                                  ),
                                 ),
                               );
                             }).toList(),
