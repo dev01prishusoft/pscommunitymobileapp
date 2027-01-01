@@ -115,4 +115,5 @@ class ApiEndpoints {
   static String wadiCalendar = "/api/v1/samaj-wadi-booking/mobile/calendar";
   static String WadiMonthlyAvailability =
       "/api/v1/samaj-wadi-booking/mobile/monthly-availability";
+  static String wadiBookingStatusList = "/api/v1/BookingStatus/dropdown";
 }

@@ -56,8 +56,12 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
     }
     final st = WadiBookingController.statusOfEntry(entry);
     return switch (st) {
-      CalendarAvailabilityStatus.fullyBooked => AppColors.error,
-      CalendarAvailabilityStatus.partiallyBooked => AppColors.warning,
+      CalendarAvailabilityStatus.fullyBooked => _resolveBookingStatus(
+        'Confirmed',
+      ).color,
+      CalendarAvailabilityStatus.partiallyBooked => _resolveBookingStatus(
+        'Pending',
+      ).color,
       CalendarAvailabilityStatus.available => AppColors.success,
       CalendarAvailabilityStatus.none => AppColors.neutral,
     };
@@ -360,6 +364,16 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
       _controller.monthlyAvailabilityMap.length;
       _controller.selectedWadiId.value;
       _controller.dayBookingsCacheByDate.length;
+      final legendItems = _controller.bookingStatusList
+          .map((item) {
+            final color =
+                WadiBookingController.parseHexColor(item.colorCode) ??
+                AppColors.neutral;
+            final label = WadiBookingController.localizedStatusLabel(item);
+            return (color: color, label: label);
+          })
+          .where((item) => item.label.isNotEmpty)
+          .toList();
 
       final firstDayOfMonth = DateTime(
         focusedMonth.year,
@@ -590,17 +604,20 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
+                    padding: isSelected
+                        ? EdgeInsets.all(2.2.w)
+                        : EdgeInsets.zero,
                     decoration: BoxDecoration(
-                      color: cellBgColor,
                       borderRadius: BorderRadius.circular(12.r),
-                      border: isSelected && hasBookings
-                          ? Border.all(color: AppColors.primary, width: 2.2)
-                          : isToday && !isSelected
-                          ? Border.all(
-                              color: hasBookings
-                                  ? AppColors.white
-                                  : AppColors.primary,
-                              width: 1.4,
+                      gradient: isSelected
+                          ? LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                AppColors.white,
+                                AppColors.white.withValues(alpha: 0.45),
+                                AppColors.white,
+                              ],
                             )
                           : null,
                       boxShadow: isSelected
@@ -610,56 +627,81 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
                                     (hasBookings
                                             ? dotColors.first
                                             : AppColors.primary)
-                                        .withValues(alpha: 0.32),
+                                        .withValues(alpha: 0.34),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
+                              ),
+                              BoxShadow(
+                                color: AppColors.black.withValues(alpha: 0.12),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
                               ),
                             ]
                           : null,
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '$dayNumber',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            fontWeight: isSelected || isToday || hasBookings
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: dayTextColor,
-                          ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: cellBgColor,
+                        borderRadius: BorderRadius.circular(
+                          isSelected ? 10.r : 12.r,
                         ),
-                        if (dotColors.length > 1) ...[
-                          SizedBox(height: 3.h),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: dotColors.map((dotColor) {
-                              return Container(
-                                width: 4.5.w,
-                                height: 4.5.w,
-                                margin: EdgeInsets.symmetric(horizontal: 1.0.w),
-                                decoration: BoxDecoration(
-                                  color: dotColor,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: AppColors.white,
-                                    width: 0.7,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
+                        border: isToday && !isSelected
+                            ? Border.all(
+                                color: hasBookings
+                                    ? AppColors.white
+                                    : AppColors.primary,
+                                width: 1.4,
+                              )
+                            : null,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '$dayNumber',
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              fontWeight: isSelected || isToday || hasBookings
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: dayTextColor,
+                            ),
                           ),
+                          if (dotColors.length > 1) ...[
+                            SizedBox(height: 3.h),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: dotColors.map((dotColor) {
+                                return Container(
+                                  width: 4.5.w,
+                                  height: 4.5.w,
+                                  margin: EdgeInsets.symmetric(
+                                    horizontal: 1.0.w,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: dotColor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.white,
+                                      width: 0.7,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 );
               },
             ),
-            SizedBox(height: 10.h),
-            Divider(height: 1, color: AppColors.grey.withValues(alpha: 0.14)),
-            SizedBox(height: 8.h),
-            const _LegendMarquee(),
+            if (legendItems.isNotEmpty) ...[
+              SizedBox(height: 10.h),
+              Divider(height: 1, color: AppColors.grey.withValues(alpha: 0.14)),
+              SizedBox(height: 8.h),
+              _LegendMarquee(items: legendItems),
+            ],
           ],
         ),
       );
@@ -785,45 +827,62 @@ class _WadiBookingCalendarPageState extends State<WadiBookingCalendarPage> {
   ) {
     final clean = (rawStatus ?? '').trim();
     final lower = clean.toLowerCase();
+    final apiStatus = _controller.findBookingStatus(clean);
+    final apiColor = apiStatus != null
+        ? WadiBookingController.parseHexColor(apiStatus.colorCode)
+        : null;
+    final apiLabel = apiStatus != null
+        ? WadiBookingController.localizedStatusLabel(apiStatus)
+        : '';
+    final resolvedLabel = apiLabel.isNotEmpty
+        ? apiLabel
+        : (clean.isNotEmpty ? clean : '');
 
     if (lower == 'completed' || lower.contains('complet')) {
       return (
-        color: AppColors.neutral,
-        label: clean.isNotEmpty ? clean : 'Completed',
+        color: apiColor ?? AppColors.neutral,
+        label: resolvedLabel.isNotEmpty ? resolvedLabel : 'Completed',
         icon: Icons.task_alt_rounded,
       );
     }
     if (lower == 'confirmed' || lower.contains('confirm')) {
       return (
-        color: AppColors.success,
-        label: clean.isNotEmpty ? clean : 'Confirmed',
+        color: apiColor ?? AppColors.success,
+        label: resolvedLabel.isNotEmpty ? resolvedLabel : 'Confirmed',
         icon: Icons.check_circle_rounded,
       );
     }
     if (lower == 'approved' || lower.contains('approv')) {
       return (
-        color: AppColors.info,
-        label: clean.isNotEmpty ? clean : 'Approved',
+        color: apiColor ?? AppColors.info,
+        label: resolvedLabel.isNotEmpty ? resolvedLabel : 'Approved',
         icon: Icons.verified_rounded,
       );
     }
     if (lower == 'cancelled' || lower.contains('cancel')) {
       return (
-        color: AppColors.error,
-        label: clean.isNotEmpty ? clean : 'Cancelled',
+        color: apiColor ?? AppColors.error,
+        label: resolvedLabel.isNotEmpty ? resolvedLabel : 'Cancelled',
         icon: Icons.cancel_rounded,
       );
     }
     if (lower == 'rejected' || lower.contains('reject')) {
       return (
-        color: AppColors.treeFemaleDark,
-        label: clean.isNotEmpty ? clean : 'Rejected',
+        color: apiColor ?? AppColors.treeFemaleDark,
+        label: resolvedLabel.isNotEmpty ? resolvedLabel : 'Rejected',
         icon: Icons.block_rounded,
       );
     }
+    if (lower == 'pending' || lower.contains('pend')) {
+      return (
+        color: apiColor ?? AppColors.warning,
+        label: resolvedLabel.isNotEmpty ? resolvedLabel : 'Pending',
+        icon: Icons.schedule_rounded,
+      );
+    }
     return (
-      color: AppColors.warning,
-      label: clean.isNotEmpty ? clean : 'Pending',
+      color: apiColor ?? AppColors.warning,
+      label: resolvedLabel.isNotEmpty ? resolvedLabel : 'Pending',
       icon: Icons.schedule_rounded,
     );
   }
@@ -1236,7 +1295,9 @@ class _MonthNavButton extends StatelessWidget {
 }
 
 class _LegendMarquee extends StatefulWidget {
-  const _LegendMarquee();
+  const _LegendMarquee({required this.items});
+
+  final List<({Color color, String label})> items;
 
   @override
   State<_LegendMarquee> createState() => _LegendMarqueeState();
@@ -1244,15 +1305,6 @@ class _LegendMarquee extends StatefulWidget {
 
 class _LegendMarqueeState extends State<_LegendMarquee>
     with SingleTickerProviderStateMixin {
-  static const List<({Color color, String label})> _items = [
-    (color: AppColors.warning, label: 'Pending'),
-    (color: AppColors.info, label: 'Approved'),
-    (color: AppColors.success, label: 'Confirmed'),
-    (color: AppColors.neutral, label: 'Completed'),
-    (color: AppColors.error, label: 'Cancelled'),
-    (color: AppColors.treeFemaleDark, label: 'Rejected'),
-  ];
-
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 16),
@@ -1266,6 +1318,15 @@ class _LegendMarqueeState extends State<_LegendMarquee>
     if (MediaQuery.disableAnimationsOf(context)) {
       _ctrl.stop();
     } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _measureAndStart());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _LegendMarquee oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items != widget.items &&
+        !MediaQuery.disableAnimationsOf(context)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _measureAndStart());
     }
   }
@@ -1295,7 +1356,7 @@ class _LegendMarqueeState extends State<_LegendMarquee>
     return Row(
       key: key,
       mainAxisSize: MainAxisSize.min,
-      children: _items
+      children: widget.items
           .map(
             (item) => Padding(
               padding: EdgeInsets.only(right: 18.w),

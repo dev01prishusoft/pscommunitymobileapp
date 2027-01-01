@@ -8,6 +8,8 @@ import 'package:pscommunitymobileapp/core/models/monthly_wadibooking_calendar_mo
     as monthly_model;
 import 'package:pscommunitymobileapp/core/models/samaj_wadi_model.dart'
     as wadi_model;
+import 'package:pscommunitymobileapp/core/models/wadi_booking_status_model.dart'
+    as status_model;
 import 'package:pscommunitymobileapp/core/network/api_client.dart';
 import 'package:pscommunitymobileapp/core/network/api_endpoints.dart';
 import 'package:pscommunitymobileapp/core/network/network_exception_mapper.dart';
@@ -137,6 +139,40 @@ class WadiBookingRepositoryImpl implements WadiBookingRepository {
           e,
           stack,
           reason: 'WadiBookingRepositoryImpl.getDateWiseBookings failed',
+        );
+      }
+      return Error(failure);
+    }
+  }
+
+  @override
+  Future<Result<List<status_model.Data>>> getBookingStatusList({
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final response = await _apiClient.get(
+        ApiEndpoints.wadiBookingStatusList,
+        cancelToken: cancelToken,
+      );
+      final raw = response.data;
+      if (raw is Map<String, dynamic>) {
+        final model = status_model.WadiBookingStatusModel.fromJson(raw);
+        if (model.succeeded != true) {
+          return Error(
+            ServerFailure(model.message ?? LK.notice_server_error.tr),
+          );
+        }
+        return Success(model.data ?? <status_model.Data>[]);
+      }
+
+      return const Success(<status_model.Data>[]);
+    } catch (e, stack) {
+      final failure = NetworkExceptionMapper.map(e);
+      if (failure is! CancelFailure) {
+        CrashReporter.recordError(
+          e,
+          stack,
+          reason: 'WadiBookingRepositoryImpl.getBookingStatusList failed',
         );
       }
       return Error(failure);

@@ -6,6 +6,8 @@ import 'package:pscommunitymobileapp/core/models/monthly_wadibooking_calendar_mo
     as monthly_model;
 import 'package:pscommunitymobileapp/core/models/samaj_wadi_model.dart'
     as wadi_model;
+import 'package:pscommunitymobileapp/core/models/wadi_booking_status_model.dart'
+    as status_model;
 
 abstract class WadiBookingRepository {
   Future<Result<List<wadi_model.Data>>> getSamajWadiDropdown({
@@ -24,6 +26,10 @@ abstract class WadiBookingRepository {
   Future<Result<day_model.Data>> getDateWiseBookings({
     int? wadiId,
     required String bookingDate,
+    CancelToken? cancelToken,
+  });
+
+  Future<Result<List<status_model.Data>>> getBookingStatusList({
     CancelToken? cancelToken,
   });
 }

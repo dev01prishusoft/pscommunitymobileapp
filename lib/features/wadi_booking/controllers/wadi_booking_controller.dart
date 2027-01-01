@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:pscommunitymobileapp/core/constants/failures.dart';
@@ -10,6 +11,8 @@ import 'package:pscommunitymobileapp/core/models/monthly_wadibooking_calendar_mo
     as monthly_model;
 import 'package:pscommunitymobileapp/core/models/samaj_wadi_model.dart'
     as wadi_model;
+import 'package:pscommunitymobileapp/core/models/wadi_booking_status_model.dart'
+    as status_model;
 import 'package:pscommunitymobileapp/core/utils/token_manager.dart';
 import 'package:pscommunitymobileapp/features/wadi_booking/repositories/wadi_booking_repository.dart';
 
@@ -61,10 +64,15 @@ class WadiBookingController extends GetxController {
   final RxMap<String, List<day_model.Bookings>> dayBookingsCacheByDate =
       <String, List<day_model.Bookings>>{}.obs;
 
+  // Booking status legend list from API
+  final RxList<status_model.Data> bookingStatusList =
+      <status_model.Data>[].obs;
+
   CancelToken? _dropdownCancelToken;
   CancelToken? _monthlyCancelToken;
   CancelToken? _dayCancelToken;
   CancelToken? _prefetchCancelToken;
+  CancelToken? _statusCancelToken;
 
   @override
   void onInit() {
@@ -74,6 +82,7 @@ class WadiBookingController extends GetxController {
         : null;
 
     unawaited(fetchSamajWadiDropdown(samajId: defaultSamajId));
+    unawaited(fetchBookingStatusList());
     unawaited(fetchMonthlyAvailability());
     unawaited(fetchDateWiseBookings());
   }
@@ -84,6 +93,7 @@ class WadiBookingController extends GetxController {
     _monthlyCancelToken?.cancel();
     _dayCancelToken?.cancel();
     _prefetchCancelToken?.cancel();
+    _statusCancelToken?.cancel();
     super.onClose();
   }
 
@@ -524,5 +534,70 @@ class WadiBookingController extends GetxController {
       unawaited(fetchMonthlyAvailability());
     }
     unawaited(fetchDateWiseBookings());
+  }
+
+  Future<void> fetchBookingStatusList() async {
+    _statusCancelToken?.cancel();
+    final currentToken = CancelToken();
+    _statusCancelToken = currentToken;
+
+    final result = await _repository.getBookingStatusList(
+      cancelToken: currentToken,
+    );
+    if (currentToken.isCancelled) return;
+
+    if (result case Success(:final data)) {
+      bookingStatusList.assignAll(data);
+    }
+  }
+
+  static Color? parseHexColor(String? rawHex) {
+    final hex = (rawHex ?? '').trim().replaceFirst('#', '');
+    if (hex.length == 6) {
+      final value = int.tryParse('FF$hex', radix: 16);
+      return value != null ? Color(value) : null;
+    }
+    if (hex.length == 8) {
+      final value = int.tryParse(hex, radix: 16);
+      return value != null ? Color(value) : null;
+    }
+    return null;
+  }
+
+  static String localizedStatusLabel(status_model.Data item) {
+    final isGujarati = Get.locale?.languageCode == 'gu';
+    final primary = isGujarati ? item.name : item.nameEnglish;
+    final secondary = isGujarati ? item.nameEnglish : item.name;
+    final first = (primary ?? '').trim();
+    if (first.isNotEmpty) return first;
+    final second = (secondary ?? '').trim();
+    if (second.isNotEmpty) return second;
+    return (item.code ?? '').trim();
+  }
+
+  status_model.Data? findBookingStatus(String? rawStatus) {
+    final needle = (rawStatus ?? '').trim().toLowerCase();
+    if (needle.isEmpty) return null;
+    for (final item in bookingStatusList) {
+      final code = (item.code ?? '').trim().toLowerCase();
+      final nameEn = (item.nameEnglish ?? '').trim().toLowerCase();
+      final nameGu = (item.name ?? '').trim().toLowerCase();
+      if (needle == code || needle == nameEn || needle == nameGu) {
+        return item;
+      }
+    }
+    for (final item in bookingStatusList) {
+      final code = (item.code ?? '').trim().toLowerCase();
+      final nameEn = (item.nameEnglish ?? '').trim().toLowerCase();
+      final nameGu = (item.name ?? '').trim().toLowerCase();
+      if ((code.isNotEmpty && (needle.contains(code) || code.contains(needle))) ||
+          (nameEn.isNotEmpty &&
+              (needle.contains(nameEn) || nameEn.contains(needle))) ||
+          (nameGu.isNotEmpty &&
+              (needle.contains(nameGu) || nameGu.contains(needle)))) {
+        return item;
+      }
+    }
+    return null;
   }
 }
